@@ -8,7 +8,8 @@
     { id: 'likidite', title: 'Likidite', href: '../likidite/' },
     { id: 'cek', title: 'Çek', href: '../cek/' },
     { id: 'altin', title: 'Altın', href: '../altin/' },
-    { id: 'kur', title: 'Kur', href: '../kur/' }
+    { id: 'kur', title: 'Kur', href: '../kur/' },
+    { id: 'mevduat', title: 'Mevduat', href: '../mevduat/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);

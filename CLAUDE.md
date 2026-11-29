@@ -73,6 +73,7 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Rezerv kaynakları: https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h (slug 88bf8eae-2be7-4968-af65-eae9db0151bc)
 - Swap: https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g (slug bb8a23dd-bb4e-4d84-b1ff-3955788871a3) — şimdilik yer tutucu, veri yok; mcp yeteneği veri eklenince declare_capabilities ile tanımlanacak (PAGES'te yükleyici None).
 - BIST Swap Piyasası (Swap'ın alt başlığı): https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ (slug a52ea804-d249-4f2c-97d3-810fe3876f42).
+- Mevduat: https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG (slug 5dc065a1-7740-416b-af6b-067fd9652949) — yer tutucu (29.11.2026 kullanıcı isteğiyle açıldı; menüde Kur'un altında). İçerik kullanıcının talimatıyla eklenecek.
 - `scripts/build_artifact.py` PAGES listesindeki her sayfa için artifact/<sayfa>.html üretir. Yeni sayfa: PAGES'e ekle, yeni artifact oluştur, mcp yeteneğini declare_capabilities ile tanımla.
 
 ### Rezerv kaynakları bölümü — sayfa özellikleri (menüde Rezerv'in altında; Rezerv sayfasına dokunulmaz — kullanıcı isteği)

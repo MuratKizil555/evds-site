@@ -18,6 +18,7 @@ PAGES = {
     "cek": ("artifact_loader_cek.js", "https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y"),
     "altin": ("artifact_loader_altin.js", "https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS"),
     "kur": ("artifact_loader_kur.js", "https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq"),
+    "mevduat": (None, "https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG"),  # yer tutucu
 }
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
 os.makedirs(os.path.join(ROOT, "artifact"), exist_ok=True)
