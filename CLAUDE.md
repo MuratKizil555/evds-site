@@ -137,6 +137,8 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
   - Yazılı değer gruplarında 80'er seri; kırılım ihraççı (finansal olmayan / finansal kuruluşlar) × elinde tutan sektör. Toplamlar: TP.YIOSBAYAZDEG.S11T, TP.YDOSBAYAZDEG.S11T. Seri listesinin tamamı kullanıcıyla henüz gözden geçirilmedi.
   - Öneri (onay bekliyor): "Özel sektör borçlanma" bölümü — toplam stok kutuları (TL, $), ihraççıya göre yığılmış çubuk, vade dağılımı.
 
+- **Mevduat** (29.11.2026 tarandı, kullanıcıyla henüz seçilmedi): haftalık — bie_hpbitablo3 TL mevduat (bin TL, 2024-06'dan), bie_hpbitablo4 YP mevduat (milyon $, 2024-06'dan), bie_hpbitablo5 YP mevduatta haftalık değişim ve parite etkisi (milyon $, 2014'ten), bie_tldthvade ZK'ya tabi TL mevduat ve DTH vade dağılımı (2005'ten), bie_mt100h mevduat faizleri (akım, 2002'den); aylık — bie_kkm kur korumalı mevduat (2021-12'den), bie_kmmbtmv türlerine göre, bie_kmmbkmv sektörlere göre, bie_kmmbgmv vade gruplarına göre (1986'dan), bie_mt210ags mevduat faizleri (stok).
+
 ### Açık konular
 - **Rezerv kaynakları bölümü yarım kaldı:** kullanıcı 27.11.2026'da "doğru yapmadın, tekrar döneceğiz" dedi; neyin yanlış olduğu henüz konuşulmadı. Döndüğümüzde önce kullanıcının beklentisi sorulacak, sonra değişiklik yapılacak. O zamana kadar sayfaya dokunulmaz.
 - Basındaki net rezerv rakamları bizimkinden ~4,8 milyar $ yüksek (yöntem yayımlanmamış). Hakan Kara ve "507" hesaplarının yöntemi araştırılacak; kullanıcı onaylamadan formül değiştirilmez.
