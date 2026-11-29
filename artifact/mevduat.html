@@ -167,14 +167,16 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 {
 const $=id=>document.getElementById(id);
 // Haftalık (Cuma) bankacılık sektörü mevduatı, yurt içi şubeler. TL: bin TL (bie_hpbitablo3); YP: milyon $ (bie_hpbitablo4). Haziran 2024'ten.
-// Kırılımların toplamı toplam mevduata eşittir (20.11.2026 için kontrol edildi).
-const PAL=['#1d3f72','#d08c2e','#2f8f83','#8e5ba8','#c4483e','#6b8e23','#5f88a8','#b59a7a'];
+// BDDK haftalık bültenindeki gibi üç bileşen; bankalararası mevduat (yurt içi ve yurt dışı bankalar) toplama girmez.
+// TL: gerçek kişiler = .3; ticari kuruluşlar = .6; resmi ve diğer = resmi .9 + kâr amacı olmayan .12 + banka dışı finansal .15 + yurt dışı yerleşikler .21
+// YP: EVDS tüzel kişileri ticari/resmi diye ayırmaz → gerçek kişiler = .3; tüzel kişiler = .8; yurt dışı yerleşikler = .16
+const PAL=['#1d3f72','#d08c2e','#2f8f83'];
 const GROUPS={
-  tl:{total:'TP.HPBITABLO3.1',unit:'trilyon TL',div:1e9,parts:[['TP.HPBITABLO3.3','Gerçek kişiler'],['TP.HPBITABLO3.6','Ticari kuruluşlar'],['TP.HPBITABLO3.9','Resmi kuruluşlar'],['TP.HPBITABLO3.12','Kâr amacı olmayan kuruluşlar'],['TP.HPBITABLO3.15','Banka dışı finansal kuruluşlar'],['TP.HPBITABLO3.18','Yurt içi bankalar'],['TP.HPBITABLO3.21','Yurt dışı yerleşikler'],['TP.HPBITABLO3.24','Yurt dışı bankalar']],
-      sub:'Bankacılık sektörü TL mevduatı, sahibine göre · yurt içi şubeler · haftalık (Cuma) · trilyon TL'},
-  yp:{total:'TP.HPBITABLO4.1',unit:'milyar $',div:1e3,parts:[['TP.HPBITABLO4.3','Gerçek kişiler'],['TP.HPBITABLO4.8','Tüzel kişiler'],['TP.HPBITABLO4.13','Yurt içi bankalar'],['TP.HPBITABLO4.16','Yurt dışı yerleşikler'],['TP.HPBITABLO4.21','Yurt dışı bankalar']],
-      sub:'Bankacılık sektörü yabancı para mevduatı, sahibine göre · yurt içi şubeler · haftalık (Cuma) · milyar ABD doları karşılığı'}};
-const NS={};for(const g of Object.values(GROUPS)){NS[g.total]=g.total;for(const [c] of g.parts)NS[c]=c}
+  tl:{unit:'trilyon TL',div:1e9,parts:[[['TP.HPBITABLO3.3'],'Gerçek kişiler'],[['TP.HPBITABLO3.6'],'Ticari kuruluşlar'],[['TP.HPBITABLO3.9','TP.HPBITABLO3.12','TP.HPBITABLO3.15','TP.HPBITABLO3.21'],'Resmi ve diğer kuruluşlar']],
+      sub:'Bankacılık sektörü TL mevduatı, bankalararası hariç · yurt içi şubeler · haftalık (Cuma) · trilyon TL'},
+  yp:{unit:'milyar $',div:1e3,parts:[[['TP.HPBITABLO4.3'],'Gerçek kişiler'],[['TP.HPBITABLO4.8'],'Tüzel kişiler'],[['TP.HPBITABLO4.16'],'Yurt dışı yerleşikler']],
+      sub:'Bankacılık sektörü yabancı para mevduatı, bankalararası hariç · yurt içi şubeler · haftalık (Cuma) · milyar ABD doları karşılığı'}};
+const NS={};for(const g of Object.values(GROUPS))for(const [cs] of g.parts)for(const c of cs)NS[c]=c
 const data={};for(const c in NS)data[c]=new Map();
 const MIN=Date.UTC(2024,5,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -186,11 +188,11 @@ const G=()=>GROUPS[cur];const fm=v=>v==null?'—':nf.format(v/G().div);const sig
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
-function rows(){const g=G();const out=[];for(const d of [...data[g.total].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const p=g.parts.map(([c])=>data[c].get(d)??null);if(p.some(v=>v==null))continue;out.push({d,t:data[g.total].get(d),p})}return out}
+function rows(){const g=G();const out=[];for(const d of [...data[g.parts[0][0][0]].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const p=g.parts.map(([cs])=>{let t=0;for(const c of cs){const v=data[c].get(d);if(v==null)return null;t+=v}return t});if(p.some(v=>v==null))continue;out.push({d,t:p.reduce((a,b)=>a+b,0),p})}return out}
 function legend(){$('legend').innerHTML=G().parts.map(([,n],i)=>`<span><i style="background:${PAL[i]}"></i>${n}</span>`).join('')}
 function render(){const g=G(),all=rows();$('sub').textContent=g.sub;legend();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
-  const L=all[all.length-1],P=all[all.length-2];$('t1b').textContent='Toplam '+(cur==='tl'?'TL':'YP')+' mevduat ('+g.unit+')';$('k1').textContent=fm(L.t);$('d1').textContent='Son veri: '+df.format(new Date(L.d))+' haftası';
+  const L=all[all.length-1],P=all[all.length-2];$('t1b').textContent='Toplam '+(cur==='tl'?'TL':'YP')+' mevduat, bankalararası hariç ('+g.unit+')';$('k1').textContent=fm(L.t);$('d1').textContent='Son veri: '+df.format(new Date(L.d))+' haftası';
   const dk=P?L.t-P.t:null;$('k2').textContent=sv(dk);$('k2').className='big '+(dk>0?'up':dk<0?'dn':'');$('d2').textContent=P?df.format(new Date(P.d))+' → '+df.format(new Date(L.d)):'';
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();renderPanel();
@@ -225,7 +227,7 @@ function renderPanel(){const el=$('pie'),g=G(),all=rows();if(!all.length)return;
   const tr=g.parts.map(([,nm],i)=>{const d=B.p[i]-A.p[i];return `<tr><td><span class="k" style="background:${PAL[i]}"></span>${nm}</td><td>${fm(B.p[i])}</td><td>%${nf.format(B.p[i]/B.t*100)}</td><td class="${cl(d)}">${sv(d)}</td></tr>`}).join('');
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · ${g.unit}</div>
   <table style="margin-top:8px"><tr><th></th><th>Son</th><th>Pay</th><th>Değişim</th></tr>${tr}<tr class="sum"><td><b>Toplam</b></td><td><b>${fm(B.t)}</b></td><td>%100</td><td class="${cl(dt)}"><b>${sv(dt)}</b></td></tr></table>
-  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın önceki haftaya göre değişimini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'}${cur==='yp'?' YP mevduat ABD doları karşılığıdır; euro ve diğer dövizlerdeki parite hareketleri de değişime yansır.':''}</p>`}
+  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın önceki haftaya göre değişimini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'}${cur==='tl'?' Resmi ve diğer kuruluşlar: resmi kuruluşlar, kâr amacı olmayan kuruluşlar, banka dışı finansal kuruluşlar ve yurt dışı yerleşikler.':' EVDS yabancı para mevduatta tüzel kişileri ticari ve resmi diye ayırmaz. Tutarlar ABD doları karşılığıdır; euro ve diğer dövizlerdeki parite hareketleri de değişime yansır.'} Bankalararası mevduat toplama dahil değildir.</p>`}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
