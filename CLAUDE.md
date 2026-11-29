@@ -73,7 +73,7 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Rezerv kaynakları: https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h (slug 88bf8eae-2be7-4968-af65-eae9db0151bc)
 - Swap: https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g (slug bb8a23dd-bb4e-4d84-b1ff-3955788871a3) — şimdilik yer tutucu, veri yok; mcp yeteneği veri eklenince declare_capabilities ile tanımlanacak (PAGES'te yükleyici None).
 - BIST Swap Piyasası (Swap'ın alt başlığı): https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ (slug a52ea804-d249-4f2c-97d3-810fe3876f42).
-- Mevduat: https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG (slug 5dc065a1-7740-416b-af6b-067fd9652949) — yer tutucu (29.11.2026 kullanıcı isteğiyle açıldı; menüde Kur'un altında). İçerik kullanıcının talimatıyla eklenecek.
+- Mevduat: https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG (slug 5dc065a1-7740-416b-af6b-067fd9652949) — 29.11.2026'da açıldı; menüde Kur'un altında.
 - `scripts/build_artifact.py` PAGES listesindeki her sayfa için artifact/<sayfa>.html üretir. Yeni sayfa: PAGES'e ekle, yeni artifact oluştur, mcp yeteneğini declare_capabilities ile tanımla.
 
 ### Rezerv kaynakları bölümü — sayfa özellikleri (menüde Rezerv'in altında; Rezerv sayfasına dokunulmaz — kullanıcı isteği)
@@ -90,6 +90,15 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Swap ana sayfası (swap/) şimdilik yalnızca başlık ("Bu bölüm hazırlanıyor"); alt başlıklar kullanıcı istedikçe eklenir. Kullanıcı isteği ilerleyişi: madde madde ("1-… 2-…") talimat veriyor.
 - BIST swap doğrulaması (27.11.2026): sayfadaki günlük stok değişimi EVDS'in "Fark" formülüyle (formulas=2) birebir aynı (ör. 16.12.2021 −1.057,65 milyon $). Stok değişimi ≠ günlük işlem tutarı (fark = vadesi dolan swaplar).
 - Aday veri grubu: bie_swaptektarf (TCMB Taraflı Swap İşlemleri, iş günü, milyon $, 04.01.2021'den, 22 seri): döviz karşılığı TL swap piyasası (akım/stok), BIST swap piyasası, TL karşılığı altın swap piyasası, döviz karşılığı TL swap geleneksel ihaleleri (alım/satım yönlü), miktar ihaleleri, altın karşılığı TL swap ihaleleri, döviz karşılığı altın swap (net alım), toplam stok alım/satım yönlü (TOTALSTOKALIMYONLU / TOTALSTOKSATIMYONLU), depo işlemine dönenler.
+
+### Mevduat bölümü — sayfa özellikleri (29.11.2026)
+- Kullanıcı isteği: tek çubuk grafikte aynı para grubundaki mevduat kırılımları farklı renklerle; YP için ayrı düğme. Kullanıcı ayrıca BDDK sitesinin de kaynak olarak kullanılabileceğini söyledi (henüz kullanılmadı; daha uzun geçmiş için aday — BDDK haftalık bülten).
+- **TL mevduat / YP mevduat** düğmeleri. Seriler haftalık (Cuma), yurt içi şubeler, Haziran 2024'ten:
+  - TL (bie_hpbitablo3, bin TL → trilyon TL): toplam TP.HPBITABLO3.1 = gerçek kişiler .3 + ticari kuruluşlar .6 + resmi kuruluşlar .9 + kâr amacı olmayan kuruluşlar (HHKAOK) .12 + banka dışı finansal kuruluşlar .15 + yurt içi bankalar .18 + yurt dışı yerleşikler .21 + yurt dışı bankalar .24.
+  - YP (bie_hpbitablo4, milyon $ → milyar $): toplam TP.HPBITABLO4.1 = gerçek kişiler .3 + tüzel kişiler .8 + yurt içi bankalar .13 + yurt dışı yerleşikler .16 + yurt dışı bankalar .21. (Gerçek/tüzel kişiler için ayrıca USD, euro, diğer, kıymetli maden kırılımı var; henüz kullanılmıyor.)
+  - Denklik 20.11.2026 için birebir tuttu; fetch_evds.py her güncellemede kontrol eder (fark > 1 ise hata).
+- Üstte iki kutu: toplam, önceki haftaya göre değişim. Grafik: yığılmış haftalık çubuk, her kırılım ayrı renk (PAL: koyu mavi, turuncu, teal, mor, kırmızı, yeşil, gri-mavi, kum), ilk çubuk referans haftası. Tooltip: toplam + her kalem (pay %). Sağ kutu: seçili aralıkta (ya da tıklanan haftada, önceki haftaya göre) her kalemin son değeri, payı, değişimi ve toplam; ikinci tıklama aralığa döner. Tarih: 1M · 3M · YTD · 1Y · Tümü, varsayılan YTD.
+- Veri: data/mevduat.json; artifact scripts/artifact_loader_mevduat.js (15 seri, tek istekte).
 
 ### Likidite bölümü — sayfa özellikleri
 - Seriler (bie_apifon, iş günü, milyon TL / %): TP.APIFON1.TOP (fonlama), TP.APIFON2.TOP (sterilizasyon), TP.APIFON3 (net fonlama = A−B, TCMB yayımlar), TP.APIFON4 (AOFM). 2011'den beri.

@@ -35,6 +35,9 @@ KAYNAK_START = dt.date(2015, 1, 1)
 KAYNAK_EXTRA = {"A11": "TP.AB.A11", "A13": "TP.AB.A13", "A14": "TP.AB.A14"}
 SWAP = {"swA": "TP.SWAPTEKTAR.TOTALSTOKALIMYONLU", "swS": "TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU"}
 SWAP_START = dt.date(2021, 1, 1)
+OUT_MEVDUAT = os.path.join(os.path.dirname(__file__), "..", "data", "mevduat.json")
+MEVDUAT_START = dt.date(2024, 6, 1)
+MEVDUAT = ["TP.HPBITABLO3.%d" % i for i in (1, 3, 6, 9, 12, 15, 18, 21, 24)] + ["TP.HPBITABLO4.%d" % i for i in (1, 3, 8, 13, 16, 21)]
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 
 
@@ -192,6 +195,20 @@ def main():
     print(f"swap-bist stok: {len(sb)} gözlem, son {max(sb)}")
     with open(OUT_SWAPBIST, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {"stk": pairs(sb)}}, f, separators=(",", ":"))
+    # Mevduat (haftalık, Cuma): TL bin TL, YP milyon $; kırılımların toplamı toplama eşit olmalı
+    mv = {}
+    for code in MEVDUAT:
+        mv[code] = series(code, MEVDUAT_START, today)
+        if not mv[code]:
+            raise RuntimeError(f"mevduat {code} boş geldi")
+    for tot, parts in (("TP.HPBITABLO3.1", MEVDUAT[1:9]), ("TP.HPBITABLO4.1", MEVDUAT[10:])):
+        d = max(mv[tot])
+        fark = mv[tot][d] - sum(mv[p].get(d, 0) for p in parts)
+        print(f"mevduat {tot}: {len(mv[tot])} hafta, son {d}, toplam − kalemler = {fark:.3f}")
+        if abs(fark) > 1:
+            raise RuntimeError(f"mevduat denkliği tutmuyor: {tot} {d} fark {fark}")
+    with open(OUT_MEVDUAT, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mv.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
