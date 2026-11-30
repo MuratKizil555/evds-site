@@ -112,7 +112,6 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <h1>Faiz-Mevduat</h1>
   <p class="sub" id="sub"></p>
   <div class="mode" id="grp" role="group" aria-label="Faiz türü"><button data-g="kredi" aria-pressed="true">Kredi faizleri</button><button data-g="mevduat" aria-pressed="false">Mevduat faizleri</button></div>
-  <div class="tiles" id="tiles" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px"></div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -189,8 +188,6 @@ function rows(){const ds=new Set();for(const c in NS)for(const d of data[c].keys
 function legend(){$('legend').innerHTML=SER.map(([,n,col,dash])=>`<span><i style="background:${dash?'repeating-linear-gradient(90deg,'+col+' 0 4px,transparent 4px 7px)':col};height:3px;vertical-align:4px"></i>${n}</span>`).join('')}
 function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)return k;return -1}
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
-  $('tiles').innerHTML=SER.map(([,n,col],i)=>{const k=lastOf(all,i);if(k<0)return `<div class="tile"><b>${n}</b><div class="big">—</div></div>`;const L=all[k],P=k>0?all[k-1]:null;const d=P&&P.v[i]!=null?L.v[i]-P.v[i]:null;
-    return `<div class="tile"><b><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${n}</b><div class="big" style="font-size:32px">${pc(L.v[i])}</div><div class="date">${df.format(new Date(L.d))} · önceki haftaya göre <span class="${d>0?'up':d<0?'dn':''}">${sp(d)}</span></div></div>`}).join('');
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1];const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();renderPanel();
