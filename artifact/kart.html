@@ -233,6 +233,13 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   hov.addEventListener('click',e=>{const b=v[near(e)];if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw()})}
 // Sağ kutu: seçili aralığın (ya da tıklanan haftanın) sektör toplamları; yıllık değişim = aynı haftaların bir yıl önceki toplamına göre
 function agg(i,ds,m){let s=0,ok=false;for(const d of ds){const v=data[code(m,i)].get(d);if(v!=null){s+=v;ok=true}}return ok?s:null}
+function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const lg=a1-a0>Math.PI?1:0;const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(ri,a1),[x3,y3]=p(ri,a0);return `M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${lg} 0 ${x3},${y3}Z`}
+// Halka grafik: en büyük 6 sektör + kalanların toplamı ("Diğer sektörler"); yalnızca adet ve tutarda (ortalamada pay yok)
+const DPAL=['#1d3f72','#d08c2e','#2f8f83','#8e5ba8','#c4483e','#6b8e23','#b8bcc4'];
+function donut(items,tot){if(msr==='ort'||!tot)return '';const top=items.slice(0,6),rest=items.slice(6).reduce((a,x)=>a+x.v,0);const parts=[...top.map(x=>[x.nm,x.v]),['Diğer sektörler',rest]];
+  const R=78,ri=46,c=82;let g='',ang=0;parts.forEach(([n,v],k)=>{const a1=ang+v/tot*2*Math.PI;if(v>0)g+=`<path d="${arc(c,c,R,ri,ang,Math.min(a1,ang+2*Math.PI-1e-6))}" fill="${DPAL[k]}"/>`;ang=a1});
+  const lg=parts.map(([n,v],k)=>`<div style="display:flex;gap:6px;align-items:baseline;font-size:12px"><span style="flex:none;width:10px;height:10px;background:${DPAL[k]};display:inline-block"></span><span style="flex:1">${n}</span><b>%${nf1.format(v/tot*100)}</b></div>`).join('');
+  return `<div style="display:flex;gap:14px;align-items:center;margin:8px 0 12px"><svg viewBox="0 0 164 164" width="150" height="150" role="img" aria-label="Sektör payları">${g}</svg><div style="flex:1;display:grid;gap:3px">${lg}</div></div>`}
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Sektörler</h3><div class="dt">Veri yok.</div>';return}
   const ds=!selOff&&sel!=null?[sel]:view.map(r=>r.d);const pds=ds.map(d=>d-364*864e5);
   const one=i=>{const a=agg(i,ds,'a'),t=agg(i,ds,'t'),pa=agg(i,pds,'a'),pt=agg(i,pds,'t');const v=a==null||t==null?null:val(a,t),p=pa==null||pt==null?null:val(pa,pt);return {v,y:v!=null&&p?(v/p-1)*100:null}};
@@ -241,7 +248,7 @@ function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Sekt
   const rowH=x=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%"></div></div><div class="n">${fmt(x.v)}${msr==='ort'?'':' <span class="h">'+shr(x)+'</span>'}</div><div class="n ${x.y>0?'up':x.y<0?'dn':''}">${pct(x.y)}</div>`;
   const net=one(50);
   el.innerHTML=`<h3>${!selOff&&sel!=null?'Tıklanan hafta · sektörler':'Seçili aralık · sektörler'}</h3><div class="dt">${!selOff&&sel!=null?df.format(new Date(sel))+' haftası':df.format(new Date(view[0].d))+' – '+df.format(new Date(view[view.length-1].d))} · ${UNIT[msr]}</div>
-  <div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">${msr==='ort'?'Ortalama':'Değer · pay'}</div><div class="h n">Yıllık</div>${items.map(rowH).join('')}
+  ${donut(items,tot.v)}<div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">${msr==='ort'?'Ortalama':'Değer · pay'}</div><div class="h n">Yıllık</div>${items.map(rowH).join('')}
   <div style="border-top:1px solid var(--line);padding-top:4px"><b>Toplam</b></div><div style="border-top:1px solid var(--line)"></div><div class="n" style="border-top:1px solid var(--line);padding-top:4px"><b>${fmt(tot.v)}</b></div><div class="n ${tot.y>0?'up':tot.y<0?'dn':''}" style="border-top:1px solid var(--line);padding-top:4px"><b>${pct(tot.y)}</b></div>
   <div class="h">Bilgi için: internet alışverişi</div><div></div><div class="n h">${fmt(net.v)}${msr==='ort'||!tot.v||net.v==null?'':' · %'+nf1.format(net.v/tot.v*100)}</div><div class="n h">${pct(net.y)}</div></div>
   <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın sektörlerini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Yıllık: aynı haftaların bir yıl önceki toplamına göre değişim. İnternet alışverişi sektörlerle kesişir, toplama eklenmez.</p>`}
