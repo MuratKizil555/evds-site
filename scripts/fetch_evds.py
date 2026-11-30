@@ -40,6 +40,7 @@ MEVDUAT_START = dt.date(2024, 6, 1)
 MEVDUAT = ["TP.HPBITABLO3.%d" % i for i in (1, 3, 6, 9, 12, 15, 18, 21, 24)] + ["TP.HPBITABLO4.%d" % i for i in (1, 3, 8, 13, 16, 21)]
 OUT_FAIZMEV = os.path.join(os.path.dirname(__file__), "..", "data", "faizmevduat.json")
 KREDI_FAIZ = ["TP.KTF10", "TP.KTF11", "TP.KTF12", "TP.KTF17"]  # ihtiyaç, taşıt, konut, ticari (TL, akım, %, haftalık)
+KREDI_FAIZ += ["TP.TRY.MT0%d" % i for i in range(1, 7)]  # TL mevduat akım faizi: 1 ay, 3 ay, 6 ay, 1 yıl, 1 yıl+, toplam
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 
 

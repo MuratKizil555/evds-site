@@ -110,8 +110,9 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Faiz-Mevduat</h1>
-  <p class="sub">Bankaların yeni kullandırdığı TL kredilerin faiz oranları (akım) · haftalık (Cuma) · yıllık %</p>
-  <div class="tiles" id="tiles" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
+  <p class="sub" id="sub"></p>
+  <div class="mode" id="grp" role="group" aria-label="Faiz türü"><button data-g="kredi" aria-pressed="true">Kredi faizleri</button><button data-g="mevduat" aria-pressed="false">Mevduat faizleri</button></div>
+  <div class="tiles" id="tiles" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px"></div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -122,7 +123,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="TL kredi faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Faiz değişimi</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="TL kredi ve mevduat faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Faiz değişimi</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -163,9 +164,14 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-// EVDS bie_kt100h Kredi Faiz Oranları (Akım): haftalık (Cuma), ağırlıklı ortalama, yıllık %, 2002'den
-const SER=[['TP.KTF10','İhtiyaç','#c4483e'],['TP.KTF11','Taşıt','#d08c2e'],['TP.KTF12','Konut','#1d3f72'],['TP.KTF17','Ticari','#2f8f83']];
-const NS={};for(const [c] of SER)NS[c]=c;
+// Kredi: EVDS bie_kt100h Kredi Faiz Oranları (Akım); Mevduat: bie_mt100h Mevduat Faiz Oranları (Akım). Haftalık (Cuma), ağırlıklı ortalama, yıllık %, 2002'den
+const GROUPS={
+  kredi:{sub:'Bankaların yeni kullandırdığı TL kredilerin faiz oranları (akım) · haftalık (Cuma) · yıllık %',what:'kredilerin',
+    ser:[['TP.KTF10','İhtiyaç','#c4483e'],['TP.KTF11','Taşıt','#d08c2e'],['TP.KTF12','Konut','#1d3f72'],['TP.KTF17','Ticari','#2f8f83']]},
+  mevduat:{sub:'Bankaların yeni açılan TL mevduata ödediği faiz oranları (akım), vadeye göre · haftalık (Cuma) · yıllık %',what:'mevduatın',
+    ser:[['TP.TRY.MT01','1 aya kadar','#5f88a8'],['TP.TRY.MT02','3 aya kadar','#1d3f72'],['TP.TRY.MT03','6 aya kadar','#2f8f83'],['TP.TRY.MT04','1 yıla kadar','#d08c2e'],['TP.TRY.MT05','1 yıl ve üzeri','#8e5ba8'],['TP.TRY.MT06','Toplam','#555555',1]]}};
+let grp='kredi',SER=GROUPS.kredi.ser;
+const NS={};for(const g of Object.values(GROUPS))for(const [c] of g.ser)NS[c]=c;
 const data={};for(const c in NS)data[c]=new Map();
 const MIN=Date.UTC(2002,0,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -180,11 +186,11 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 function rows(){const ds=new Set();for(const c in NS)for(const d of data[c].keys())ds.add(d);const out=[];for(const d of [...ds].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,v:SER.map(([c])=>data[c].get(d)??null)})}return out}
-$('legend').innerHTML=SER.map(([,n,col])=>`<span><i style="background:${col};height:3px;vertical-align:4px"></i>${n}</span>`).join('');
+function legend(){$('legend').innerHTML=SER.map(([,n,col,dash])=>`<span><i style="background:${dash?'repeating-linear-gradient(90deg,'+col+' 0 4px,transparent 4px 7px)':col};height:3px;vertical-align:4px"></i>${n}</span>`).join('')}
 function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)return k;return -1}
-function render(){const all=rows();
+function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
   $('tiles').innerHTML=SER.map(([,n,col],i)=>{const k=lastOf(all,i);if(k<0)return `<div class="tile"><b>${n}</b><div class="big">—</div></div>`;const L=all[k],P=k>0?all[k-1]:null;const d=P&&P.v[i]!=null?L.v[i]-P.v[i]:null;
-    return `<div class="tile"><b><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${n}</b><div class="big" style="font-size:40px">${pc(L.v[i])}</div><div class="date">${df.format(new Date(L.d))} · önceki haftaya göre <span class="${d>0?'up':d<0?'dn':''}">${sp(d)}</span></div></div>`}).join('');
+    return `<div class="tile"><b><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${n}</b><div class="big" style="font-size:32px">${pc(L.v[i])}</div><div class="date">${df.format(new Date(L.d))} · önceki haftaya göre <span class="${d>0?'up':d<0?'dn':''}">${sp(d)}</span></div></div>`}).join('');
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1];const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();renderPanel();
@@ -199,7 +205,7 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   const spanY=(v[n-1].d-v[0].d)/(365*864e5);const key=spanY>3?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>d.getTime());
   const lab=spanY>3?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(x-lx>=gap){s+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}last=k}});
-  SER.forEach(([,,col],j)=>{let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`});
+  SER.forEach(([,,col,dash],j)=>{let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?2.5:2}" ${dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`});
   const si=selOff?-1:v.findIndex(r=>r.d===sel);if(si>=0)s+=`<line x1="${X(si)}" x2="${X(si)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   s+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><g id="dots"></g><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),dots=svg.querySelector('#dots');
@@ -217,7 +223,7 @@ function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,
   const tr=SER.map(([,nm,col],j)=>{const a=A.v[j],b=B.v[j],d=a!=null&&b!=null?b-a:null;return `<tr><td><span class="k" style="background:${col}"></span>${nm}</td><td>${pc(a)}</td><td>${pc(b)}</td><td class="${d>0?'up':d<0?'dn':'fl'}">${sp(d)}</td></tr>`}).join('');
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>
   <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th><th>Değişim</th></tr>${tr}</table>
-  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın önceki haftaya göre değişimini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Değişim yüzde puan cinsindendir. Akım faiz: o hafta yeni kullandırılan kredilerin ağırlıklı ortalama faizi.</p>`}
+  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın önceki haftaya göre değişimini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Değişim yüzde puan cinsindendir. Akım faiz: o hafta yeni ${grp==='kredi'?'kullandırılan kredilerin':'açılan mevduatın'} ağırlıklı ortalama faizi.</p>`}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
@@ -226,6 +232,7 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;SER=GROUPS[grp].ser;for(const x of document.querySelectorAll('#grp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
 // Haftalık seriler 2002'den; EVDS ~1000 gözlem sınırı için iki parça (2002–2015, 2016–bugün).
 const SERVER='TCMB MCP',TOOL='get_series_data';const pending=new Set();let first=true;
