@@ -234,24 +234,31 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
 // Sağ kutu: seçili aralığın (ya da tıklanan haftanın) sektör toplamları; yıllık değişim = aynı haftaların bir yıl önceki toplamına göre
 function agg(i,ds,m){let s=0,ok=false;for(const d of ds){const v=data[code(m,i)].get(d);if(v!=null){s+=v;ok=true}}return ok?s:null}
 function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const lg=a1-a0>Math.PI?1:0;const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(ri,a1),[x3,y3]=p(ri,a0);return `M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${lg} 0 ${x3},${y3}Z`}
-// Halka grafik: en büyük 6 sektör + kalanların toplamı ("Diğer sektörler"); yalnızca adet ve tutarda (ortalamada pay yok)
-const DPAL=['#1d3f72','#d08c2e','#2f8f83','#8e5ba8','#c4483e','#6b8e23','#b8bcc4'];
-function donut(items,tot){if(msr==='ort'||!tot)return '';const top=items.slice(0,6),rest=items.slice(6).reduce((a,x)=>a+x.v,0);const parts=[...top.map(x=>[x.nm,x.v]),['Diğer sektörler',rest]];
-  const R=78,ri=46,c=82;let g='',ang=0;parts.forEach(([n,v],k)=>{const a1=ang+v/tot*2*Math.PI;if(v>0)g+=`<path d="${arc(c,c,R,ri,ang,Math.min(a1,ang+2*Math.PI-1e-6))}" fill="${DPAL[k]}"/>`;ang=a1});
-  const lg=parts.map(([n,v],k)=>`<div style="display:flex;gap:6px;align-items:baseline;font-size:12px"><span style="flex:none;width:10px;height:10px;background:${DPAL[k]};display:inline-block"></span><span style="flex:1">${n}</span><b>%${nf1.format(v/tot*100)}</b></div>`).join('');
-  return `<div style="display:flex;gap:14px;align-items:center;margin:8px 0 12px"><svg viewBox="0 0 164 164" width="150" height="150" role="img" aria-label="Sektör payları">${g}</svg><div style="flex:1;display:grid;gap:3px">${lg}</div></div>`}
+// Sağ kutu (adet/tutar): halka grafik; payı %10 ve üzeri sektörler ayrı, %10 altındakiler tek başlıkta toplanır.
+// Halkaya tıklayınca ayrıntı tablosu açılır/kapanır (aynı gruplama). Ortalama işlem tutarında pay olmadığından halka yok, tüm sektörler sıralı liste.
+const DPAL=['#1d3f72','#d08c2e','#2f8f83','#8e5ba8','#c4483e','#6b8e23','#5f88a8','#b59a7a','#b8bcc4'];let det=false;
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Sektörler</h3><div class="dt">Veri yok.</div>';return}
   const ds=!selOff&&sel!=null?[sel]:view.map(r=>r.d);const pds=ds.map(d=>d-364*864e5);
-  const one=i=>{const a=agg(i,ds,'a'),t=agg(i,ds,'t'),pa=agg(i,pds,'a'),pt=agg(i,pds,'t');const v=a==null||t==null?null:val(a,t),p=pa==null||pt==null?null:val(pa,pt);return {v,y:v!=null&&p?(v/p-1)*100:null}};
-  const tot=one(1),items=SEC.map(([i,nm])=>({nm,...one(i)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);const mx=Math.max(...items.map(x=>x.v));
-  const shr=x=>msr==='ort'||!tot.v?'':'%'+nf1.format(x.v/tot.v*100);
-  const rowH=x=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%"></div></div><div class="n">${fmt(x.v)}${msr==='ort'?'':' <span class="h">'+shr(x)+'</span>'}</div><div class="n ${x.y>0?'up':x.y<0?'dn':''}">${pct(x.y)}</div>`;
-  const net=one(50);
-  el.innerHTML=`<h3>${!selOff&&sel!=null?'Tıklanan hafta · sektörler':'Seçili aralık · sektörler'}</h3><div class="dt">${!selOff&&sel!=null?df.format(new Date(sel))+' haftası':df.format(new Date(view[0].d))+' – '+df.format(new Date(view[view.length-1].d))} · ${UNIT[msr]}</div>
-  ${donut(items,tot.v)}<div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">${msr==='ort'?'Ortalama':'Değer · pay'}</div><div class="h n">Yıllık</div>${items.map(rowH).join('')}
-  <div style="border-top:1px solid var(--line);padding-top:4px"><b>Toplam</b></div><div style="border-top:1px solid var(--line)"></div><div class="n" style="border-top:1px solid var(--line);padding-top:4px"><b>${fmt(tot.v)}</b></div><div class="n ${tot.y>0?'up':tot.y<0?'dn':''}" style="border-top:1px solid var(--line);padding-top:4px"><b>${pct(tot.y)}</b></div>
-  <div class="h">Bilgi için: internet alışverişi</div><div></div><div class="n h">${fmt(net.v)}${msr==='ort'||!tot.v||net.v==null?'':' · %'+nf1.format(net.v/tot.v*100)}</div><div class="n h">${pct(net.y)}</div></div>
-  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın sektörlerini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Yıllık: aynı haftaların bir yıl önceki toplamına göre değişim. İnternet alışverişi sektörlerle kesişir, toplama eklenmez.</p>`}
+  const raw=i=>({a:agg(i,ds,'a'),t:agg(i,ds,'t'),pa:agg(i,pds,'a'),pt:agg(i,pds,'t')});
+  const fin=(nm,r)=>{const v=r.a==null||r.t==null?null:val(r.a,r.t),p=r.pa==null||r.pt==null?null:val(r.pa,r.pt);return {nm,v,y:v!=null&&p?(v/p-1)*100:null,r}};
+  const tot=fin('Toplam',raw(1)),items=SEC.map(([i,nm])=>fin(nm,raw(i))).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v),net=fin('İnternet',raw(50));
+  const head=`<h3>${!selOff&&sel!=null?'Tıklanan hafta · sektörler':'Seçili aralık · sektörler'}</h3><div class="dt">${!selOff&&sel!=null?df.format(new Date(sel))+' haftası':df.format(new Date(view[0].d))+' – '+df.format(new Date(view[view.length-1].d))} · ${UNIT[msr]}</div>`;
+  const yc=y=>`<div class="n ${y>0?'up':y<0?'dn':''}">${pct(y)}</div>`;
+  const totRow=`<div style="border-top:1px solid var(--line);padding-top:4px"><b>Toplam</b></div><div style="border-top:1px solid var(--line)"></div><div class="n" style="border-top:1px solid var(--line);padding-top:4px"><b>${fmt(tot.v)}</b></div><div class="n ${tot.y>0?'up':tot.y<0?'dn':''}" style="border-top:1px solid var(--line);padding-top:4px"><b>${pct(tot.y)}</b></div>`;
+  const netRow=`<div class="h">Bilgi için: internet alışverişi</div><div></div><div class="n h">${fmt(net.v)}${msr==='ort'||!tot.v||net.v==null?'':' · %'+nf1.format(net.v/tot.v*100)}</div><div class="n h">${pct(net.y)}</div>`;
+  const hint1=selOff?'Bir haftaya tıklayarak o haftanın sektörlerini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.';
+  if(msr==='ort'||!tot.v){const mx=Math.max(...items.map(x=>x.v));
+    el.innerHTML=head+`<div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">Ortalama</div><div class="h n">Yıllık</div>${items.map(x=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%"></div></div><div class="n">${fmt(x.v)}</div>${yc(x.y)}`).join('')}${totRow}${netRow}</div><p class="hint">${hint1}</p>`;return}
+  // %10 eşiği: toplamın %10'u ve üzeri ayrı; altı tek grupta (değer ve geçen yıl değeri toplanarak)
+  const big=items.filter(x=>x.v/tot.v>=.10),small=items.filter(x=>x.v/tot.v<.10);
+  const parts=[...big];if(small.length){const r={a:0,t:0,pa:0,pt:0};let okp=true;for(const x of small){r.a+=x.r.a;r.t+=x.r.t;if(x.r.pa==null||x.r.pt==null)okp=false;else{r.pa+=x.r.pa;r.pt+=x.r.pt}}if(!okp){r.pa=null;r.pt=null}parts.push({...fin(`%10 altındaki ${small.length} sektör`,r),grp:true})}
+  const R=78,ri=46,c=82;let g='',ang=0;parts.forEach((x,k)=>{const col=x.grp?DPAL[8]:DPAL[k];const a1=ang+x.v/tot.v*2*Math.PI;if(x.v>0)g+=`<path d="${arc(c,c,R,ri,ang,Math.min(a1,ang+2*Math.PI-1e-6))}" fill="${col}"/>`;ang=a1});
+  const lg=parts.map((x,k)=>`<div style="display:flex;gap:6px;align-items:baseline;font-size:12.5px"><span style="flex:none;width:10px;height:10px;background:${x.grp?DPAL[8]:DPAL[k]};display:inline-block"></span><span style="flex:1">${x.nm}</span><b>%${nf1.format(x.v/tot.v*100)}</b></div>`).join('');
+  const mx=Math.max(...parts.map(x=>x.v));
+  const tbl=det?`<div class="hb" style="margin-top:4px"><div class="h">Başlık</div><div></div><div class="h n">Değer · pay</div><div class="h n">Yıllık</div>${parts.map((x,k)=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%;background:${x.grp?DPAL[8]:DPAL[k]}"></div></div><div class="n">${fmt(x.v)} <span class="h">%${nf1.format(x.v/tot.v*100)}</span></div>${yc(x.y)}`).join('')}${totRow}${netRow}</div>${small.length?`<p class="hint" style="margin-top:6px">%10 altındakiler: ${small.map(x=>x.nm.toLowerCase()).join(', ')}.</p>`:''}`:'';
+  el.innerHTML=head+`<div id="dn" role="button" tabindex="0" aria-expanded="${det}" title="Ayrıntılar için tıklayın" style="display:flex;gap:14px;align-items:center;margin:8px 0 10px;cursor:pointer"><svg viewBox="0 0 164 164" width="150" height="150" role="img" aria-label="Sektör payları">${g}<text x="${c}" y="${c-2}" text-anchor="middle" font-size="11" fill="${css('--mut')}">Toplam</text><text x="${c}" y="${c+15}" text-anchor="middle" font-size="15" font-weight="700" fill="${css('--ink')}">${fmt(tot.v)}</text></svg><div style="flex:1;display:grid;gap:4px">${lg}</div></div>
+  <div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${det?'▾ Ayrıntıları gizlemek için halkaya tıklayın':'▸ Ayrıntılar için halkaya tıklayın'}</div>${tbl}<p class="hint">${hint1} Yıllık: aynı haftaların bir yıl önceki toplamına göre değişim. İnternet alışverişi sektörlerle kesişir, toplama eklenmez.</p>`;
+  const dn=$('dn');const tg=()=>{det=!det;renderPanel()};dn.addEventListener('click',tg);dn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
