@@ -41,6 +41,8 @@ MEVDUAT = ["TP.HPBITABLO3.%d" % i for i in (1, 3, 6, 9, 12, 15, 18, 21, 24)] + [
 OUT_FAIZMEV = os.path.join(os.path.dirname(__file__), "..", "data", "faizmevduat.json")
 KREDI_FAIZ = ["TP.KTF10", "TP.KTF11", "TP.KTF12", "TP.KTF17"]  # ihtiyaç, taşıt, konut, ticari (TL, akım, %, haftalık)
 KREDI_FAIZ += ["TP.TRY.MT0%d" % i for i in range(1, 7)]  # TL mevduat akım faizi: 1 ay, 3 ay, 6 ay, 1 yıl, 1 yıl+, toplam
+OUT_KART = os.path.join(os.path.dirname(__file__), "..", "data", "kart.json")
+KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektörler, 50 internet (bilgi için)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 
 
@@ -221,6 +223,20 @@ def main():
         print(f"kredi faizi {code}: {len(kf[code])} hafta, son {max(kf[code])} = {kf[code][max(kf[code])]}")
     with open(OUT_FAIZMEV, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}}, f, separators=(",", ":"))
+    # Banka ve kredi kartı: işlem adedi (KA) ve harcama tutarı (KT, bin TL), haftalık akım, Mart 2014'ten
+    kart = {}
+    for i in KART_IDS:
+        for pre in ("TP.KKISLADE.KA", "TP.KKHARTUT.KT"):
+            c = f"{pre}{i}"
+            kart[c] = series(c, dt.date(2014, 1, 1), today, chunk_years=15)
+            if not kart[c]:
+                raise RuntimeError(f"kart {c} boş geldi")
+    for pre in ("TP.KKISLADE.KA", "TP.KKHARTUT.KT"):
+        tot = kart[pre + "1"]; d = max(tot)
+        s_ = sum(kart[f"{pre}{i}"].get(d, 0) for i in KART_IDS if i not in (1, 50))
+        print(f"kart {pre}: {len(tot)} hafta, son {d}, toplam {tot[d]:.0f}, sektörler toplamı {s_:.0f}, fark %{(tot[d] - s_) / tot[d] * 100:.3f}")
+    with open(OUT_KART, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kart.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":

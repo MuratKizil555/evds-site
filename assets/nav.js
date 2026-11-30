@@ -11,6 +11,7 @@
     { id: 'kur', title: 'Kur', href: '../kur/' },
     { id: 'mevduat', title: 'Mevduat', href: '../mevduat/' },
     { id: 'faiz-mevduat', title: 'Faiz-Mevduat', href: '../faiz-mevduat/' },
+    { id: 'kart', title: 'Banka-Kredi İstatistikleri', href: '../kart/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
