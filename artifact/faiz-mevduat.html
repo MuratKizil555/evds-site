@@ -122,7 +122,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="TL kredi ve mevduat faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Faiz değişimi</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap" style="grid-template-columns:minmax(0,1fr)"><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="TL kredi ve mevduat faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -190,8 +190,8 @@ function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)retu
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1];const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
-  view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();renderPanel();
-  $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+  view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();
+  $('rng').textContent=view.length>1?`Grafik: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||v.length<1){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?34:46,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
@@ -209,18 +209,10 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(n-1,Math.round((p-m.l)/(w||1)*(n-1))))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
     dots.innerHTML=SER.map(([,,col],j)=>b.v[j]==null?'':`<circle cx="${bx}" cy="${Y(b.v[j])}" r="3.5" fill="${col}"/>`).join('');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+SER.map(([,nm,col],j)=>`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`).join('')+`<br><span style="color:var(--mut)">Tıklayın: haftalık değişim</span>`;
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+SER.map(([,nm,col],j)=>`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`).join('');
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');dots.innerHTML=''});
-  hov.addEventListener('click',e=>{const b=v[near(e)];if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw()})}
-function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;
-  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML='<h3>Haftalık değişim</h3><div class="dt">Önceki hafta verisi yok.</div>';return}A=all[i-1];B=all[i];title='Haftalık değişim'}
-  else{A=view[0];B=view[view.length-1];title='Seçili aralıkta değişim'}
-  if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak hafta yok.</div>`;return}
-  const tr=SER.map(([,nm,col],j)=>{const a=A.v[j],b=B.v[j],d=a!=null&&b!=null?b-a:null;return `<tr><td><span class="k" style="background:${col}"></span>${nm}</td><td>${pc(a)}</td><td>${pc(b)}</td><td class="${d>0?'up':d<0?'dn':'fl'}">${sp(d)}</td></tr>`}).join('');
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>
-  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th><th>Değişim</th></tr>${tr}</table>
-  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftanın önceki haftaya göre değişimini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Değişim yüzde puan cinsindendir. Akım faiz: o hafta yeni ${grp==='kredi'?'kullandırılan kredilerin':'açılan mevduatın'} ağırlıklı ortalama faizi.</p>`}
+}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
