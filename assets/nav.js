@@ -10,6 +10,7 @@
     { id: 'altin', title: 'Altın', href: '../altin/' },
     { id: 'kur', title: 'Kur', href: '../kur/' },
     { id: 'mevduat', title: 'Mevduat', href: '../mevduat/' },
+    { id: 'faiz-mevduat', title: 'Faiz-Mevduat', href: '../faiz-mevduat/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
