@@ -38,6 +38,8 @@ SWAP_START = dt.date(2021, 1, 1)
 OUT_MEVDUAT = os.path.join(os.path.dirname(__file__), "..", "data", "mevduat.json")
 MEVDUAT_START = dt.date(2024, 6, 1)
 MEVDUAT = ["TP.HPBITABLO3.%d" % i for i in (1, 3, 6, 9, 12, 15, 18, 21, 24)] + ["TP.HPBITABLO4.%d" % i for i in (1, 3, 8, 13, 16, 21)]
+OUT_FAIZMEV = os.path.join(os.path.dirname(__file__), "..", "data", "faizmevduat.json")
+KREDI_FAIZ = ["TP.KTF10", "TP.KTF11", "TP.KTF12", "TP.KTF17"]  # ihtiyaç, taşıt, konut, ticari (TL, akım, %, haftalık)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 
 
@@ -209,6 +211,15 @@ def main():
             raise RuntimeError(f"mevduat denkliği tutmuyor: {tot} {d} fark {fark}")
     with open(OUT_MEVDUAT, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mv.items()}}, f, separators=(",", ":"))
+    # Kredi faizleri (akım, haftalık, 2002'den; haftalık seriler 15 yıllık parçalarla)
+    kf = {}
+    for code in KREDI_FAIZ:
+        kf[code] = series(code, dt.date(2002, 1, 1), today, chunk_years=15)
+        if not kf[code]:
+            raise RuntimeError(f"kredi faizi {code} boş geldi")
+        print(f"kredi faizi {code}: {len(kf[code])} hafta, son {max(kf[code])} = {kf[code][max(kf[code])]}")
+    with open(OUT_FAIZMEV, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
