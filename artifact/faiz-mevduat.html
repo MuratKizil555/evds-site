@@ -170,7 +170,8 @@ const GROUPS={
     ser:[['TP.KTF10','İhtiyaç','#c4483e'],['TP.KTF11','Taşıt','#d08c2e'],['TP.KTF12','Konut','#1d3f72'],['TP.KTF17','Ticari','#2f8f83']]},
   mevduat:{sub:'Bankaların yeni açılan TL mevduata ödediği faiz oranları (akım), vadeye göre · haftalık (Cuma) · yıllık %',what:'mevduatın',
     ser:[['TP.TRY.MT01','1 aya kadar','#5f88a8'],['TP.TRY.MT02','3 aya kadar','#1d3f72'],['TP.TRY.MT03','6 aya kadar','#2f8f83'],['TP.TRY.MT04','1 yıla kadar','#d08c2e'],['TP.TRY.MT05','1 yıl ve üzeri','#8e5ba8']]}};
-let grp='kredi',SER=GROUPS.kredi.ser;
+let grp='kredi',SER=GROUPS.kredi.ser,vis=null;
+const isOn=j=>vis==null||vis.has(j);
 const NS={};for(const g of Object.values(GROUPS))for(const [c] of g.ser)NS[c]=c;
 const data={};for(const c in NS)data[c]=new Map();
 const MIN=Date.UTC(2002,0,1);
@@ -186,12 +187,15 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 function rows(){const ds=new Set();for(const c in NS)for(const d of data[c].keys())ds.add(d);const out=[];for(const d of [...ds].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,v:SER.map(([c])=>data[c].get(d)??null)})}return out}
-function legend(){$('legend').innerHTML=SER.map(([,n,col,dash])=>`<span><i style="background:${dash?'repeating-linear-gradient(90deg,'+col+' 0 4px,transparent 4px 7px)':col};height:3px;vertical-align:4px"></i>${n}</span>`).join('')}
+// Seçenek tıklaması: hepsi görünürken tıklanan tek başına kalır; sonra her tıklama o seriyi ekler/çıkarır; hiçbiri kalmazsa ya da tek görünene tıklanırsa hepsi geri gelir
+function legend(){$('legend').innerHTML=SER.map(([,n,col],j)=>`<button type="button" data-j="${j}" aria-pressed="${isOn(j)}" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;border:1px solid ${vis&&isOn(j)?'var(--ink)':'transparent'};opacity:${isOn(j)?1:.35}"><i style="display:inline-block;width:16px;background:${col};height:3px"></i>${n}</button>`).join('')+(vis?`<button type="button" id="showall" style="all:unset;cursor:pointer;padding:4px 8px;color:var(--mut);text-decoration:underline">Tümünü göster</button>`:'');
+  for(const b of $('legend').querySelectorAll('button[data-j]'))b.addEventListener('click',()=>{const j=+b.dataset.j;if(vis==null)vis=new Set([j]);else if(vis.has(j)){vis.delete(j);if(!vis.size)vis=null}else{vis.add(j);if(vis.size===SER.length)vis=null}legend();draw();strip()});
+  const sa=$('showall');if(sa)sa.addEventListener('click',()=>{vis=null;legend();draw();strip()})}
 function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)return k;return -1}
 function strip(){const el=$('wk');const all=rows();const i=selOff?-1:all.findIndex(r=>r.d===sel);
   if(i<0){el.innerHTML='<span style="color:var(--mut)">Bir haftaya tıklayın: o haftanın faizleri burada yan yana görünür.</span>';return}
   const B=all[i];
-  el.innerHTML=`<b style="font-size:15px">${df.format(new Date(B.d))}</b>`+SER.map(([,nm,col],j)=>`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
+  el.innerHTML=`<b style="font-size:15px">${df.format(new Date(B.d))}</b>`+SER.map(([,nm,col],j)=>!isOn(j)?'':`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1];const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
@@ -201,7 +205,7 @@ const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||v.length<1){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?34:46,r:16,t:10,b:36},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=v.length,X=i=>m.l+(n===1?w/2:i/(n-1)*w);
-  const vals=v.flatMap(r=>r.v).filter(x=>x!=null);let lo=0,hi=Math.max(...vals);hi+=hi*.06||1;
+  const vals=v.flatMap(r=>r.v.filter((x,j)=>isOn(j))).filter(x=>x!=null);if(!vals.length){svg.innerHTML='';return}let lo=0,hi=Math.max(...vals);hi+=hi*.06||1;
   const Y=x=>m.t+(hi-x)/(hi-lo)*h;const st=niceStep(hi-lo,narrow?4:6);let s='';
   for(let x=0;x<=hi;x+=st)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*10)/10).toLocaleString('tr-TR')}</text>`;
   // x ekseni: gg.aa. biçiminde, eşit aralıklı etiketler; yıl değiştiğinde altında yıl
@@ -209,14 +213,14 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   for(let i=0;i<n;i+=stepI){const d=new Date(v[i].d),x=X(i);const t=String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.';const y=d.getUTCFullYear();
     s+=`<line x1="${x}" x2="${x}" y1="${m.t+h}" y2="${m.t+h+4}" stroke="${css('--mut')}"/><text x="${x}" y="${m.t+h+16}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${t}</text>`;
     if(y!==py){s+=`<text x="${x}" y="${m.t+h+29}" text-anchor="middle" font-size="10" fill="${css('--mut')}">${y}</text>`;py=y}}
-  SER.forEach(([,,col,dash],j)=>{let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?2.5:2}" ${dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`});
+  SER.forEach(([,,col,dash],j)=>{if(!isOn(j))return;let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?2.5:2}" ${dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`});
   const si=selOff?-1:v.findIndex(r=>r.d===sel);if(si>=0)s+=`<line x1="${X(si)}" x2="${X(si)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   s+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><g id="dots"></g><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),dots=svg.querySelector('#dots');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(n-1,Math.round((p-m.l)/(w||1)*(n-1))))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    dots.innerHTML=SER.map(([,,col],j)=>b.v[j]==null?'':`<circle cx="${bx}" cy="${Y(b.v[j])}" r="3.5" fill="${col}"/>`).join('');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+SER.map(([,nm,col],j)=>`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`).join('')+`<br><span style="color:var(--mut)">Tıklayın: üstte göster</span>`;
+    dots.innerHTML=SER.map(([,,col],j)=>b.v[j]==null||!isOn(j)?'':`<circle cx="${bx}" cy="${Y(b.v[j])}" r="3.5" fill="${col}"/>`).join('');
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+SER.map(([,nm,col],j)=>isOn(j)?`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`:'').join('')+`<br><span style="color:var(--mut)">Tıklayın: üstte göster</span>`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');dots.innerHTML=''});
   hov.addEventListener('click',e=>{const b=v[near(e)];if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}draw();strip()});
@@ -229,7 +233,7 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
-for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;SER=GROUPS[grp].ser;for(const x of document.querySelectorAll('#grp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
+for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;SER=GROUPS[grp].ser;vis=null;for(const x of document.querySelectorAll('#grp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
 // Haftalık seriler 2002'den; EVDS ~1000 gözlem sınırı için iki parça (2002–2015, 2016–bugün).
 const SERVER='TCMB MCP',TOOL='get_series_data';const pending=new Set();let first=true;
