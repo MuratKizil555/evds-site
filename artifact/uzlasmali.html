@@ -133,7 +133,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="legend"><span><i style="background:var(--c1)"></i>Borsa İstanbul VİOP</span><span><i style="background:var(--c2)"></i>TCMB</span><span id="lg" hidden></span></div>
   <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Günlük uzlaşmalı vadeli döviz satış işlemleri çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <div class="rng" id="rng"></div>
-  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilirsiniz. Çubuklar o gün yapılan yeni uzlaşmalı vadeli döviz satış işlemlerini gösterir (vade sonunda yalnızca kur farkı TL olarak ödenir, döviz el değiştirmez). Borsa İstanbul VİOP işlemleri 2021'den, TCMB nezdindeki işlemler Nisan 2023'ten itibaren yayımlanır.</p>
+  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz. Çubuklar o gün yapılan yeni uzlaşmalı vadeli döviz satış işlemlerini gösterir (vade sonunda yalnızca kur farkı TL olarak ödenir, döviz el değiştirmez). Borsa İstanbul VİOP işlemleri 2021'den, TCMB nezdindeki işlemler Nisan 2023'ten itibaren yayımlanır.</p>
   <p class="status" id="status"></p>
 </section>
 </div></div>
@@ -226,11 +226,20 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   g+=`<rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:crosshair"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),ch=svg.querySelector('#ch'),cx=svg.querySelector('#cx'),cy=svg.querySelector('#cy'),cyb=svg.querySelector('#cyb'),cyt=svg.querySelector('#cyt');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;const i=Math.max(0,Math.min(v.length-1,Math.round((p-m.l)/w*n-.5)));return i};
-  hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);const rc=svg.getBoundingClientRect(),py=Math.max(m.t,Math.min(m.t+h,e.clientY-rc.top));cx.setAttribute('x1',bx);cx.setAttribute('x2',bx);cy.setAttribute('y1',py);cy.setAttribute('y2',py);cyb.setAttribute('y',py-8);cyt.setAttribute('y',py+4);cyt.textContent=nf.format(ymax-(py-m.t)/h*ymax);ch.setAttribute('visibility','visible');
+  hov.addEventListener('mousemove',e=>{if(drag){tip.style.display='none';return}const i=near(e),b=v[i],bx=X(i);const rc=svg.getBoundingClientRect(),py=Math.max(m.t,Math.min(m.t+h,e.clientY-rc.top));cx.setAttribute('x1',bx);cx.setAttribute('x2',bx);cy.setAttribute('y1',py);cy.setAttribute('y2',py);cyb.setAttribute('y',py-8);cyt.setAttribute('y',py+4);cyt.textContent=nf.format(ymax-(py-m.t)/h*ymax);ch.setAttribute('visibility','visible');
     tip.innerHTML=`<b>${glab(b)}</b><br>Günlük satış: <b>${mr(b.t)}</b> mn $`+(b.ma!=null?`<br>1 aylık ortalama: ${mr(b.ma)} mn $`:'');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';ch.setAttribute('visibility','hidden')});
-  hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
+  hov.addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();const all=rows();drag={x:e.clientX,a:idxOf(all,view[0].d),len:view.length,pxb:w/n,moved:false};hov.style.cursor='grabbing'});
+  hov.addEventListener('click',e=>{if(dragged){dragged=false;return}const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
   hov.addEventListener('wheel',e=>{e.preventDefault();zoom(v[near(e)].d,Math.min(1.5,Math.max(.67,Math.exp(e.deltaY*.002))))},{passive:false})}
+// Sürükleyerek yatay kaydırma (TradingView gibi): aralık uzunluğu sabit, sola/sağa kayar
+let drag=null,dragged=false;
+function idxOf(all,d){let lo=0,hi=all.length-1;while(lo<hi){const m=(lo+hi)>>1;if(all[m].d<d)lo=m+1;else hi=m}return lo}
+function pan(a,len){const all=rows();if(!all.length)return;if(a<0){if(loadedMore(all))ensure(Math.max(MIN,all[0].d-Math.round(-a*1.45)*864e5));a=0}
+  a=Math.max(0,Math.min(a,all.length-len));const from=all[a].d,to=all[Math.min(all.length-1,a+len-1)].d;if(range.from===from&&range.to===to)return;
+  preset=null;for(const x of document.querySelectorAll('#presets button'))x.setAttribute('aria-pressed','false');range={from,to};$('from').value=iso(from);$('to').value=iso(to);render()}
+window.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(drag.moved){pan(drag.a+Math.round(-dx/drag.pxb),drag.len);const h=svg.querySelector('#hov');if(h)h.style.cursor='grabbing'}});
+window.addEventListener('mouseup',()=>{if(!drag)return;dragged=drag.moved;drag=null;const h=svg.querySelector('#hov');if(h)h.style.cursor='crosshair'});
 // Artifact'te eski veri henüz yüklenmediyse geriye genişlemeye izin ver; sitede tüm veri yüklü
 function loadedMore(all){return typeof loadedFrom!=='undefined'&&loadedFrom!=null&&loadedFrom>MIN&&all.length&&all[0].d>MIN}
 // Fare tekerleği: imlecin altındaki günü sabit tutarak aralığı daraltır (ileri) ya da genişletir (geri)
