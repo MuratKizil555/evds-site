@@ -133,7 +133,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="legend"><span><i style="background:var(--c1)"></i><span id="lg">Günlük toplam spot işlem hacmi</span></span><span><i style="background:var(--c2);height:3px;vertical-align:3px"></i>1 aylık ortalama</span></div>
   <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Günlük döviz işlem hacmi çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <div class="rng" id="rng"></div>
-  <p class="note2">TL karşılığı tüm dövizlerle yapılan işlemler (ağırlıkla USD/TRY); yalnızca dolar için ayrı seri yayımlanmıyor. Bankalar arası işlemler çift taraflı sayılır. Spot: iki güne kadar valörlü işlemler. Vadeli: forward, futures, opsiyon (swap hariç), sözleşme tarihine göre.</p>
+  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilirsiniz. TL karşılığı tüm dövizlerle yapılan işlemler (ağırlıkla USD/TRY); yalnızca dolar için ayrı seri yayımlanmıyor. Bankalar arası işlemler çift taraflı sayılır. Spot: iki güne kadar valörlü işlemler. Vadeli: forward, futures, opsiyon (swap hariç), sözleşme tarihine göre.</p>
   <p class="status" id="status"></p>
 </section>
 </div></div>
@@ -228,7 +228,15 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);const rc=svg.getBoundingClientRect(),py=Math.max(m.t,Math.min(m.t+h,e.clientY-rc.top));cx.setAttribute('x1',bx);cx.setAttribute('x2',bx);cy.setAttribute('y1',py);cy.setAttribute('y2',py);cyb.setAttribute('y',py-8);cyt.setAttribute('y',py+4);cyt.textContent=nf.format((ymax-(py-m.t)/h*ymax)/1000);ch.setAttribute('visibility','visible');
     tip.innerHTML=`<b>${glab(b)}</b><br>Günlük ${TN[mode]} hacmi: <b>${mr(b.t)}</b> mr $`+(b.ma!=null?`<br>1 aylık ortalama: ${mr(b.ma)} mr $`:'');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';ch.setAttribute('visibility','hidden')});
-  hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
+  hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
+  hov.addEventListener('wheel',e=>{e.preventDefault();zoom(v[near(e)].d,Math.min(1.5,Math.max(.67,Math.exp(e.deltaY*.002))))},{passive:false})}
+// Fare tekerleği: imlecin altındaki günü sabit tutarak aralığı daraltır (ileri) ya da genişletir (geri)
+function zoom(anchor,f){const all=rows();if(!all.length||!view.length)return;const ix=d=>{let lo=0,hi=all.length-1;while(lo<hi){const m=(lo+hi)>>1;if(all[m].d<d)lo=m+1;else hi=m}return lo};
+  const a=ix(view[0].d),b=ix(view[view.length-1].d),ia=ix(anchor),len=b-a+1;let nl=Math.round(len*f);if(nl===len)nl+=f<1?-1:1;nl=Math.max(10,nl);
+  let na=Math.round(ia-(ia-a)/len*nl),nb=na+nl-1;if(nb>all.length-1){na-=nb-(all.length-1);nb=all.length-1}
+  let from;if(na<0){from=Math.max(MIN,all[0].d-Math.round(-na*1.45)*864e5);nb=Math.min(all.length-1,nl-1+na<0?all.length-1:nb)}else from=all[na].d;
+  const to=all[Math.max(0,nb)].d;preset=null;for(const x of document.querySelectorAll('#presets button'))x.setAttribute('aria-pressed','false');
+  range={from,to};$('from').value=iso(from);$('to').value=iso(to);ensure(from);tip.style.display='none';render()}
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Karşı tarafa göre</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   let rs,title,dt;const r=sel==null?null:groups.find(x=>x.d===sel);
   if(r){rs=r.rs;title=(gran==='d'?'Günün ':gran==='w'?'Haftanın ':'Ayın ')+TN[mode]+' hacmi';dt=glab(r)}
