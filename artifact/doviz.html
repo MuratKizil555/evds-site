@@ -108,7 +108,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 :root{--c1:light-dark(#173a73,#4f7fd1);--c2:light-dark(#d08c2e,#e7a54a);--c3:light-dark(#8a8d93,#9a9ea6);--c4:light-dark(#0f7c7a,#3cc2bf)}
 .hb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:3px 0 0;width:100%}.hb>div{height:100%}
 .cp td{vertical-align:top}.cp .nm{white-space:normal;padding-right:6px}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}.hgrid .pie{margin-top:60px}@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}.hgrid .pie{margin-top:20px}@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
 #tip{font-size:12px;padding:5px 8px;line-height:1.35}
 .crs{margin-top:12px;border-top:1px solid var(--line)}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto 54px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.cr i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}.cr b{font-weight:600}.cr em{font-style:normal;color:var(--mut);text-align:right}
 .tot{font-size:30px;font-weight:800;font-stretch:112%;line-height:1.1;margin:4px 0 0}
@@ -120,9 +120,6 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <h1>Döviz İşlemleri</h1>
   <p class="sub">Bankaların Türk lirası karşılığı döviz işlem hacimleri · iş günü · milyar ABD doları</p>
   <div class="mode" id="mode" role="group" aria-label="İşlem türü"><button data-m="s" aria-pressed="true">Spot</button><button data-m="f">Vadeli</button><button data-m="w">Swap</button></div>
-  <div class="tiles">
-    <div class="tile"><b id="t1">Son gün hacmi</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
-  </div>
 </div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--c1)"><h3>Karşı tarafa göre</h3><div class="dt">Veri yükleniyor…</div></aside>
 </header>
 <section class="band" style="padding-top:8px">
@@ -203,9 +200,8 @@ function group(v){if(!v.length)return[];gran='d';
 const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
 const glab=g=>gran==='d'?df.format(new Date(g.d)):gran==='m'?mf.format(new Date(g.d)):`${df.format(new Date(g.d))} – ${df.format(new Date(g.e))}`;
 function render(){const all=rows();
-  $('t1').textContent='Son gün '+TN[mode]+' hacmi';
-  if(!all.length){$('k1').textContent='—';svg.innerHTML='';view=[];groups=[];renderPanel();return}
-  const L=all[all.length-1];$('k1').textContent=mr(L.t);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
+  if(!all.length){svg.innerHTML='';view=[];groups=[];renderPanel();return}
+  const L=all[all.length-1];
   const from=range.from??MIN,to=range.to??L.d;view=all.filter(r=>r.d>=from&&r.d<=to);groups=group(view);
   $('lg').textContent=GN[gran]+' toplam '+TN[mode]+' işlem hacmi';
   if(sel!=null&&!groups.some(g=>g.d===sel))sel=null;draw(groups);renderPanel();
@@ -225,12 +221,13 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   g+=`<g fill="${c}">${bars}</g>`;let pl='';v.forEach((r,i)=>{if(r.ma!=null)pl+=(pl?'L':'M')+X(i).toFixed(1)+','+Y(r.ma).toFixed(1)});if(pl)g+=`<path d="${pl}" fill="none" stroke="${css('--c2')}" stroke-width="2.5" stroke-linejoin="round"/>`;
   const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0){const y1=Y(v[si].t);g+=`<rect x="${X(si)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${Y(0)-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  g+=`<rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:pointer"/>`;
-  svg.innerHTML=g;const hov=svg.querySelector('#hov');
+  const cm=css('--mut');g+=`<g id="ch" visibility="hidden" pointer-events="none"><line id="cx" y1="${m.t}" y2="${m.t+h}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><line id="cy" x1="${m.l}" x2="${m.l+w}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><rect id="cyb" x="0" width="${m.l-2}" height="16" rx="2" fill="${css('--ink')}"/><text id="cyt" x="${m.l-6}" text-anchor="end" font-size="11" fill="${css('--bg')}"></text></g>`;
+  g+=`<rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:crosshair"/>`;
+  svg.innerHTML=g;const hov=svg.querySelector('#hov'),ch=svg.querySelector('#ch'),cx=svg.querySelector('#cx'),cy=svg.querySelector('#cy'),cyb=svg.querySelector('#cyb'),cyt=svg.querySelector('#cyt');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;const i=Math.max(0,Math.min(v.length-1,Math.round((p-m.l)/w*n-.5)));return i};
-  hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);
+  hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);const rc=svg.getBoundingClientRect(),py=Math.max(m.t,Math.min(m.t+h,e.clientY-rc.top));cx.setAttribute('x1',bx);cx.setAttribute('x2',bx);cy.setAttribute('y1',py);cy.setAttribute('y2',py);cyb.setAttribute('y',py-8);cyt.setAttribute('y',py+4);cyt.textContent=nf.format((ymax-(py-m.t)/h*ymax)/1000);ch.setAttribute('visibility','visible');
     tip.innerHTML=`<b>${glab(b)}</b><br>Günlük ${TN[mode]} hacmi: <b>${mr(b.t)}</b> mr $`+(b.ma!=null?`<br>1 aylık ortalama: ${mr(b.ma)} mr $`:'');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
-  hov.addEventListener('mouseleave',()=>{tip.style.display='none'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';ch.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Karşı tarafa göre</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   let rs,title,dt;const r=sel==null?null:groups.find(x=>x.d===sel);
