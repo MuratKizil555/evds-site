@@ -111,6 +111,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}.hgrid .pie{margin-top:20px}@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
 #tip{font-size:12px;padding:5px 8px;line-height:1.35}
 .fig{overflow:hidden;overscroll-behavior:contain}
+.pie[hidden]{display:none}
 .crs{margin-top:12px;border-top:1px solid var(--line)}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.cr i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}.cr b{font-weight:600}.cr em{font-style:normal;color:var(--mut);text-align:right}
 .tot{font-size:30px;font-weight:800;font-stretch:112%;line-height:1.1;margin:4px 0 0}
 </style>
@@ -133,7 +134,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="legend"><span><i style="background:var(--c1)"></i>İşlem hacmi (milyar TL, sol eksen)</span><span><i style="background:var(--c2);height:3px;vertical-align:3px"></i>Ağırlıklı ortalama faiz (%, sağ eksen)</span><span id="lg" hidden></span></div>
   <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="BIST gecelik repo işlem hacmi ve ağırlıklı ortalama faiz grafiği"></svg><div class="tip" id="tip"></div></div>
   <div class="rng" id="rng"></div>
-  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz. Borsa İstanbul Repo-Ters Repo Pazarı gecelik işlemleri; faiz işlem hacmiyle ağırlıklandırılmış ortalamadır.</p>
+  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir güne tıklayınca ayrıntısı sağ üstte açılır. Borsa İstanbul Repo-Ters Repo Pazarı gecelik işlemleri; faiz işlem hacmiyle ağırlıklandırılmış ortalamadır.</p>
   <p class="status" id="status"></p>
 </section>
 </div></div>
@@ -249,7 +250,9 @@ function zoom(anchor,f){const all=rows();if(!all.length||!view.length)return;con
   let from;if(na<0){if(more){from=Math.max(MIN,all[0].d-Math.round(-na*1.45)*864e5)}else{nb=Math.min(all.length-1,nb-na);na=0;from=all[0].d}}else from=all[na].d;
   const to=all[Math.max(0,nb)].d;preset=null;for(const x of document.querySelectorAll('#presets button'))x.setAttribute('aria-pressed','false');
   range={from,to};$('from').value=iso(from);$('to').value=iso(to);ensure(from);tip.style.display='none';render()}
-function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Gecelik repo</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
+// Sağ üst kutu yalnızca grafikte bir gün seçiliyken görünür (kullanıcı isteği)
+function renderPanel(){const el=$('pie');const on=sel!=null&&groups.some(x=>x.d===sel);el.hidden=!on;if(on)_renderPanel()}
+function _renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Gecelik repo</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   const r=sel==null?null:groups.find(x=>x.d===sel);const rs=r?r.rs:view;
   const title=r?'Günün gecelik reposu':'Seçili aralıkta gecelik repo',dt=r?glab(r):`${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))}`;
   const V=rs.reduce((a,x)=>a+(x.v??0),0),nv=rs.filter(x=>x.v!=null).length;
