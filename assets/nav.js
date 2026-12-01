@@ -6,6 +6,7 @@
     { id: 'swap', title: 'Swap', href: '../swap/' },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: '../swap-bist/', sub: true },
     { id: 'likidite', title: 'Likidite', href: '../likidite/' },
+    { id: 'bist-repo', title: 'BIST Repo', href: '../bist-repo/', sub: true },
     { id: 'cek', title: 'Çek', href: '../cek/' },
     { id: 'altin', title: 'Altın', href: '../altin/' },
     { id: 'kur', title: 'Kur', href: '../kur/' },

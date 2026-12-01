@@ -46,6 +46,8 @@ KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektör
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 OUT_UZLAS = os.path.join(os.path.dirname(__file__), "..", "data", "uzlasmali.json")
 UZLAS = {"b": "TP.TLUZVADDOV.S1", "c": "TP.TLUZVADDOV.S2"}  # BIST VİOP, TCMB nezdinde TL uzlaşmalı vadeli döviz satım işlemleri (milyon $, iş günü)
+OUT_BISTREPO = os.path.join(os.path.dirname(__file__), "..", "data", "bistrepo.json")
+BISTREPO = {"v": "TP.IHBAP", "r": "TP.AOFOBAP"}  # BIST gecelik repo: işlem hacmi (TL), ağırlıklı ortalama faiz (%), iş günü
 OUT_DOVIZ = os.path.join(os.path.dirname(__file__), "..", "data", "doviz.json")
 # Bankaların TL karşılığı döviz işlem hacimleri (bie_tldov, milyon $, iş günü): 1–4 karşı taraflar, 5 toplam
 DOVIZ = {}
@@ -269,6 +271,15 @@ def main():
         print(f"uzlaşmalı {k}: {len(v)} gün, son {max(v)} = {v[max(v)]}")
     with open(OUT_UZLAS, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in uz.items()}}, f, separators=(",", ":"))
+
+    # BIST gecelik repo (27.12.2018'den)
+    br = {k: series(c, dt.date(2018, 12, 1), today) for k, c in BISTREPO.items()}
+    for k, v in br.items():
+        if not v:
+            raise RuntimeError(f"bist repo {k} boş geldi")
+        print(f"bist repo {k}: {len(v)} gün, son {max(v)} = {v[max(v)]}")
+    with open(OUT_BISTREPO, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in br.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
