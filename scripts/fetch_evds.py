@@ -44,6 +44,13 @@ KREDI_FAIZ += ["TP.TRY.MT0%d" % i for i in range(1, 7)]  # TL mevduat akım faiz
 OUT_KART = os.path.join(os.path.dirname(__file__), "..", "data", "kart.json")
 KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektörler, 50 internet (bilgi için)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
+OUT_DOVIZ = os.path.join(os.path.dirname(__file__), "..", "data", "doviz.json")
+# Bankaların TL karşılığı döviz işlem hacimleri (bie_tldov, milyon $, iş günü): 1–4 karşı taraflar, 5 toplam
+DOVIZ = {}
+for _m, _t in (("s", "SPT"), ("f", "FWD"), ("w", "SWP")):
+    for _i in range(1, 5):
+        DOVIZ[f"{_m}{_i}"] = f"TP.TLDOV0{_i}.{_t}"
+    DOVIZ[f"{_m}t"] = f"TP.TLDOV05.{_t}"
 
 
 def monthly_avg(daily):
@@ -237,6 +244,20 @@ def main():
         print(f"kart {pre}: {len(tot)} hafta, son {d}, toplam {tot[d]:.0f}, sektörler toplamı {s_:.0f}, fark %{(tot[d] - s_) / tot[d] * 100:.3f}")
     with open(OUT_KART, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kart.items()}}, f, separators=(",", ":"))
+
+    # Döviz işlemleri: 2002-10'dan, 2 yıllık parçalar; denklik: toplam = 4 karşı taraf toplamı
+    dv = {k: series(c, dt.date(2002, 10, 1), today) for k, c in DOVIZ.items()}
+    for m in ("s", "f", "w"):
+        tot = dv[m + "t"]
+        if not tot:
+            raise RuntimeError(f"döviz {m} toplam boş geldi")
+        d = max(tot)
+        fark = tot[d] - sum(dv[f"{m}{i}"].get(d, 0) for i in range(1, 5))
+        print(f"döviz {m}: {len(tot)} gün, son {d} toplam {tot[d]}, fark {fark:.2f}")
+        if abs(fark) > 1:
+            raise RuntimeError(f"döviz {m} denkliği tutmuyor: {d} fark {fark}")
+    with open(OUT_DOVIZ, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in dv.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
