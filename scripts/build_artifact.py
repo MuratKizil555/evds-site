@@ -22,6 +22,7 @@ PAGES = {
     "faiz-mevduat": ("artifact_loader_faizmevduat.js", "https://claude.ai/artifact/Uz8Y1zmfFacb3VbBM57Na1"),
     "kart": ("artifact_loader_kart.js", "https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u"),
     "doviz": ("artifact_loader_doviz.js", "https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8"),
+    "uzlasmali": ("artifact_loader_uzlasmali.js", "https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc"),
 }
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
 os.makedirs(os.path.join(ROOT, "artifact"), exist_ok=True)
