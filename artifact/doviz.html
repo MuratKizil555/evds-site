@@ -130,8 +130,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="w">1W</button><button data-y="m">1M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--c1)"></i><span id="lg">Günlük toplam spot işlem hacmi</span></span></div>
-  <div class="chartwrap"><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Günlük döviz işlem hacmi çubuk grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--c1)"><h3>Karşı tarafa göre</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="legend"><span><i style="background:var(--c1);opacity:.55"></i><span id="lg">Günlük toplam spot işlem hacmi</span></span><span><i style="background:var(--c2);height:3px;vertical-align:3px"></i>20 iş günü ortalaması</span></div>
+  <div class="chartwrap"><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Günlük döviz işlem hacmi çizgi grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--c1)"><h3>Karşı tarafa göre</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="note2">TL karşılığı tüm dövizlerle yapılan işlemler (ağırlıkla USD/TRY); yalnızca dolar için ayrı seri yayımlanmıyor. Bankalar arası işlemler çift taraflı sayılır. Spot: iki güne kadar valörlü işlemler. Vadeli: forward, futures, opsiyon (swap hariç), sözleşme tarihine göre.</p>
   <p class="status" id="status"></p>
@@ -191,7 +191,7 @@ const today=new Date();today.setUTCHours(0,0,0,0);
 let mode='s',range={from:null,to:null},preset='ytd',cur=[],sel=null,view=[];
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
-function rows(){const out=[];let p=null;const T=data[mode+'t'];for(const d of [...T.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const t=T.get(d);out.push({d,t,c:[1,2,3,4].map(i=>data[mode+i].get(d)??null),dv:p==null?null:t-p,pv:p});p=t}return out}
+function rows(){const out=[];let p=null;const T=data[mode+'t'];for(const d of [...T.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const t=T.get(d);out.push({d,t,c:[1,2,3,4].map(i=>data[mode+i].get(d)??null),dv:p==null?null:t-p,pv:p});p=t}let sm=0;out.forEach((r,i)=>{sm+=r.t;if(i>=20)sm-=out[i-20].t;r.ma=i>=19?sm/20:null});return out}
 function render(){const all=rows();
   $('t1').textContent='Son gün '+TN[mode]+' hacmi';$('lg').textContent='Günlük toplam '+TN[mode]+' işlem hacmi';
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';$('p2').textContent='';svg.innerHTML='';view=[];renderPanel();return}
@@ -212,17 +212,16 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
-  const bw=Math.min(18,Math.max(1,w/n*.75)),c=css('--c1');let bars='';
-  for(const r of v){if(!(r.t>0))continue;const y1=Y(r.t);bars+=`<rect x="${(X(r.d)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(0)-y1).toFixed(1)}"/>`}
-  g+=`<g fill="${c}">${bars}</g>`;
-  const sr=sel==null?null:v.find(r=>r.d===sel);if(sr){const y1=Y(Math.max(0,sr.t));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${Y(0)-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  const c=css('--c1'),ca=css('--c2');let pl='',ma='';v.forEach((r,i)=>{pl+=(i?'L':'M')+X(r.d).toFixed(1)+','+Y(r.t).toFixed(1);if(r.ma!=null)ma+=(ma?'L':'M')+X(r.d).toFixed(1)+','+Y(r.ma).toFixed(1)});
+  g+=`<path d="${pl}L${X(v[v.length-1].d).toFixed(1)},${Y(0)}L${X(v[0].d).toFixed(1)},${Y(0)}Z" fill="${c}" fill-opacity=".12"/><path d="${pl}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/>`;
+  if(ma)g+=`<path d="${ma}" fill="none" stroke="${ca}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const sr=sel==null?null:v.find(r=>r.d===sel);if(sr)g+=`<line x1="${X(sr.d)}" x2="${X(sr.d)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="2"/><circle cx="${X(sr.d)}" cy="${Y(sr.t)}" r="4.5" fill="${c}" stroke="${css('--bg')}" stroke-width="1.5"/>`;
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;const i=Math.round((p-m.l)/w*n-.5);return v[Math.max(0,Math.min(v.length-1,i))]};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    let s=`<b>${df.format(new Date(b.d))}</b><br>Toplam ${TN[mode]}: <b>${mr(b.t)}</b> mr $`;b.c.forEach((x,i)=>{if(x!=null)s+=`<br><span style="color:var(${CC[i]})">■</span> ${CP[i]}: ${mr(x)}`});
-    tip.innerHTML=s+`<br><span style="color:var(--mut)">Tıklayın: günün kırılımı</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Günlük ${TN[mode]} hacmi: <b>${mr(b.t)}</b> mr $`+(b.ma!=null?`<br>20 iş günü ortalaması: ${mr(b.ma)} mr $`:'')+`<br><span style="color:var(--mut)">Tıklayın: günün kırılımı sağda</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Karşı tarafa göre</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
