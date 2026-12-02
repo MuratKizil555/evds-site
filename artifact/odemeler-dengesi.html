@@ -129,10 +129,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     <label>Başlangıç<input type="date" id="from" min="1996-01-01"></label>
     <label>Bitiş<input type="date" id="to" min="1996-01-01"></label>
     <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
-      <button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+      <button data-y="3m">3A</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--c1)"></i>Fazla (+)</span><span><i style="background:var(--red)"></i>Açık (−)</span><span id="lg" hidden></span></div>
+  <div class="legend"><span><i style="background:var(--up)"></i>Fazla (+)</span><span><i style="background:var(--red)"></i>Açık (−)</span><span id="lg" hidden></span></div>
   <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Aylık cari işlemler dengesi çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <div class="rng" id="rng"></div>
   <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir aya tıklayınca ayrıntısı sağ üstte açılır. Enerji net: enerji (27. fasıl) ihracatı eksi ithalatı. Altın hariç / enerji hariç / altın ve enerji hariç: cari işlemler dengesinden parasal olmayan altın ve/veya enerji dış ticaret dengesi çıkarılmış hali (TCMB yayımlar).</p>
@@ -210,18 +210,18 @@ function render(){const all=rows();
   $('rng').textContent=view.length?`Grafik: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
-  const narrow=W<520,m={l:narrow?34:48,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
-  const n=Math.max(v.length,22),X=i=>m.l+(i+.5)/n*w;
-  let ymax=Math.max(0,...v.map(r=>r.t)),ymin=Math.min(0,...v.map(r=>r.t));if(ymax===ymin)ymax=1000;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
-  const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:6)*1000;let g='';
-  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x/1000)||0).toLocaleString('tr-TR')}</text>`;
-  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
-  const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
+  const narrow=W<520,m={l:narrow?40:52,r:12,t:28,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const n=Math.max(v.length,6),X=i=>m.l+(i+.5)/n*w;
+  let ymax=Math.max(0,...v.map(r=>r.t)),ymin=Math.min(0,...v.map(r=>r.t));if(ymax===ymin)ymax=1000;const lbl=w/n>=26;const pad=(ymax-ymin)*(lbl?.12:.06);if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
+  const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?5:8)*1000;const tf=x=>{const q=x/1000;return (st<1000?q.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(q).toLocaleString('tr-TR')).replace(/^-/,'−')};let g=`<text x="${m.l-6}" y="14" text-anchor="end" font-size="11" fill="${css('--mut')}">milyar $</text>`;
+  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${Math.abs(x)<1e-6?'0':tf(x)}</text>`;
+  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):(d=>d.getUTCFullYear()*12+d.getUTCMonth());
+  const lab=spanY>2?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
     g+=`<clipPath id="pc"><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}"/></clipPath>`;
-  let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}});
-  const bw=Math.min(22,Math.max(1,w/n*.72)),c=css('--c1'),cn=css('--red');let bp='',bn='';
-  v.forEach((r,i)=>{if(!r.t)return;const y0=Y(0),y1=Y(r.t),top=Math.min(y0,y1),hh=Math.max(.5,Math.abs(y1-y0));const rc=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(2)}" height="${hh.toFixed(1)}"/>`;if(r.t>0)bp+=rc;else bn+=rc});
-  g+=`<g clip-path="url(#pc)"><g fill="${c}">${bp}</g><g fill="${cn}">${bn}</g></g>`;
+  let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(x-lx>=gap&&(last!==null||spanY<=2)){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}});
+  const bw=Math.min(56,Math.max(1,w/n*.62)),c=css('--up'),cn=css('--red');let bp='',bn='',vl='';
+  v.forEach((r,i)=>{if(!r.t)return;const y0=Y(0),y1=Y(r.t),top=Math.min(y0,y1),hh=Math.max(.5,Math.abs(y1-y0));const rc=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(2)}" height="${hh.toFixed(1)}"/>`;if(r.t>0)bp+=rc;else bn+=rc;if(lbl)vl+=`<text x="${X(i).toFixed(1)}" y="${(r.t>0?top-5:top+hh+13).toFixed(1)}" text-anchor="middle" font-size="${bw>=18?11:10}" fill="${css('--mut')}">${(r.t/1000).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}).replace(/^-/,'−')}</text>`});
+  g+=`<g clip-path="url(#pc)"><g fill="${c}">${bp}</g><g fill="${cn}">${bn}</g>${vl}</g>`;
   const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0){const y0=Y(0),y1=Y(v[si].t),tp=Math.min(y0,y1);g+=`<rect x="${X(si)-bw/2-2}" y="${tp-2}" width="${bw+4}" height="${Math.abs(y1-y0)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   const cm=css('--mut');g+=`<g id="ch" visibility="hidden" pointer-events="none"><line id="cx" y1="${m.t}" y2="${m.t+h}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><line id="cy" x1="${m.l}" x2="${m.l+w}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><rect id="cyb" x="0" width="${m.l-2}" height="16" rx="2" fill="${css('--ink')}"/><text id="cyt" x="${m.l-6}" text-anchor="end" font-size="11" fill="${css('--bg')}"></text></g>`;
@@ -261,7 +261,7 @@ const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));sel=null;render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
