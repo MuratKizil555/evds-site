@@ -23,7 +23,7 @@ PAGES = {
     "faiz-mevduat": ("artifact_loader_faizmevduat.js", "https://claude.ai/artifact/Uz8Y1zmfFacb3VbBM57Na1"),
     "kart": ("artifact_loader_kart.js", "https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u"),
     "doviz": ("artifact_loader_doviz.js", "https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8"),
-    "yurtdisi-borclanma": (None, "https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG"),  # yer tutucu
+    "yurtdisi-borclanma": ("artifact_loader_yurtdisiborc.js", "https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG"),
     "odemeler-dengesi": ("artifact_loader_odemeler.js", "https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs"),
     "uzlasmali": ("artifact_loader_uzlasmali.js", "https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc"),
 }
