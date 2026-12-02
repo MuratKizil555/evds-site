@@ -48,6 +48,8 @@ OUT_UZLAS = os.path.join(os.path.dirname(__file__), "..", "data", "uzlasmali.jso
 UZLAS = {"b": "TP.TLUZVADDOV.S1", "c": "TP.TLUZVADDOV.S2"}  # BIST VİOP, TCMB nezdinde TL uzlaşmalı vadeli döviz satım işlemleri (milyon $, iş günü)
 OUT_BISTREPO = os.path.join(os.path.dirname(__file__), "..", "data", "bistrepo.json")
 BISTREPO = {"v": "TP.IHBAP", "r": "TP.AOFOBAP"}  # BIST gecelik repo: işlem hacmi (TL), ağırlıklı ortalama faiz (%), iş günü
+OUT_ODEMELER = os.path.join(os.path.dirname(__file__), "..", "data", "odemeler.json")
+ODEMELER = {"c": "TP.HARICCARIACIK.K1", "e": "TP.HARICCARIACIK.K7", "h": "TP.HARICCARIACIK.K10", "a": "TP.HARICCARIACIK.K4"}  # aylık, milyon $: cari, enerji net, altın ve enerji hariç, altın net (denklik için)
 OUT_DOVIZ = os.path.join(os.path.dirname(__file__), "..", "data", "doviz.json")
 # Bankaların TL karşılığı döviz işlem hacimleri (bie_tldov, milyon $, iş günü): 1–4 karşı taraflar, 5 toplam
 DOVIZ = {}
@@ -280,6 +282,19 @@ def main():
         print(f"bist repo {k}: {len(v)} gün, son {max(v)} = {v[max(v)]}")
     with open(OUT_BISTREPO, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in br.items()}}, f, separators=(",", ":"))
+
+    # Ödemeler dengesi: cari işlemler, enerji net, altın ve enerji hariç (aylık, 1996'dan); denklik h = c − altın net − enerji net
+    od = {k: series(c, dt.date(1996, 1, 1), today, chunk_years=40) for k, c in ODEMELER.items()}
+    for k, v in od.items():
+        if not v:
+            raise RuntimeError(f"ödemeler {k} boş geldi")
+    d = max(od["c"])
+    fark = od["h"][d] - (od["c"][d] - od["a"][d] - od["e"][d])
+    print(f"ödemeler: {len(od['c'])} ay, son {d}, cari {od['c'][d]}, denklik farkı {fark:.2f}")
+    if abs(fark) > 1:
+        raise RuntimeError(f"ödemeler denkliği tutmuyor: {d} fark {fark}")
+    with open(OUT_ODEMELER, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in od.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
