@@ -121,7 +121,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band hgrid"><div>
   <h1>Ödemeler Dengesi</h1>
   <p class="sub">Cari işlemler hesabı · aylık · milyar ABD doları</p>
-  <div class="mode" id="mode" role="group" aria-label="Gösterge"><button data-m="c" aria-pressed="true">Cari işlemler</button><button data-m="e">Enerji net</button><button data-m="h">Altın ve enerji hariç</button></div>
+  <div class="mode" id="mode" role="group" aria-label="Gösterge"><button data-m="c" aria-pressed="true">Cari işlemler</button><button data-m="e">Enerji net</button><button data-m="g">Altın hariç</button><button data-m="n">Enerji hariç</button><button data-m="h">Altın ve enerji hariç</button></div>
 </div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--c1)"><h3>Cari işlemler</h3><div class="dt">Veri yükleniyor…</div></aside>
 </header>
 <section class="band" style="padding-top:8px">
@@ -135,7 +135,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="legend"><span><i style="background:var(--c1)"></i>Fazla (+)</span><span><i style="background:var(--red)"></i>Açık (−)</span><span id="lg" hidden></span></div>
   <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Aylık cari işlemler dengesi çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <div class="rng" id="rng"></div>
-  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir aya tıklayınca ayrıntısı sağ üstte açılır. Enerji net: enerji (27. fasıl) ihracatı eksi ithalatı. Altın ve enerji hariç: cari işlemler dengesinden parasal olmayan altın ve enerji dış ticaret dengeleri çıkarılmış hali (TCMB yayımlar).</p>
+  <p class="note2">Grafikte fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir aya tıklayınca ayrıntısı sağ üstte açılır. Enerji net: enerji (27. fasıl) ihracatı eksi ithalatı. Altın hariç / enerji hariç / altın ve enerji hariç: cari işlemler dengesinden parasal olmayan altın ve/veya enerji dış ticaret dengesi çıkarılmış hali (TCMB yayımlar).</p>
   <p class="status" id="status"></p>
 </section>
 </div></div>
@@ -180,9 +180,9 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-// bie_hariccariacik (aylık, milyon $, 1996'dan): K1 cari işlemler hesabı, K7 enerji (27. fasıl) net, K10 altın ve enerji hariç cari işlemler hesabı
-const TN={c:'Cari işlemler',e:'Enerji net',h:'Altın ve enerji hariç'};
-const NS={c:'TP.HARICCARIACIK.K1',e:'TP.HARICCARIACIK.K7',h:'TP.HARICCARIACIK.K10'};
+// bie_hariccariacik (aylık, milyon $, 1996'dan): K1 cari işlemler hesabı, K7 enerji (27. fasıl) net, K8 altın hariç, K9 enerji hariç, K10 altın ve enerji hariç cari işlemler hesabı
+const TN={c:'Cari işlemler',e:'Enerji net',g:'Altın hariç',n:'Enerji hariç',h:'Altın ve enerji hariç'};
+const NS={c:'TP.HARICCARIACIK.K1',e:'TP.HARICCARIACIK.K7',g:'TP.HARICCARIACIK.K8',n:'TP.HARICCARIACIK.K9',h:'TP.HARICCARIACIK.K10'};
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(1996,0,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -255,7 +255,7 @@ function zoom(anchor,f){const all=rows();if(!all.length||!view.length)return;con
 // Sağ üst kutu yalnızca grafikte bir gün seçiliyken görünür (kullanıcı isteği)
 function renderPanel(){const el=$('pie');const on=sel!=null&&groups.some(x=>x.d===sel);el.hidden=!on;if(on)_renderPanel()}
 function _renderPanel(){const el=$('pie');const r=groups.find(x=>x.d===sel);if(!r)return;const d=r.d;
-  const CC={c:'--c1',e:'--c2',h:'--c4'};let rw='';for(const k of ['c','e','h']){const x=data[k].get(d);rw+=`<div class="cr"${k===mode?' style="font-weight:700"':''}><span><i style="background:var(${CC[k]})"></i>${TN[k]}</span><b class="${x>0?'up':x<0?'dn':''}">${x==null?'—':sv(x)}</b><em>mr $</em></div>`}
+  const CC={c:'--c1',e:'--c2',g:'--c3',n:'--c2',h:'--c4'};let rw='';for(const k of ['c','e','g','n','h']){const x=data[k].get(d);rw+=`<div class="cr"${k===mode?' style="font-weight:700"':''}><span><i style="background:var(${CC[k]})"></i>${TN[k]}</span><b class="${x>0?'up':x<0?'dn':''}">${x==null?'—':sv(x)}</b><em>mr $</em></div>`}
   el.innerHTML=`<h3>${mf.format(new Date(d))}</h3><div class="dt">Cari işlemler hesabı</div><div class="crs">${rw}</div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));sel=null;render()});

@@ -49,7 +49,7 @@ UZLAS = {"b": "TP.TLUZVADDOV.S1", "c": "TP.TLUZVADDOV.S2"}  # BIST VİOP, TCMB n
 OUT_BISTREPO = os.path.join(os.path.dirname(__file__), "..", "data", "bistrepo.json")
 BISTREPO = {"v": "TP.IHBAP", "r": "TP.AOFOBAP"}  # BIST gecelik repo: işlem hacmi (TL), ağırlıklı ortalama faiz (%), iş günü
 OUT_ODEMELER = os.path.join(os.path.dirname(__file__), "..", "data", "odemeler.json")
-ODEMELER = {"c": "TP.HARICCARIACIK.K1", "e": "TP.HARICCARIACIK.K7", "h": "TP.HARICCARIACIK.K10", "a": "TP.HARICCARIACIK.K4"}  # aylık, milyon $: cari, enerji net, altın ve enerji hariç, altın net (denklik için)
+ODEMELER = {"c": "TP.HARICCARIACIK.K1", "e": "TP.HARICCARIACIK.K7", "g": "TP.HARICCARIACIK.K8", "n": "TP.HARICCARIACIK.K9", "h": "TP.HARICCARIACIK.K10", "a": "TP.HARICCARIACIK.K4"}  # aylık, milyon $: cari, enerji net, altın ve enerji hariç, altın net (denklik için)
 OUT_DOVIZ = os.path.join(os.path.dirname(__file__), "..", "data", "doviz.json")
 # Bankaların TL karşılığı döviz işlem hacimleri (bie_tldov, milyon $, iş günü): 1–4 karşı taraflar, 5 toplam
 DOVIZ = {}
