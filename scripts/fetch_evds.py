@@ -52,6 +52,8 @@ OUT_ODEMELER = os.path.join(os.path.dirname(__file__), "..", "data", "odemeler.j
 ODEMELER = {"c": "TP.HARICCARIACIK.K1", "e": "TP.HARICCARIACIK.K7", "g": "TP.HARICCARIACIK.K8", "n": "TP.HARICCARIACIK.K9", "h": "TP.HARICCARIACIK.K10", "a": "TP.HARICCARIACIK.K4"}  # aylık, milyon $: cari, enerji net, altın ve enerji hariç, altın net (denklik için)
 OUT_YDB = os.path.join(os.path.dirname(__file__), "..", "data", "yurtdisiborc.json")
 YDB = {"ag": "TP.TODEAPARA.A122", "ab": "TP.TODEAPARA.A132", "ad": "TP.TODEAPARA.A142", "fg": "TP.TODEDFAIZ.A1122", "fb": "TP.TODEDFAIZ.A1132", "fd": "TP.TODEDFAIZ.A1142"}  # tahvil ana para / faiz ödemeleri, aylık, milyon $
+OUT_ODAYR = os.path.join(os.path.dirname(__file__), "..", "data", "odemelerayr.json")
+ODAYR = ["Q1", "Q4", "Q20", "Q68", "Q92", "Q99", "Q101", "Q102", "Q114", "Q214", "Q136", "Q204", "Q210"]  # bie_odeayrsunum6 ayrıntılı sunum, aylık, milyon $
 OUT_DOVIZ = os.path.join(os.path.dirname(__file__), "..", "data", "doviz.json")
 # Bankaların TL karşılığı döviz işlem hacimleri (bie_tldov, milyon $, iş günü): 1–4 karşı taraflar, 5 toplam
 DOVIZ = {}
@@ -306,6 +308,22 @@ def main():
         print(f"yurt dışı borç {k}: {len(v)} ay, son {max(v)} = {v[max(v)]}")
     with open(OUT_YDB, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in ydb.items()}}, f, separators=(",", ":"))
+
+    # Ödemeler dengesi ayrıntılı sunum (1984-12'den); denklikler: Q1 = Q4+Q20+Q68+Q92, Q101 = Q102+Q114+Q214+Q136+Q204, Q101 = Q1+Q99+Q210
+    oa = {k: series("TP.ODEAYRSUNUM6." + k, dt.date(1984, 12, 1), today, chunk_years=40) for k in ODAYR}
+    for k, v in oa.items():
+        if not v:
+            raise RuntimeError(f"ayrıntılı sunum {k} boş geldi")
+    d = max(oa["Q1"])
+    g = lambda k: oa[k].get(d, 0)
+    f1 = g("Q1") - (g("Q4") + g("Q20") + g("Q68") + g("Q92"))
+    f2 = g("Q101") - (g("Q102") + g("Q114") + g("Q214") + g("Q136") + g("Q204"))
+    f3 = g("Q101") - (g("Q1") + g("Q99") + g("Q210"))
+    print(f"ayrıntılı sunum: son {d}, cari {g('Q1')}, finans {g('Q101')}, denklik farkları {f1:.1f} {f2:.1f} {f3:.1f}")
+    if max(abs(f1), abs(f2), abs(f3)) > 2:
+        raise RuntimeError(f"ayrıntılı sunum denkliği tutmuyor: {d} {f1} {f2} {f3}")
+    with open(OUT_ODAYR, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in oa.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
