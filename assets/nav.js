@@ -15,6 +15,7 @@
     { id: 'kart', title: 'Banka-Kredi İstatistikleri', href: '../kart/' },
     { id: 'doviz', title: 'Döviz İşlemleri', href: '../doviz/' },
     { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: '../uzlasmali/', sub: true },
+    { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: '../odemeler-dengesi/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);

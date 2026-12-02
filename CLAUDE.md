@@ -79,6 +79,7 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Banka-Kredi İstatistikleri: https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u (slug d19aac81-54b7-4dcb-bb50-ae8150b02f5c) — 30.11.2026; menüde Faiz-Mevduat'ın altında.
 - Döviz İşlemleri: https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8 (slug 939662e0-71c3-4eea-836b-abba609f2589) — 30.11.2026 açıldı, 01.12.2026 içerik eklendi (kullanıcı: "usd try bak, kendi önerini uygula"); menüde Banka-Kredi İstatistikleri'nin altında. Özellikler aşağıda "Döviz İşlemleri bölümü".
 - Uzlaşmalı Vadeli Döviz (Döviz İşlemleri'nin alt başlığı, sub:true; 01.12.2026): https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc (slug 0c283029-1704-4edf-a041-9daac739cf41). Özellikler aşağıda.
+- Ödemeler Dengesi: https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs (slug ae13655b-b3d3-442a-bb63-0ec03ed3dec2) — 02.12.2026 kullanıcı isteğiyle açıldı, yer tutucu ("Bu bölüm hazırlanıyor"); menüde en altta (Uzlaşmalı Vadeli Döviz'in altında, ana başlık). İçerik kullanıcının talimatıyla eklenecek; aday veri EVDS kategori 40 (ÖDEMELER DENGESİ VE DIŞ İSTATİSTİKLER).
 - `scripts/build_artifact.py` PAGES listesindeki her sayfa için artifact/<sayfa>.html üretir. Yeni sayfa: PAGES'e ekle, yeni artifact oluştur, mcp yeteneğini declare_capabilities ile tanımla.
 
 ### Rezerv kaynakları bölümü — sayfa özellikleri (menüde Rezerv'in altında; Rezerv sayfasına dokunulmaz — kullanıcı isteği)
