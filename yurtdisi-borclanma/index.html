@@ -225,8 +225,7 @@ function zoom(anchor,f){const all=rows();if(!all.length||!view.length)return;con
 // Sağ üst kutu yalnızca grafikte bir gün seçiliyken görünür (kullanıcı isteği)
 function renderPanel(){const el=$('pie');const on=sel!=null&&groups.some(x=>x.d===sel);el.hidden=!on;if(on)_renderPanel()}
 function _renderPanel(){const el=$('pie');const r=groups.find(x=>x.d===sel);if(!r)return;const d=r.d,q=r.rs[0];
-  let rw=`<div class="cr" style="font-weight:700"><span><i style="background:var(--ap)"></i>Ana para</span><b>${mr(q.a)}</b><em>mr $</em></div><div class="cr" style="font-weight:700"><span><i style="background:var(--fz)"></i>Faiz</span><b>${mr(q.f)}</b><em>mr $</em></div><div class="cr" style="font-weight:800"><span>Toplam</span><b>${mr(q.t)}</b><em>mr $</em></div>`;
-  if(mode==='t')for(const x of ['g','b','d']){const a=data['a'+x].get(d)??0,f=data['f'+x].get(d)??0;rw+=`<div class="cr"><span>${TN[x]}</span><b>${mr(a+f)}</b><em>mr $</em></div>`}
+  let rw=`<div class="cr" style="font-weight:700"><span><i style="background:var(--ap)"></i>Ana para</span><b>${mr(q.a)}</b><em>mr $</em></div><div class="cr" style="font-weight:700"><span><i style="background:var(--fz)"></i>Faiz</span><b>${mr(q.f)}</b><em>mr $</em></div>`;
   el.innerHTML=`<h3>${mf.format(new Date(d))}</h3><div class="dt">${TN[mode]} · yurt dışı borçlanma senedi ödemeleri</div><div class="crs">${rw}</div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));sel=null;render()});
