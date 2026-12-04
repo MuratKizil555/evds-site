@@ -110,8 +110,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Net rezerv değişimi ve kaynakları</h1>
-  <p class="sub" id="sub"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:0 24px">
+    <div style="display:flex;flex-wrap:wrap;gap:0 24px">
   <div class="mode" id="freq" role="group" aria-label="Sıklık"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="w" aria-pressed="false">Haftalık</button></div>
   <div class="mode" id="swp" role="group" aria-label="Swap"><button data-s="0" aria-pressed="true">Swap dahil</button><button data-s="1" aria-pressed="false">Swap hariç</button></div>
   </div>
@@ -173,7 +172,7 @@ function rows(){const out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);
   let p=null;for(const q of r){q.n=q.a-q.l-(swx?q.sa-q.ss+q.f:0);q.dn=p==null?null:q.n-p;p=q.n}
   return r}
 function subTxt(){return 'TCMB analitik bilançosu: dış varlıklar eksi toplam döviz yükümlülükleri'+(swx?', eksi yurt içi net swap stoku ve yabancı merkez bankalarıyla swaplar':'')+' · '+(freq==='d'?'iş günü':'haftalık (haftanın son iş günü)')+' · milyar ABD doları'}
-function render(){const all=rows();$('sub').textContent=subTxt();
+function render(){const all=rows();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
   const L=all[all.length-1];$('t1b').textContent='Net rezerv'+(swx?' (swap hariç)':'');$('k1').textContent=lv(L.n);$('d1').textContent='Son veri: '+df.format(new Date(L.od??L.d))+(swx&&L.fm!=null?' · yabancı MB swapları: '+mLab(L.fm)+' tablosu':'');
   $('t2b').textContent=freq==='d'?'Önceki iş gününe göre değişim':'Önceki haftaya göre değişim';$('k2').textContent=sv(L.dn);$('k2').className='big '+(L.dn>0?'up':L.dn<0?'dn':'');
@@ -219,8 +218,7 @@ function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,
   const side=`<div class="side"><table>${parts.map(q=>li(...q)).join('')}<tr class="sum"><td>Net rezerv değişimi${swx?' (swap hariç)':''}</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sv(dn)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
   const swr=swx?`<tr><td>Yurt içi net swap stoku (alım − satım)</td><td>${lv(A.sa-A.ss)}</td><td>${lv(B.sa-B.ss)}</td></tr><tr><td>Yabancı MB swapları<br><span class="g" style="font-size:11px">${mLab(A.fm)} → ${mLab(B.fm)} tablosu</span></td><td>${lv(A.f)}</td><td>${lv(B.f)}</td></tr>`:'';
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.od??A.d))} → ${df.format(new Date(B.od??B.d))}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Net rezerv değişiminin kaynaklarına ayrışması">${pie}</svg>${side}</div>
-  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${lv(A.a)}</td><td>${lv(B.a)}</td></tr><tr><td>Döviz yükümlülükleri</td><td>${lv(A.l)}</td><td>${lv(B.l)}</td></tr>${swr}<tr><td><b>Net rezerv${swx?' (swap hariç)':''}</b></td><td><b>${lv(A.n)}</b></td><td><b>${lv(B.n)}</b></td></tr></table>
-  <p class="hint">${selOff?`Bir ${U[2]} tıklayarak yalnızca o ${U[3]} görebilirsiniz.`:`Aralığa dönmek için aynı ${U[2]} tekrar tıklayın.`} Yükümlülük ve alım yönlü swap stoku artışı net rezervi azalttığı için eksi işaretle gösterilir. TCMB günlük döviz alım-satımını yayımlamaz; dış varlıklardaki değişim parite, altın fiyatı ve Hazine işlemlerini de içerir.${swx?' Yurt içi swap verisi günlüktür ve 04.01.2021\'den başlar. Yabancı merkez bankalarıyla swaplar aylık Uluslararası Rezervler ve Döviz Likiditesi tablosundan gelir: 2.2.1 kısa pozisyonlardan yurt içi alım yönlü swap stoku (ay sonu) düşülür; yeni ay yayımlanana kadar son ay sonu değeri kullanılır.':''}</p>`}
+  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${lv(A.a)}</td><td>${lv(B.a)}</td></tr><tr><td>Döviz yükümlülükleri</td><td>${lv(A.l)}</td><td>${lv(B.l)}</td></tr>${swr}<tr><td><b>Net rezerv${swx?' (swap hariç)':''}</b></td><td><b>${lv(A.n)}</b></td><td><b>${lv(B.n)}</b></td></tr></table>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
