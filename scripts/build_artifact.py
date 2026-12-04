@@ -14,6 +14,7 @@ PAGES = {
     "kaynak": ("artifact_loader_kaynak.js", "https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h"),
     "swap": (None, "https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g"),  # henüz veri yok (yer tutucu sayfa)
     "menkul": ("artifact_loader_menkul.js", "https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L"),
+    "yurtici-mevduat": (None, "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),  # yer tutucu
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
     "kamu-mevduat": ("artifact_loader_kamumevduat.js", "https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB"),
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
