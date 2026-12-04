@@ -270,7 +270,7 @@ function render(){const all=rows();$('legend').innerHTML=mode==='c'?'<span><i st
   if(mode==='s'){const a0=refAt(all,from)||all.find(r=>r.d>=from);view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to)}else view=all.filter(r=>r.d>=from&&r.d<=to);
   draw();renderPanel();
   $('rng').textContent=view.length?`${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
-const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');
+const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2'),PEERS=new Map();
 // Haftalık değişimde iki ayrı grafik (kullanıcı isteği): üstte hisse senedi, altta DİBS; pozitif yeşil, negatif kırmızı
 function draw(){const c=mode==='c';$('fig').style.minHeight=c?'280px':'400px';$('fig2').style.display=c?'':'none';
   $('ft1').textContent=c?'Hisse senedi · haftalık net değişim (milyon $)':'';$('ft2').textContent=c?'DİBS · haftalık net değişim (milyon $)':'';
@@ -293,10 +293,15 @@ function drawOne(svg,tip,ids){const v=view,u=U();const W=svg.clientWidth,H=svg.c
   s+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=e.clientX-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+  // Haftalık değişimde iki grafiğin imleci eşlenir: birinde bir haftaya gelince diğerinde de aynı hafta işaretlenir (kullanıcı isteği)
+  const show=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
     const f=mode==='c'?sv:fm;tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+ids.map(i=>[NAMES[i],i]).map(([nm,i])=>`<br>${sg?'':`<span style="color:${PALS[mode][i]}">■</span> `}${nm}: <b class="${sg?cl(b.p[i]):''}">${f(b.p[i])}</b>${sg?' '+u.unit:''}`+(mode==='p'?` <span style="color:var(--mut)">(${nf.format(b.raw[i]/1e3)} mr $)</span>`:'')).join('')+(sg?'':mode==='p'?`<br>Toplam: ${nf.format(b.rt/1e3)} milyar $`:`<br>Toplam: <b>${f(b.t)}</b> ${u.unit}`);
-    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
-  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'};
+  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
+  PEERS.set(svg.id,{show:d=>{const b=v.find(q=>q.d===d);if(b)show(b);else hide()},hide});
+  const other=()=>mode==='c'?PEERS.get(svg.id==='svg'?'svg2':'svg'):null;
+  hov.addEventListener('mousemove',e=>{const b=near(e);show(b);const o=other();if(o)o.show(b.d)});
+  hov.addEventListener('mouseleave',()=>{hide();const o=other();if(o)o.hide()});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw()})}
 // Stok: seçili aralıkta (ilk hafta referans) ya da tıklanan haftada önceki haftaya göre stok farkı
 // Değişim: seçili aralıktaki haftalık net değişimlerin toplamı ya da tıklanan haftanın net değişimi
