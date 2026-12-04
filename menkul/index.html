@@ -104,7 +104,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
-header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 60px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
+header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
 </style>
 </head>
 <body>
@@ -210,7 +210,8 @@ function renderPanel(){const el=$('pie'),all=rows(),u=U();if(!all.length||!view.
     const tr=NAMES.map((nm,i)=>`<tr><td><span class="k" style="background:${PALS[mode][i]}"></span>${nm}</td><td class="${cl(S[i])}">${sv(S[i])}</td></tr>`).join('');
     el.innerHTML=`<h3>${title}</h3><div class="dt">${rs.length>1?df.format(new Date(rs[0].d))+' – '+df.format(new Date(rs[rs.length-1].d))+' · '+rs.length+' hafta':df.format(new Date(rs[0].d))+' haftası'} · ${u.unit}</div><table style="margin-top:8px">${tr}<tr class="sum"><td><b>Toplam</b></td><td class="${cl(T)}"><b>${sv(T)}</b></td></tr></table>`+ext()}}
 // Seçili aralıkta her kalemin en yüksek ve en düşük değeri ve tarihi (stok: nominal zirve/dip; değişim: en büyük giriş/çıkış; oransal: en yüksek/düşük pay)
-function ext(){const v=view;if(!v.length)return '';const L=mode==='s'?['Zirve','Dip']:mode==='p'?['Zirve','Dip']:['En büyük giriş','En büyük çıkış'];const f=mode==='c'?sv:fm;
+function ext(){const v=view;if(!v.length||mode==='p')return '';// Oransal dağılımda zirve/dip gösterilmez (kullanıcı isteği)
+  const L=mode==='s'?['Zirve','Dip']:mode==='p'?['Zirve','Dip']:['En büyük giriş','En büyük çıkış'];const f=mode==='c'?sv:fm;
   const P=mode==='p',val=(r,i)=>P?r.raw[i]:r.p[i],out=(r,i)=>P?nf.format(r.raw[i]/1e3)+` <span style="color:var(--mut)">(%${n1.format(r.p[i])})</span>`:f(r.p[i]);
   const rowsx=NAMES.map((nm,i)=>{let hi=v[0],lo=v[0];for(const r of v){if(val(r,i)>val(hi,i))hi=r;if(val(r,i)<val(lo,i))lo=r}
     return `<tr><td colspan="3" style="padding-top:10px"><span class="k" style="background:${PALS[mode][i]}"></span><b>${nm}</b></td></tr><tr><td>${L[0]}</td><td>${df.format(new Date(hi.d))}</td><td>${out(hi,i)}</td></tr><tr><td>${L[1]}</td><td>${df.format(new Date(lo.d))}</td><td>${out(lo,i)}</td></tr>`}).join('');
