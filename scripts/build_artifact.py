@@ -29,6 +29,7 @@ PAGES = {
     "uzlasmali": ("artifact_loader_uzlasmali.js", "https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc"),
 }
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
+ck_src = open(os.path.join(ROOT, "assets", "chartkit.js"), encoding="utf-8").read()
 os.makedirs(os.path.join(ROOT, "artifact"), exist_ok=True)
 for page, (loader_file, _) in PAGES.items():
     html = open(os.path.join(ROOT, page, "index.html"), encoding="utf-8").read()
@@ -40,6 +41,8 @@ for page, (loader_file, _) in PAGES.items():
         nav = nav.replace(f"href: '../{p}/'", f"href: '{url}'")
     nav = nav.replace("if (here.includes(s.id))", f"if (s.id === '{page}')")
     html = html.replace('<script src="../assets/nav.js"></script>', "<script>\n" + nav + "\n</script>")
+    html = html.replace('<script src="../assets/chartkit.js"></script>', "<script>\n" + ck_src + "\n</script>")
+    assert "chartkit.js" not in html
     assert (not loader_file or "watchTool" in html) and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
     open(os.path.join(ROOT, "artifact", page + ".html"), "w", encoding="utf-8").write(html)
     print(f"artifact/{page}.html yazıldı")
