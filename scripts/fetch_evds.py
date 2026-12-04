@@ -224,6 +224,10 @@ def main():
     with open(OUT_KAYNAK, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
                    "series": {k: pairs(v) for k, v in kay.items()}}, f, separators=(",", ":"))
+    # Kamu döviz mevduatı (analitik bilanço P.1ba, TP.AB.A13, bin TL) ve USD/TL — kamu-mevduat sayfası
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "kamumevduat.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
+                   "series": {"A13": pairs(kay["A13"]), "usd": pairs(kay["usd"])}}, f, separators=(",", ":"))
     # BIST swap piyasası stoku (milyon $, iş günü)
     sb = series("TP.SWAPTEKTAR.BISWAPSTOKUSDTUTAR", SWAP_START, today)
     if not sb:
