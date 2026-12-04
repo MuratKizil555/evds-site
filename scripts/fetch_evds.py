@@ -245,6 +245,16 @@ def main():
             raise RuntimeError(f"mevduat denkliği tutmuyor: {tot} {d} fark {fark}")
     with open(OUT_MEVDUAT, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mv.items()}}, f, separators=(",", ":"))
+    # Yurt dışı yerleşikler menkul kıymet portföyü (bie_mknethar, haftalık Cuma, milyon $, 11.09.2020'den):
+    # stok hisse M1, DİBS M2; haftalık net değişim (fiyat ve kur etkisinden arındırılmış) hisse M7, DİBS M8
+    mk = {}
+    for code in ("TP.MKNETHAR.M1", "TP.MKNETHAR.M2", "TP.MKNETHAR.M7", "TP.MKNETHAR.M8"):
+        mk[code] = series(code, dt.date(2020, 9, 1), today, chunk_years=15)
+        if not mk[code]:
+            raise RuntimeError(f"menkul {code} boş geldi")
+        print(f"menkul {code}: {len(mk[code])} hafta, son {max(mk[code])} = {mk[code][max(mk[code])]}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "menkul.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mk.items()}}, f, separators=(",", ":"))
     # Kredi faizleri (akım, haftalık, 2002'den; haftalık seriler 15 yıllık parçalarla)
     kf = {}
     for code in KREDI_FAIZ:
