@@ -215,7 +215,7 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 
 ### Açık konular
 - **Kaldığımız yer (04.12.2026 gece, kullanıcı "yarın buradan devam edeceğiz"):** Son iş Yurt içi yerleşik mevduat sayfasıydı (arındırılmış/arındırılmamış düğmesi eklendi, zirve/dip kaldırıldı). **Bekleyen öneri:** Yurt içi yerleşik mevduat stokunu 2024 öncesine geriye doğru hesaplamak — $$\text{Stok}_{t-1} = \text{Stok}_t - (\text{Arındırılmış değişim}_t + \text{Parite etkisi}_t)$$ (denklik 2024-07 ve 2026-11'de birebir tuttu); 2024 öncesi hesaplanmış stok grafikte ayrı tonla işaretlenecek. Kullanıcı henüz onay vermedi; onaysız eklenmez.
-- Yedekler (04.12.2026): GitHub main + etiket `yedek-2026-12-04`; Pertavsız/evds-dashboard (güncel kopya + yedek/evds-site-2026-12-04.zip/.bundle); sohbete gönderilen zip.
+- Yedekler (04.12.2026): GitHub main (tüm geçmiş; etiket/dal açma bu ortamdan izinli değil); Pertavsız/evds-dashboard (güncel kopya + yedek/evds-site-2026-12-04.zip/.bundle); sohbete gönderilen zip.
 - **Rezerv kaynakları bölümü yarım kaldı:** kullanıcı 27.11.2026'da "doğru yapmadın, tekrar döneceğiz" dedi; neyin yanlış olduğu henüz konuşulmadı. Döndüğümüzde önce kullanıcının beklentisi sorulacak, sonra değişiklik yapılacak. O zamana kadar sayfaya dokunulmaz.
 - Basındaki net rezerv rakamları bizimkinden ~4,8 milyar $ yüksek (yöntem yayımlanmamış). Hakan Kara ve "507" hesaplarının yöntemi araştırılacak; kullanıcı onaylamadan formül değiştirilmez.
 - Bu aşamada sayfada veri yorumu yapılmaz, yalnızca görselleştirilir.
