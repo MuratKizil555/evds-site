@@ -264,7 +264,7 @@ def main():
     ym = {}
     for code in ("TP.HPBITABLO4.2", "TP.HPBITABLO4.3", "TP.HPBITABLO4.8"):
         ym[code] = series(code, dt.date(2024, 6, 1), today, chunk_years=15)
-    for code in ("TP.HPBITABLO5.1", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12"):
+    for code in ("TP.HPBITABLO5.1", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12", "TP.HPBITABLO5.13", "TP.HPBITABLO5.18"):
         ym[code] = series(code, dt.date(2014, 2, 1), today, chunk_years=15)
     for k, v in ym.items():
         if not v:
@@ -279,7 +279,10 @@ def main():
     if len(st) >= 2 and st[-1] in ym["TP.HPBITABLO5.1"] and st[-1] in ym["TP.HPBITABLO5.12"]:
         fark = ym["TP.HPBITABLO4.2"][st[-1]] - ym["TP.HPBITABLO4.2"][st[-2]] - ym["TP.HPBITABLO5.1"][st[-1]] - ym["TP.HPBITABLO5.12"][st[-1]]
         print(f"yurtici-mevduat {st[-1]}: stok farkı − (arındırılmış + parite) = {fark:.2f}")
-    keep = ("TP.HPBITABLO4.3", "TP.HPBITABLO4.8", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12")
+    for d, v in ym["TP.HPBITABLO5.12"].items():
+        if d in ym["TP.HPBITABLO5.13"] and d in ym["TP.HPBITABLO5.18"] and abs(v - ym["TP.HPBITABLO5.13"][d] - ym["TP.HPBITABLO5.18"][d]) > 1:
+            raise RuntimeError(f"parite etkisi denkliği tutmuyor {d}")
+    keep = ("TP.HPBITABLO4.3", "TP.HPBITABLO4.8", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12", "TP.HPBITABLO5.13", "TP.HPBITABLO5.18")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "yurticimevduat.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(ym[k]) for k in keep}}, f, separators=(",", ":"))
     # Kredi faizleri (akım, haftalık, 2002'den; haftalık seriler 15 yıllık parçalarla)
