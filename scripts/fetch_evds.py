@@ -259,6 +259,29 @@ def main():
         print(f"menkul {code}: {len(mk[code])} hafta, son {max(mk[code])} = {mk[code][max(mk[code])]}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "menkul.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mk.items()}}, f, separators=(",", ":"))
+    # Yurt içi yerleşiklerin döviz mevduatı (milyon $, haftalık Cuma) — yurtici-mevduat sayfası
+    # stok bie_hpbitablo4 (.2 = .3 gerçek + .8 tüzel, 2024-06'dan); değişim bie_hpbitablo5 (.2 gerçek, .7 tüzel arındırılmış, .12 parite; 2014-02'den)
+    ym = {}
+    for code in ("TP.HPBITABLO4.2", "TP.HPBITABLO4.3", "TP.HPBITABLO4.8"):
+        ym[code] = series(code, dt.date(2024, 6, 1), today, chunk_years=15)
+    for code in ("TP.HPBITABLO5.1", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12"):
+        ym[code] = series(code, dt.date(2014, 2, 1), today, chunk_years=15)
+    for k, v in ym.items():
+        if not v:
+            raise RuntimeError(f"yurtici-mevduat {k} boş geldi")
+    for d, v in ym["TP.HPBITABLO4.2"].items():
+        if d in ym["TP.HPBITABLO4.3"] and d in ym["TP.HPBITABLO4.8"] and abs(v - ym["TP.HPBITABLO4.3"][d] - ym["TP.HPBITABLO4.8"][d]) > 1:
+            raise RuntimeError(f"yurt içi yerleşik YP denkliği tutmuyor {d}")
+    for d, v in ym["TP.HPBITABLO5.1"].items():
+        if d in ym["TP.HPBITABLO5.2"] and d in ym["TP.HPBITABLO5.7"] and abs(v - ym["TP.HPBITABLO5.2"][d] - ym["TP.HPBITABLO5.7"][d]) > 1:
+            raise RuntimeError(f"arındırılmış değişim denkliği tutmuyor {d}")
+    st = sorted(ym["TP.HPBITABLO4.2"])
+    if len(st) >= 2 and st[-1] in ym["TP.HPBITABLO5.1"] and st[-1] in ym["TP.HPBITABLO5.12"]:
+        fark = ym["TP.HPBITABLO4.2"][st[-1]] - ym["TP.HPBITABLO4.2"][st[-2]] - ym["TP.HPBITABLO5.1"][st[-1]] - ym["TP.HPBITABLO5.12"][st[-1]]
+        print(f"yurtici-mevduat {st[-1]}: stok farkı − (arındırılmış + parite) = {fark:.2f}")
+    keep = ("TP.HPBITABLO4.3", "TP.HPBITABLO4.8", "TP.HPBITABLO5.2", "TP.HPBITABLO5.7", "TP.HPBITABLO5.12")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "yurticimevduat.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(ym[k]) for k in keep}}, f, separators=(",", ":"))
     # Kredi faizleri (akım, haftalık, 2002'den; haftalık seriler 15 yıllık parçalarla)
     kf = {}
     for code in KREDI_FAIZ:
