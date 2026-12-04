@@ -112,7 +112,11 @@ header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48
 <header class="band">
   <h1>Yurt dışı yerleşiklerin menkul kıymet portföyü</h1>
   <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-m="s" aria-pressed="true">Stok</button><button data-m="c" aria-pressed="false">Haftalık değişim</button><button data-m="p" aria-pressed="false">Oransal dağılım</button></div>
-  <div class="gbox" id="gbox"><b>Güncel</b><div><span>Hisse senedi:</span> <strong id="g1">—</strong></div><div><span>DİBS:</span> <strong id="g2">—</strong></div><small id="gd"></small></div>
+  <div class="gbox" id="gbox" style="display:none"><b>Güncel</b><div><span>Hisse senedi:</span> <strong id="g1">—</strong></div><div><span>DİBS:</span> <strong id="g2">—</strong></div><small id="gd"></small></div>
+  <div class="tiles">
+    <div class="tile"><b id="t1b">Hisse senedi</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t2b">DİBS</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+  </div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -253,8 +257,11 @@ function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 function rows(){const cs=SER[mode],out=[];for(const d of [...data[cs[0]].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;let p=cs.map(c=>data[c].get(d));if(p.some(v=>v==null))continue;const raw=p,t=p[0]+p[1];if(mode==='p'){if(!(t>0))continue;p=p.map(x=>x/t*100)}out.push({d,p,t:mode==='p'?100:t,raw,rt:t})}return out}
 function render(){const all=rows();$('legend').innerHTML=NAMES.map((nm,i)=>`<span><i style="background:${PAL[i]}"></i>${nm}</span>`).join('')+(mode==='c'?'<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>':'');
-  if(!all.length){svg.innerHTML='';return}
+  if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],u=U();
+  for(const i of [0,1]){$('t'+(i+1)+'b').textContent=NAMES[i]+(mode==='s'?' stoku ('+u.unit+')':mode==='p'?' payı (hisse + DİBS içinde)':' · haftalık net değişim ('+u.unit+')');const k=$('k'+(i+1));k.textContent=mode==='c'?sv(L.p[i]):fm(L.p[i]);k.className='big '+(mode==='c'?cl(L.p[i]):'');$('d'+(i+1)).textContent=df.format(new Date(L.d))+' haftası'}
+  // Yalnızca Oransal dağılım görünümünde: ortadaki kutular gizlenir, sağ üstte Güncel kutusu (kullanıcı isteği)
+  document.querySelector('.tiles').style.display=mode==='p'?'none':'';$('gbox').style.display=mode==='p'?'':'none';
   // Güncel kutusu: son haftanın oransal dağılımı (hisse ve DİBS stokunun toplam içindeki payı)
   {const h=data[SER.s[0]],b=data[SER.s[1]];const ds=[...h.keys()].filter(d=>b.has(d)&&d<=today.getTime()).sort((a,b)=>a-b);const d=ds[ds.length-1];if(d!=null){const x=h.get(d),y=b.get(d),t=x+y;$('g1').textContent='%'+n1.format(x/t*100);$('g2').textContent='%'+n1.format(y/t*100);$('gd').textContent=df.format(new Date(d))+' haftası'}}
   const from=range.from??MIN,to=range.to??L.d;
