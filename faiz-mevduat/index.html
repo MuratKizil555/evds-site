@@ -122,7 +122,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div id="wk" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;min-height:44px;padding:10px 14px;margin:6px 0 4px;border:1px solid var(--line);border-radius:6px;font-size:14px"></div>
+  <div id="wk" aria-live="polite" style="display:none;flex-wrap:wrap;align-items:baseline;gap:6px 22px;min-height:44px;padding:10px 14px;margin:6px 0 4px;border:1px solid var(--line);border-radius:6px;font-size:14px"></div>
   <div class="chartwrap" style="grid-template-columns:minmax(0,1fr)"><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="TL kredi ve mevduat faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
@@ -162,8 +162,8 @@ function legend(){$('legend').innerHTML=SER.map(([,n,col],j)=>`<button type="but
   const sa=$('showall');if(sa)sa.addEventListener('click',()=>{vis=null;legend();draw();strip()})}
 function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)return k;return -1}
 function strip(){const el=$('wk');const all=rows();const i=selOff?-1:all.findIndex(r=>r.d===sel);
-  if(i<0){el.innerHTML='<span style="color:var(--mut)">Bir haftaya tıklayın: o haftanın faizleri burada yan yana görünür.</span>';return}
-  const B=all[i];
+  if(i<0){el.innerHTML='';el.style.display='none';return}
+  const B=all[i];el.style.display='flex';
   el.innerHTML=`<b style="font-size:15px">${df.format(new Date(B.d))}</b>`+SER.map(([,nm,col],j)=>!isOn(j)?'':`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
   if(!all.length){svg.innerHTML='';return}
