@@ -110,7 +110,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Yurt dışı yerleşiklerin menkul kıymet portföyü</h1>
-  <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-m="s" aria-pressed="true">Stok</button><button data-m="c" aria-pressed="false">Haftalık değişim</button></div>
+  <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-m="s" aria-pressed="true">Stok</button><button data-m="c" aria-pressed="false">Haftalık değişim</button><button data-m="p" aria-pressed="false">Oransal dağılım</button></div>
   <div class="tiles">
     <div class="tile"><b id="t1b">Hisse senedi</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b id="t2b">DİBS</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -140,7 +140,8 @@ const $=id=>document.getElementById(id);
 // Haftalık değişim: TCMB'nin yayımladığı net değişim (fiyat ve kur etkisinden arındırılmış net alım/satım): hisse TP.MKNETHAR.M7, DİBS TP.MKNETHAR.M8
 // Stoktaki haftalık fark, net değişimden farklıdır (fiyat ve kur hareketlerini de içerir)
 const PAL=['#1d3f72','#d08c2e'],NAMES=['Hisse senedi','DİBS'];
-const SER={s:['TP.MKNETHAR.M1','TP.MKNETHAR.M2'],c:['TP.MKNETHAR.M7','TP.MKNETHAR.M8']};
+// Oransal dağılım: pay_i = stok_i ÷ (hisse stoku + DİBS stoku) × 100
+const SER={s:['TP.MKNETHAR.M1','TP.MKNETHAR.M2'],c:['TP.MKNETHAR.M7','TP.MKNETHAR.M8'],p:['TP.MKNETHAR.M1','TP.MKNETHAR.M2']};
 const NS={};for(const k of [...SER.s,...SER.c])NS[k]=k;
 const data={};for(const c in NS)data[c]=new Map();
 const MIN=Date.UTC(2020,8,11);
@@ -150,18 +151,19 @@ const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
 let mode='s',range={from:null,to:null},preset='ytd',view=[],sel=null,selOff=true;
 // Stok milyar $ (2 ondalık), değişim milyon $ (tam sayı)
-const U=()=>mode==='s'?{div:1e3,unit:'milyar $',f:v=>nf.format(v)}:{div:1,unit:'milyon $',f:v=>n0.format(v)};
-const fm=v=>{if(v==null)return '—';const u=U();return (v<0?'−':'')+u.f(Math.abs(v)/u.div)};
-const sv=v=>{if(v==null)return '—';const u=U(),t=u.f(Math.abs(v)/u.div);return (/^0([,.]00)?$/.test(t)?'':v>0?'+':'−')+t};
+const n1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const U=()=>mode==='s'?{div:1e3,unit:'milyar $',f:v=>nf.format(v)}:mode==='p'?{div:1,unit:'%',f:v=>n1.format(v)}:{div:1,unit:'milyon $',f:v=>n0.format(v)};
+const fm=v=>{if(v==null)return '—';const u=U();return (mode==='p'?'%':'')+(v<0?'−':'')+u.f(Math.abs(v)/u.div)};
+const sv=v=>{if(v==null)return '—';const u=U(),t=u.f(Math.abs(v)/u.div);return (/^0([,.]0+)?$/.test(t)?'':v>0?'+':'−')+t+(mode==='p'?' puan':'')};
 const cl=v=>v>0?'up':v<0?'dn':'fl';
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
-function rows(){const cs=SER[mode],out=[];for(const d of [...data[cs[0]].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const p=cs.map(c=>data[c].get(d));if(p.some(v=>v==null))continue;out.push({d,p,t:p[0]+p[1]})}return out}
+function rows(){const cs=SER[mode],out=[];for(const d of [...data[cs[0]].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;let p=cs.map(c=>data[c].get(d));if(p.some(v=>v==null))continue;const raw=p,t=p[0]+p[1];if(mode==='p'){if(!(t>0))continue;p=p.map(x=>x/t*100)}out.push({d,p,t:mode==='p'?100:t,raw,rt:t})}return out}
 function render(){const all=rows();$('legend').innerHTML=NAMES.map((nm,i)=>`<span><i style="background:${PAL[i]}"></i>${nm}</span>`).join('')+(mode==='c'?'<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>':'');
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],u=U();
-  for(const i of [0,1]){$('t'+(i+1)+'b').textContent=NAMES[i]+(mode==='s'?' stoku ('+u.unit+')':' · haftalık net değişim ('+u.unit+')');const k=$('k'+(i+1));k.textContent=mode==='s'?fm(L.p[i]):sv(L.p[i]);k.className='big '+(mode==='c'?cl(L.p[i]):'');$('d'+(i+1)).textContent=df.format(new Date(L.d))+' haftası'}
+  for(const i of [0,1]){$('t'+(i+1)+'b').textContent=NAMES[i]+(mode==='s'?' stoku ('+u.unit+')':mode==='p'?' payı (hisse + DİBS içinde)':' · haftalık net değişim ('+u.unit+')');const k=$('k'+(i+1));k.textContent=mode==='c'?sv(L.p[i]):fm(L.p[i]);k.className='big '+(mode==='c'?cl(L.p[i]):'');$('d'+(i+1)).textContent=df.format(new Date(L.d))+' haftası'}
   const from=range.from??MIN,to=range.to??L.d;
   if(mode==='s'){const a0=refAt(all,from)||all.find(r=>r.d>=from);view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to)}else view=all.filter(r=>r.d>=from&&r.d<=to);
   draw();renderPanel();
@@ -171,7 +173,7 @@ function draw(){const v=view,u=U();const W=svg.clientWidth,H=svg.clientHeight;if
   const narrow=W<520,m={l:narrow?40:54,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   const pos=r=>r.p.reduce((a,x)=>a+Math.max(0,x),0),neg=r=>r.p.reduce((a,x)=>a+Math.min(0,x),0);
-  let ymax=Math.max(0,...v.map(pos)),ymin=Math.min(0,...v.map(neg));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;
+  let ymax=Math.max(0,...v.map(pos)),ymin=Math.min(0,...v.map(neg));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;if(mode==='p'){ymax=100;ymin=0}
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/u.div,narrow?4:7)*u.div;let s='';
   const dec=st/u.div<1?1:0;for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st){const xv=Math.abs(x)<st/1e6?0:x;s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xv)}" y2="${Y(xv)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xv)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(xv/u.div).toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</text>`}
   s+=`<text x="${m.l-6}" y="${m.t-0}" text-anchor="end" font-size="11" fill="${css('--mut')}" dy="-1"></text>`;
@@ -186,20 +188,25 @@ function draw(){const v=view,u=U();const W=svg.clientWidth,H=svg.clientHeight;if
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=e.clientX-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    const f=mode==='s'?fm:sv;tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+NAMES.map((nm,i)=>`<br><span style="color:${PAL[i]}">■</span> ${nm}: <b>${f(b.p[i])}</b>`).join('')+`<br>Toplam: <b>${f(b.t)}</b> ${u.unit}`;
+    const f=mode==='c'?sv:fm;tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+NAMES.map((nm,i)=>`<br><span style="color:${PAL[i]}">■</span> ${nm}: <b>${f(b.p[i])}</b>`+(mode==='p'?` <span style="color:var(--mut)">(${nf.format(b.raw[i]/1e3)} mr $)</span>`:'')).join('')+(mode==='p'?`<br>Toplam: ${nf.format(b.rt/1e3)} milyar $`:`<br>Toplam: <b>${f(b.t)}</b> ${u.unit}`);
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw()})}
 // Stok: seçili aralıkta (ilk hafta referans) ya da tıklanan haftada önceki haftaya göre stok farkı
 // Değişim: seçili aralıktaki haftalık net değişimlerin toplamı ya da tıklanan haftanın net değişimi
 function renderPanel(){const el=$('pie'),all=rows(),u=U();if(!all.length||!view.length)return;
-  if(mode==='s'){let A,B,title;if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML='<h3>Haftalık stok farkı</h3><div class="dt">Önceki hafta verisi yok.</div>';return}A=all[i-1];B=all[i];title='Haftalık stok farkı'}else{A=view[0];B=view[view.length-1];title='Seçili aralıkta stok'}
+  const P=mode==='p';if(mode!=='c'){let A,B,title;if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML=`<h3>${P?'Haftalık pay değişimi':'Haftalık stok farkı'}</h3><div class="dt">Önceki hafta verisi yok.</div>`;return}A=all[i-1];B=all[i];title=P?'Haftalık pay değişimi':'Haftalık stok farkı'}else{A=view[0];B=view[view.length-1];title=P?'Seçili aralıkta oransal dağılım':'Seçili aralıkta stok'}
     const tr=NAMES.map((nm,i)=>`<tr><td><span class="k" style="background:${PAL[i]}"></span>${nm}</td><td>${fm(A.p[i])}</td><td>${fm(B.p[i])}</td><td class="${cl(B.p[i]-A.p[i])}">${sv(B.p[i]-A.p[i])}</td></tr>`).join('');
-    el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · ${u.unit}</div><table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th><th>Fark</th></tr>${tr}<tr class="sum"><td><b>Toplam</b></td><td><b>${fm(A.t)}</b></td><td><b>${fm(B.t)}</b></td><td class="${cl(B.t-A.t)}"><b>${sv(B.t-A.t)}</b></td></tr></table>`}
+    el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · ${u.unit}</div><table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th><th>Fark</th></tr>${tr}${P?`<tr class="sum"><td>Toplam (milyar $)</td><td>${nf.format(A.rt/1e3)}</td><td>${nf.format(B.rt/1e3)}</td><td></td></tr>`:`<tr class="sum"><td><b>Toplam</b></td><td><b>${fm(A.t)}</b></td><td><b>${fm(B.t)}</b></td><td class="${cl(B.t-A.t)}"><b>${sv(B.t-A.t)}</b></td></tr>`}</table>`+ext()}
   else{let rs,title;if(!selOff&&sel!=null){rs=all.filter(r=>r.d===sel);title='Haftalık net değişim'}else{rs=view;title='Seçili aralıkta net değişim'}
     const S=[0,1].map(i=>rs.reduce((a,r)=>a+r.p[i],0)),T=S[0]+S[1];
     const tr=NAMES.map((nm,i)=>`<tr><td><span class="k" style="background:${PAL[i]}"></span>${nm}</td><td class="${cl(S[i])}">${sv(S[i])}</td></tr>`).join('');
-    el.innerHTML=`<h3>${title}</h3><div class="dt">${rs.length>1?df.format(new Date(rs[0].d))+' – '+df.format(new Date(rs[rs.length-1].d))+' · '+rs.length+' hafta':df.format(new Date(rs[0].d))+' haftası'} · ${u.unit}</div><table style="margin-top:8px">${tr}<tr class="sum"><td><b>Toplam</b></td><td class="${cl(T)}"><b>${sv(T)}</b></td></tr></table>`}}
+    el.innerHTML=`<h3>${title}</h3><div class="dt">${rs.length>1?df.format(new Date(rs[0].d))+' – '+df.format(new Date(rs[rs.length-1].d))+' · '+rs.length+' hafta':df.format(new Date(rs[0].d))+' haftası'} · ${u.unit}</div><table style="margin-top:8px">${tr}<tr class="sum"><td><b>Toplam</b></td><td class="${cl(T)}"><b>${sv(T)}</b></td></tr></table>`+ext()}}
+// Seçili aralıkta her kalemin en yüksek ve en düşük değeri ve tarihi (stok: nominal zirve/dip; değişim: en büyük giriş/çıkış; oransal: en yüksek/düşük pay)
+function ext(){const v=view;if(!v.length)return '';const L=mode==='s'?['Zirve','Dip']:mode==='p'?['En yüksek pay','En düşük pay']:['En büyük giriş','En büyük çıkış'];const f=mode==='c'?sv:fm;
+  const rowsx=NAMES.map((nm,i)=>{let hi=v[0],lo=v[0];for(const r of v){if(r.p[i]>hi.p[i])hi=r;if(r.p[i]<lo.p[i])lo=r}
+    return `<tr><td colspan="3" style="padding-top:10px"><span class="k" style="background:${PAL[i]}"></span><b>${nm}</b></td></tr><tr><td>${L[0]}</td><td>${df.format(new Date(hi.d))}</td><td>${f(hi.p[i])}</td></tr><tr><td>${L[1]}</td><td>${df.format(new Date(lo.d))}</td><td>${f(lo.p[i])}</td></tr>`}).join('');
+  return `<h3 style="margin-top:18px">${mode==='s'?'Nominal zirve ve dip':mode==='p'?'Payın zirvesi ve dibi':'En büyük haftalık giriş ve çıkış'}</h3><div class="dt">${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · ${U().unit}</div><table style="margin-top:4px">${rowsx}</table>`}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
