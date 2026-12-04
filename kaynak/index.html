@@ -138,7 +138,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU'};
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',rk:'TP.DOVVARNC.K15',swAm:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU'};
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(2015,0,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -155,19 +155,26 @@ function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)
 // Net rezerv (milyon $) = (A02 − A10) / (USD/TRY × 1000); A10 = A11 + A13 + A14 (analitik bilanço denkliği)
 // Kalemler aynı günün TCMB USD alış kuruyla dolara çevrilir; değişim = son − başlangıç
 // Swap hariç = net rezerv − (alım yönlü swap stoku − satım yönlü swap stoku); swap stokları milyon $, 04.01.2021'den
+// Yabancı merkez bankalarıyla swaplar (milyon $, aylık; Uluslararası Rezervler ve Döviz Likiditesi tablosu):
+//   YMB_m = −TP.DOVVARNC.K15_m (2.2.1 TL karşılığı döviz forward kısa pozisyonları, swapların vadeli bacağı dahil) − yurt içi alım yönlü swap stoku (ay sonu)
+//   Günlük/haftalık satırlarda o güne kadar yayımlanmış son ay sonu değeri kullanılır (taşınan değer; tablo aylık, ~6 hafta gecikmeli)
+// Swap hariç = net rezerv − (alım yönlü − satım yönlü yurt içi swap stoku) − YMB
 // Haftalık görünüm: her haftanın son iş günü (Cuma etiketi)
+const mEnd=m=>{const d=new Date(m);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-864e5};
+const mLab=m=>new Date(m).toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;if(best==null)return null;const k=data.rk.get(best),a=data.swAm.get(best);if(a==null)return null;return {v:-k-a,m:best}}
 function rows(){const out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);
   for(const d of ds){if(d>today.getTime())continue;const A=data.A02.get(d),L=data.A10.get(d),k=data.usd.get(d);if(A==null||L==null||!k)continue;
     const u=v=>v==null?null:v/k/1000;const sa=data.swA.get(d),ss=data.swS.get(d);
-    out.push({d,a:u(A),l:u(L),x:u(data.A11.get(d)),h:u(data.A13.get(d)),b:u(data.A14.get(d)),sa:sa??null,ss:ss??null})}
+    const y=ymb(d);out.push({d,a:u(A),l:u(L),x:u(data.A11.get(d)),h:u(data.A13.get(d)),b:u(data.A14.get(d)),sa:sa??null,ss:ss??null,f:y?y.v:null,fm:y?y.m:null})}
   let r=out;if(freq==='w'){const m=new Map();for(const q of r){const dt=new Date(q.d),fri=q.d+((5-dt.getUTCDay()+7)%7)*864e5;m.set(fri,{...q,d:fri,od:q.d})}r=[...m.values()]}
-  if(swx)r=r.filter(q=>q.sa!=null&&q.ss!=null);
-  let p=null;for(const q of r){q.n=q.a-q.l-(swx?q.sa-q.ss:0);q.dn=p==null?null:q.n-p;p=q.n}
+  if(swx)r=r.filter(q=>q.sa!=null&&q.ss!=null&&q.f!=null);
+  let p=null;for(const q of r){q.n=q.a-q.l-(swx?q.sa-q.ss+q.f:0);q.dn=p==null?null:q.n-p;p=q.n}
   return r}
-function subTxt(){return 'TCMB analitik bilançosu: dış varlıklar eksi toplam döviz yükümlülükleri'+(swx?', eksi TCMB taraflı net swap stoku':'')+' · '+(freq==='d'?'iş günü':'haftalık (haftanın son iş günü)')+' · milyar ABD doları'}
+function subTxt(){return 'TCMB analitik bilançosu: dış varlıklar eksi toplam döviz yükümlülükleri'+(swx?', eksi yurt içi net swap stoku ve yabancı merkez bankalarıyla swaplar':'')+' · '+(freq==='d'?'iş günü':'haftalık (haftanın son iş günü)')+' · milyar ABD doları'}
 function render(){const all=rows();$('sub').textContent=subTxt();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
-  const L=all[all.length-1];$('t1b').textContent='Net rezerv'+(swx?' (swap hariç)':'');$('k1').textContent=lv(L.n);$('d1').textContent='Son veri: '+df.format(new Date(L.od??L.d));
+  const L=all[all.length-1];$('t1b').textContent='Net rezerv'+(swx?' (swap hariç)':'');$('k1').textContent=lv(L.n);$('d1').textContent='Son veri: '+df.format(new Date(L.od??L.d))+(swx&&L.fm!=null?' · yabancı MB swapları: '+mLab(L.fm)+' tablosu':'');
   $('t2b').textContent=freq==='d'?'Önceki iş gününe göre değişim':'Önceki haftaya göre değişim';$('k2').textContent=sv(L.dn);$('k2').className='big '+(L.dn>0?'up':L.dn<0?'dn':'');
   const P=all[all.length-2];$('d2').textContent=P?df.format(new Date(P.od??P.d))+' → '+df.format(new Date(L.od??L.d)):'';
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
@@ -193,7 +200,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>Net rezerv${swx?' (swap hariç)':''}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre: ${sv(b.dn)} mr $<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>Net rezerv${swx?' (swap hariç)':''}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre: ${sv(b.dn)} mr $${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${mLab(b.fm)} tablosu)</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPie();draw(cur)})}
 function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;const U=freq==='d'?['Günlük','gün','güne','günü']:['Haftalık','hafta','haftaya','haftayı'];
@@ -202,17 +209,17 @@ function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak ${U[1]} yok.</div>`;return}
   const dv=(k,s)=>A[k]==null||B[k]==null?null:s*(B[k]-A[k]);
   const parts=[['Dış varlıklar',dv('a',1),css('--fx')],['Dış yükümlülükler (−)',dv('x',-1),'#8a8f98'],['Kamu ve diğer döviz mevduatı (−)',dv('h',-1),css('--gold')],['Bankalar döviz mevduatı (−)',dv('b',-1),'#2f8f83']];
-  if(swx)parts.push(['Alım yönlü swap stoku (−)',dv('sa',-1),'#b0563b'],['Satım yönlü swap stoku (+)',dv('ss',1),'#7b5ea7']);
+  if(swx)parts.push(['Alım yönlü swap stoku (−)',dv('sa',-1),'#b0563b'],['Satım yönlü swap stoku (+)',dv('ss',1),'#7b5ea7'],['Yabancı MB swapları (−)',dv('f',-1),'#c2185b']);
   const dn=B.n-A.n,P=parts.filter(q=>q[1]!=null);const den=P.reduce((t,q)=>t+Math.abs(q[1]),0);const R=86,ri=52,c=90;let pie='',ang=0;
   if(!den)pie=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${css('--line')}" stroke-width="${R-ri}"/>`;
   else for(const [n,v,k] of P){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
   pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Net</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sv(dn)}</text>`;
   const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v==null?'fl':v>0?'up':v<0?'dn':'fl'}">${sv(v)}</td></tr>`;
   const side=`<div class="side"><table>${parts.map(q=>li(...q)).join('')}<tr class="sum"><td>Net rezerv değişimi${swx?' (swap hariç)':''}</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sv(dn)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
-  const swr=swx?`<tr><td>Net swap stoku (alım − satım)</td><td>${lv(A.sa-A.ss)}</td><td>${lv(B.sa-B.ss)}</td></tr>`:'';
+  const swr=swx?`<tr><td>Yurt içi net swap stoku (alım − satım)</td><td>${lv(A.sa-A.ss)}</td><td>${lv(B.sa-B.ss)}</td></tr><tr><td>Yabancı MB swapları<br><span class="g" style="font-size:11px">${mLab(A.fm)} → ${mLab(B.fm)} tablosu</span></td><td>${lv(A.f)}</td><td>${lv(B.f)}</td></tr>`:'';
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.od??A.d))} → ${df.format(new Date(B.od??B.d))}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Net rezerv değişiminin kaynaklarına ayrışması">${pie}</svg>${side}</div>
   <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${lv(A.a)}</td><td>${lv(B.a)}</td></tr><tr><td>Döviz yükümlülükleri</td><td>${lv(A.l)}</td><td>${lv(B.l)}</td></tr>${swr}<tr><td><b>Net rezerv${swx?' (swap hariç)':''}</b></td><td><b>${lv(A.n)}</b></td><td><b>${lv(B.n)}</b></td></tr></table>
-  <p class="hint">${selOff?`Bir ${U[2]} tıklayarak yalnızca o ${U[3]} görebilirsiniz.`:`Aralığa dönmek için aynı ${U[2]} tekrar tıklayın.`} Yükümlülük ve alım yönlü swap stoku artışı net rezervi azalttığı için eksi işaretle gösterilir. TCMB günlük döviz alım-satımını yayımlamaz; dış varlıklardaki değişim parite, altın fiyatı ve Hazine işlemlerini de içerir.${swx?' Swap verisi TCMB\'nin yurt içi piyasa swaplarını kapsar; merkez bankalarıyla yapılan swaplar dahil değildir ve 04.01.2021 öncesi yoktur.':''}</p>`}
+  <p class="hint">${selOff?`Bir ${U[2]} tıklayarak yalnızca o ${U[3]} görebilirsiniz.`:`Aralığa dönmek için aynı ${U[2]} tekrar tıklayın.`} Yükümlülük ve alım yönlü swap stoku artışı net rezervi azalttığı için eksi işaretle gösterilir. TCMB günlük döviz alım-satımını yayımlamaz; dış varlıklardaki değişim parite, altın fiyatı ve Hazine işlemlerini de içerir.${swx?' Yurt içi swap verisi günlüktür ve 04.01.2021\'den başlar. Yabancı merkez bankalarıyla swaplar aylık Uluslararası Rezervler ve Döviz Likiditesi tablosundan gelir: 2.2.1 kısa pozisyonlardan yurt içi alım yönlü swap stoku (ay sonu) düşülür; yeni ay yayımlanana kadar son ay sonu değeri kullanılır.':''}</p>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);

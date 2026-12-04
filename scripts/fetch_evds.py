@@ -203,6 +203,20 @@ def main():
         kay[k] = series(code, KAYNAK_START, today)
     for k, code in SWAP.items():
         kay[k] = series(code, SWAP_START, today)
+    # Yabancı MB swapları için Uluslararası Rezervler ve Döviz Likiditesi tablosu (aylık, milyon $)
+    # rk = 2.2.1 kısa pozisyonlar (negatif); swAm = yurt içi alım yönlü swap stoku, ay sonu (her ayın son iş günü)
+    kay["rk"] = series("TP.DOVVARNC.K15", SWAP_START, today, chunk_years=40)
+    k14 = series("TP.DOVVARNC.K14", SWAP_START, today, chunk_years=40)
+    k19 = series("TP.DOVVARNC.K19", SWAP_START, today, chunk_years=40)
+    for m, v in k14.items():
+        if m in kay["rk"] and abs(v - (kay["rk"][m] + k19.get(m, 0.0))) > 1:
+            raise RuntimeError(f"rezerv tablosu denkliği tutmadı {m}: 2.2={v} 2.2.1+2.2.2={kay['rk'][m] + k19.get(m, 0.0)}")
+    swam = {}
+    for d in sorted(kay["swA"]):
+        swam[dt.date(d.year, d.month, 1)] = kay["swA"][d]
+    kay["swAm"] = swam
+    lm = max(kay["rk"])
+    print(f"yabancı MB swapları {lm:%Y-%m}: {-kay['rk'][lm] - swam.get(lm, 0.0):.1f} milyon $")
     for k, v in kay.items():
         if not v:
             raise RuntimeError(f"kaynak {k} boş geldi")
