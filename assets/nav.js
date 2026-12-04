@@ -18,6 +18,7 @@
     { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: '../odemeler-dengesi/' },
     { id: 'odemeler-ayrintili', title: 'Ayrıntılı Sunum', href: '../odemeler-ayrintili/', sub: true },
     { id: 'yurtdisi-borclanma', title: 'Yurtdışı Borçlanma', href: '../yurtdisi-borclanma/', sub: true },
+    { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: '../menkul/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
