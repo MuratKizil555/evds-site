@@ -11,7 +11,7 @@
     { id: 'altin', title: 'Altın', href: '../altin/' },
     { id: 'kur', title: 'Kur', href: '../kur/' },
     { id: 'mevduat', title: 'Mevduat', href: '../mevduat/' },
-    { id: 'faiz-mevduat', title: 'Faiz-Mevduat', href: '../faiz-mevduat/' },
+    { id: 'faiz-mevduat', title: 'Faiz', href: '../faiz-mevduat/' },
     { id: 'kart', title: 'Banka-Kredi İstatistikleri', href: '../kart/' },
     { id: 'doviz', title: 'Döviz İşlemleri', href: '../doviz/' },
     { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: '../uzlasmali/', sub: true },
