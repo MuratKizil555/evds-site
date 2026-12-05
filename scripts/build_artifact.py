@@ -17,7 +17,7 @@ PAGES = {
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
     "kamu-mevduat": ("artifact_loader_kamumevduat.js", "https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB"),
-    "swap-doviz": (None, "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),  # yer tutucu
+    "swap-doviz": ("artifact_loader_swapdoviz.js", "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),
     "swap-altin": (None, "https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L"),  # yer tutucu
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
@@ -41,6 +41,16 @@ for page, (loader_file, _) in PAGES.items():
     html = open(os.path.join(ROOT, page, "index.html"), encoding="utf-8").read()
     if loader_file:
         loader = open(os.path.join(ROOT, "scripts", loader_file), encoding="utf-8").read()
+        if "/*BDDK-JSON*/" in loader:
+            # BDDK bülten verisi gömülür: önce data/bddkswap.json (fetch_bddk.py), yoksa seed/ dosyaları
+            bp = os.path.join(ROOT, "data", "bddkswap.json")
+            if os.path.exists(bp):
+                bd = open(bp, encoding="utf-8").read()
+            else:
+                import json as _j
+                bd = _j.dumps({"updated": "", "m": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_aylik.json"))),
+                               "w": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_haftalik.json")))}, separators=(",", ":"))
+            loader = loader.replace("/*BDDK-JSON*/null", bd)
         html = re.sub(r"/\*LOADER-START\*/.*?/\*LOADER-END\*/\n", lambda m: loader, html, flags=re.S)
     nav = nav_src
     for p, (_, url) in PAGES.items():

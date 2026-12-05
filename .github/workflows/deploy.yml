@@ -30,6 +30,8 @@ jobs:
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
         run: python scripts/fetch_evds.py
+      - name: BDDK bülten verisini çek (swaplar, bilanço dışı YP pozisyonu)
+        run: python scripts/fetch_bddk.py
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
