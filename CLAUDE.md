@@ -72,6 +72,8 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Kur: https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq (slug 056a9998-6a00-4908-b34c-29a9e42e70fa)
 - Rezerv kaynakları: https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h (slug 88bf8eae-2be7-4968-af65-eae9db0151bc)
 - Swap: https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g (slug bb8a23dd-bb4e-4d84-b1ff-3955788871a3) — şimdilik yer tutucu, veri yok; mcp yeteneği veri eklenince declare_capabilities ile tanımlanacak (PAGES'te yükleyici None).
+- Döviz swap (swap-doviz/, Swap'ın alt başlığı, sub:true, menüde "· Döviz"; 05.12.2026): https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv (slug a357b9aa-33e8-4fb6-a94b-199b78a4fca7) — yer tutucu, PAGES'te yükleyici None.
+- Altın swap (swap-altin/, Swap'ın alt başlığı, sub:true, menüde "· Altın"; 05.12.2026): https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L (slug 8c0f3020-63dc-4137-b381-b69fcf020adf) — yer tutucu. Aday seriler: bie_swaptektarf altın swapları (SWAPXSATIMSTOKUSDTUTAR vb.); bie_mbblnch altın kalemleri safi gram (A11 TP.BL0021, ZK altını TP.BL0891, banka altın mevduatı TP.BL137, teminat altını TP.BL128, Hazine altını TP.BL0823). Menü 23 artifact'te güncel.
 - BIST Swap Piyasası (Swap'ın alt başlığı): https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ (slug a52ea804-d249-4f2c-97d3-810fe3876f42).
 - BIST Repo (Likidite'nin alt başlığı, sub:true; 01.12.2026): https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2 (slug 2d8ebcab-ac17-4063-bf6a-6c6a2c8d5b7b). Tüm artifact'lerin menüsünde güncel (01.12.2026 yeniden yayınlandı).
 - Mevduat: https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG (slug 5dc065a1-7740-416b-af6b-067fd9652949) — 29.11.2026'da açıldı; menüde Kur'un altında.

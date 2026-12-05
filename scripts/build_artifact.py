@@ -17,6 +17,8 @@ PAGES = {
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
     "kamu-mevduat": ("artifact_loader_kamumevduat.js", "https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB"),
+    "swap-doviz": (None, "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),  # yer tutucu
+    "swap-altin": (None, "https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L"),  # yer tutucu
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
     "likidite": ("artifact_loader_likidite.js", "https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"),

@@ -4,6 +4,8 @@
     { id: 'rezerv', title: 'Rezerv', href: '../rezerv/' },
     { id: 'kaynak', title: 'Rezerv kaynakları', href: '../kaynak/' },
     { id: 'swap', title: 'Swap', href: '../swap/' },
+    { id: 'swap-doviz', title: 'Döviz', href: '../swap-doviz/', sub: true },
+    { id: 'swap-altin', title: 'Altın', href: '../swap-altin/', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: '../swap-bist/', sub: true },
     { id: 'likidite', title: 'Likidite', href: '../likidite/' },
     { id: 'bist-repo', title: 'BIST Repo', href: '../bist-repo/', sub: true },
