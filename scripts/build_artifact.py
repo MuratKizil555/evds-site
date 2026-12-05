@@ -18,7 +18,7 @@ PAGES = {
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
     "kamu-mevduat": ("artifact_loader_kamumevduat.js", "https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB"),
     "swap-doviz": ("artifact_loader_swapdoviz.js", "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),
-    "swap-altin": (None, "https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L"),  # yer tutucu
+    "swap-altin": ("artifact_loader_swapaltin.js", "https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L"),
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
     "likidite": ("artifact_loader_likidite.js", "https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"),

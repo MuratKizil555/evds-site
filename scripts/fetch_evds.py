@@ -235,6 +235,18 @@ def main():
     print(f"swap-bist stok: {len(sb)} gözlem, son {max(sb)}")
     with open(OUT_SWAPBIST, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {"stk": pairs(sb)}}, f, separators=(",", ":"))
+    # Altın swapları (bir bacağı altın, TCMB taraflı; milyon $, iş günü) + BİST ons fiyatı (USD) → swap-altin sayfası
+    # g6 TL karşılığı altın swap piyasası stoku, g14 altın karşılığı TL swap ihaleleri alım yönlü stok,
+    # g16 altın karşılığı TL swap ihaleleri satım yönlü stok (TCMB altın verir), g18 döviz karşılığı altın swap stoku (net alım)
+    GOLDSW = {"g6": "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR", "g14": "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR",
+              "g16": "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR", "g18": "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR", "px": "TP.ALTINPIYASA.KAP03"}
+    gs = {k: series(c, SWAP_START, today) for k, c in GOLDSW.items()}
+    for k, v in gs.items():
+        if not v:
+            raise RuntimeError(f"swap-altin {k} boş geldi")
+        print(f"swap-altin {k}: {len(v)} gözlem, son {max(v)}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "swapaltin.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in gs.items()}}, f, separators=(",", ":"))
     # Mevduat (haftalık, Cuma): TL bin TL, YP milyon $; kırılımların toplamı toplama eşit olmalı
     mv = {}
     for code in MEVDUAT:
