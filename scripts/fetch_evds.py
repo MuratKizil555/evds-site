@@ -241,6 +241,10 @@ def main():
     GOLDSW = {"g6": "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR", "g14": "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR",
               "g16": "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR", "g18": "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR", "px": "TP.ALTINPIYASA.KAP03"}
     gs = {k: series(c, SWAP_START, today) for k, c in GOLDSW.items()}
+    # Haftalık vaziyet (Cuma, safi gram): A11 uluslararası standartta altın, P3232 ZK altını, P3213 bankaların altın mevduatı,
+    # P32122 teminat altını → "TCMB'nin kendi altını" (kullanıcı onayı 05.12.2026)
+    for k, c in {"wa": "TP.BL0021", "wz": "TP.BL0891", "wb": "TP.BL137", "wt": "TP.BL128"}.items():
+        gs[k] = series(c, SWAP_START, today, chunk_years=15)
     for k, v in gs.items():
         if not v:
             raise RuntimeError(f"swap-altin {k} boş geldi")
