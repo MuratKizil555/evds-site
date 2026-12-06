@@ -137,10 +137,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="lgd"></div>
-  <div class="chartwrap"><div class="fig" id="fig" style="min-height:460px"><svg id="svg" role="img" aria-label="TCMB fonlama ve sterilizasyon kanalları, günlük yığılmış çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
+  <div class="chartwrap"><div class="fig" id="fig" style="min-height:460px"><svg id="svg" role="img" aria-label="TCMB fonlama ve sterilizasyon kanalları, akış (stream) grafiği"></svg><div class="tip" id="tip"></div></div>
   <aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--f1)"><h3>Kırılım</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
-  <p class="note2">Sıfırın üstü fonlama, altı sterilizasyon; siyah çizgi net fonlama (fonlama − sterilizasyon). Fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir güne tıklayınca kırılımı sağda açılır, ikinci tıklama son güne döner.</p>
+  <p class="note2">Akış grafiği: sıfırın üstündeki katmanlar fonlama, altındakiler sterilizasyon kanallarıdır; katman kalınlığı o kanalın tutarıdır. Siyah çizgi net fonlama (fonlama − sterilizasyon). Fare tekerleğiyle yakınlaşıp uzaklaşabilir, basılı tutup sürükleyerek kaydırabilirsiniz; bir güne tıklayınca kırılımı sağda açılır, ikinci tıklama son güne döner.</p>
   <p class="note2" id="src">Kaynak: EVDS › Merkez Bankası Bilanço ve Piyasa Verileri › TCMB Net Fonlaması ve TCMB Ağırlıklı Ortalama Fonlama Maliyeti (bie_apifon, milyon TL). Fonlama: A1 İhale yoluyla fonlama (TP.APIFON1.IHA), A2a BİST O/N repo, kotasyon repo, piyasa yapıcı repo (TP.APIFON1.KOT.A), A2b TL depo (TP.APIFON1.KOT.B), A2c Geç Likidite Penceresi (GLP) depo ve repo (TP.APIFON1.KOT.C). Sterilizasyon: B1 İhale yoluyla (TP.APIFON2.IHA), B2 Kotasyon yoluyla (TP.APIFON2.KOT), B3 Likidite senedi yoluyla (TP.APIFON2.LIK, Mart 2025'ten). Net fonlama TP.APIFON3 = A − B (TCMB yayımlar).</p>
   <p class="status" id="status"></p>
 </section>
@@ -220,7 +220,7 @@ function render(){const all=rows();
 const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?40:52,r:12,t:30,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
-  const n=Math.max(v.length,22),X=i=>m.l+(i+.5)/n*w;
+  const n=v.length,X=i=>v.length>1?m.l+i/(v.length-1)*w:m.l+w/2;
   let hi=Math.max(0,...v.map(r=>Math.max(r.A,r.n))),lo=Math.min(0,...v.map(r=>Math.min(-r.B,r.n)));if(hi===lo)hi=lo+1;const pad=(hi-lo)*.05;hi+=hi>0?pad:0;lo-=lo<0?pad:0;
   const Y=x=>m.t+(hi-x)/(hi-lo)*h;const st=niceStep(hi-lo,narrow?5:8);let g='';
   for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st){const xx=Math.abs(x)<1e-9?0:x;g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xx)}" y2="${Y(xx)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xx)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${xx.toLocaleString('tr-TR',{maximumFractionDigits:st<1?1:0}).replace('-','−')}</text>`}
@@ -229,20 +229,25 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   g+=`<clipPath id="pc"><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}"/></clipPath>`;
   let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}});
-  const bw=Math.min(18,Math.max(1,w/n*.72));const B={};for(const p of PARTS)B[p.k]='';
-  v.forEach((r,i)=>{const x=(X(i)-bw/2).toFixed(1);let ps=0,ng=0;for(const p of PARTS){const val=r[p.k];if(!val)continue;if(p.s>0){B[p.k]+=`<rect x="${x}" y="${Y(ps+val).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ps)-Y(ps+val)).toFixed(1)}"/>`;ps+=val}else{B[p.k]+=`<rect x="${x}" y="${Y(ng).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ng-val)-Y(ng)).toFixed(1)}"/>`;ng-=val}}});
-  g+=`<g clip-path="url(#pc)">`+PARTS.map(p=>`<g fill="${css(p.c)}">${B[p.k]}</g>`).join('');
-  let pth='';v.forEach((r,i)=>{pth+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(r.n).toFixed(1)});g+=`<path d="${pth}" fill="none" stroke="${css('--ink')}" stroke-width="1.8"/></g>`;
-  const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0){g+=`<rect x="${X(si)-bw/2-3}" y="${Y(v[si].A)-3}" width="${bw+6}" height="${Y(-v[si].B)-Y(v[si].A)+6}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`}
+  // Akış (stream) grafiği (kullanıcı isteği 06.12.2026: "çubuk grafiği kaldır ve kırılımları stream şeklinde göster"):
+  // fonlama kanalları sıfırın üstünde, sterilizasyon kanalları altında yığılmış yumuşak alanlar; siyah çizgi net fonlama
+  const sm=pts=>{if(!pts.length)return'';let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=1;i<pts.length;i++){const p0=pts[Math.max(0,i-2)],p1=pts[i-1],p2=pts[i],p3=pts[Math.min(pts.length-1,i+1)],t=.18;
+    d+=`C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d};
+  const XS=i=>v.length>1?m.l+i/(v.length-1)*w:m.l+w/2;
+  const cumP=v.map(()=>0),cumN=v.map(()=>0);let areas='';
+  for(const p of PARTS){const lo_=[],hi_=[];v.forEach((r,i)=>{const val=r[p.k]||0;if(p.s>0){lo_.push([XS(i),Y(cumP[i])]);cumP[i]+=val;hi_.push([XS(i),Y(cumP[i])])}else{lo_.push([XS(i),Y(-cumN[i])]);cumN[i]+=val;hi_.push([XS(i),Y(-cumN[i])])}});
+    if(!v.some(r=>r[p.k]))continue;const back=sm(lo_.slice().reverse()).replace(/^M/,'L');areas+=`<path d="${sm(hi_)}${back}Z" fill="${css(p.c)}" fill-opacity=".88" stroke="${css('--bg')}" stroke-width=".6"/>`}
+  g+=`<g clip-path="url(#pc)">${areas}<path d="${sm(v.map((r,i)=>[XS(i),Y(r.n)]))}" fill="none" stroke="${css('--ink')}" stroke-width="2"/></g>`;
+  const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0){g+=`<line x1="${XS(si)}" x2="${XS(si)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${XS(si)}" cy="${Y(v[si].n)}" r="4" fill="${css('--ink')}"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   const cm=css('--mut');g+=`<g id="ch" visibility="hidden" pointer-events="none"><line id="cx" y1="${m.t}" y2="${m.t+h}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><line id="cy" x1="${m.l}" x2="${m.l+w}" stroke="${cm}" stroke-width="1" stroke-dasharray="3 3"/><rect id="cyb" x="0" width="${m.l-2}" height="16" rx="2" fill="${css('--ink')}"/><text id="cyt" x="${m.l-6}" text-anchor="end" font-size="11" fill="${css('--bg')}"></text></g>`;
   g+=`<rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:crosshair"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),ch=svg.querySelector('#ch'),cx=svg.querySelector('#cx'),cy=svg.querySelector('#cy'),cyb=svg.querySelector('#cyb'),cyt=svg.querySelector('#cyt');
-  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(v.length-1,Math.round((p-m.l)/w*n-.5)))};
+  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(v.length-1,Math.round((p-m.l)/w*Math.max(1,v.length-1))))};
   hov.addEventListener('mousemove',e=>{if(drag){tip.style.display='none';return}const i=near(e),b=v[i],bx=X(i);const rc=svg.getBoundingClientRect(),py=Math.max(m.t,Math.min(m.t+h,e.clientY-rc.top));cx.setAttribute('x1',bx);cx.setAttribute('x2',bx);cy.setAttribute('y1',py);cy.setAttribute('y2',py);cyb.setAttribute('y',py-8);cyt.setAttribute('y',py+4);cyt.textContent=nf.format(hi-(py-m.t)/h*(hi-lo));ch.setAttribute('visibility','visible');
     tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Net fonlama: <b>${sv(b.n)}</b> milyar TL<br>Fonlama: ${mr(b.A)} · Sterilizasyon: ${mr(b.B)}`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';ch.setAttribute('visibility','hidden')});
-  hov.addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();const all=rows();drag={x:e.clientX,a:idxOf(all,view[0].d),len:view.length,pxb:w/n,moved:false};hov.style.cursor='grabbing'});
+  hov.addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();const all=rows();drag={x:e.clientX,a:idxOf(all,view[0].d),len:view.length,pxb:w/Math.max(1,v.length-1),moved:false};hov.style.cursor='grabbing'});
   hov.addEventListener('click',e=>{if(dragged){dragged=false;return}const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
   hov.addEventListener('wheel',e=>{e.preventDefault();zoom(v[near(e)].d,Math.min(1.5,Math.max(.67,Math.exp(e.deltaY*.002))))},{passive:false})}
 let drag=null,dragged=false;
@@ -272,7 +277,7 @@ function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Kır
   const W=Math.max(300,el.clientWidth||400),L=Math.min(140,W*.36),R=62,rh=34,top=8,H=top+steps.length*rh+22;
   const lo=Math.min(0,...steps.map(s=>Math.min(s.a,s.b))),hi=Math.max(0,...steps.map(s=>Math.max(s.a,s.b)))||1;
   const X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
-  const st=niceStep(hi-lo,4);for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st){g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${H-20}" stroke="${css('--line')}"/><text x="${X(x)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${Math.round(x).toLocaleString('tr-TR').replace('-','−')}</text>`}
+  const st=niceStep(hi-lo,4);for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st){g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${H-20}" stroke="${css('--line')}"/><text x="${X(x)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${(Math.round(x)||0).toLocaleString('tr-TR').replace('-','−')}</text>`}
   g+=`<line x1="${X(0)}" x2="${X(0)}" y1="${top}" y2="${H-20}" stroke="${css('--ink')}"/>`;
   steps.forEach((s,i)=>{const y=top+i*rh,x0=X(Math.min(s.a,s.b)),x1=X(Math.max(s.a,s.b)),bh=rh-12;
     g+=`<text x="${L-8}" y="${y+rh/2+1}" text-anchor="end" dominant-baseline="middle" font-size="12" ${s.tot?'font-weight="700"':''} fill="${css('--ink')}">${s.l}<title>${s.t||s.l}</title></text>`;
