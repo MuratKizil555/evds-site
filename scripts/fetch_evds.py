@@ -247,7 +247,9 @@ def main():
         gs[k] = series(c, SWAP_START, today, chunk_years=15)
     # Uluslararası Rezervler tablosu (aylık, ay sonu, milyon $): II.3.e diğer borç hesapları (K40) ve II.3.f diğer alacak
     # hesapları (K44) → yurt dışı altın swapları = K44 − g16 − g18 (ay sonu); kullanıcı onayı 06.12.2026
-    for k, c in {"k40": "TP.DOVVARNC.K40", "k44": "TP.DOVVARNC.K44"}.items():
+    # aylık vaziyet (ay sonu, safi gram) → Satış ve swap sekmesinin aylık görünümü
+    for k, c in {"k40": "TP.DOVVARNC.K40", "k44": "TP.DOVVARNC.K44", "ma": "TP.BL0021.A", "mz": "TP.BL0891.A",
+                 "mb": "TP.BL137.A", "mt": "TP.BL128.A"}.items():
         gs[k] = series(c, dt.date(2019, 1, 1), today, chunk_years=40)
     for k, v in gs.items():
         if not v:
