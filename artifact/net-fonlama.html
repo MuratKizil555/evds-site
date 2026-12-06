@@ -198,8 +198,8 @@ const $=id=>document.getElementById(id);
 // bie_apifon (iş günü, milyon TL). Denklik: A = A1 + A2a + A2b + A2c ; B = B1 + B2 + B3 ; Net = A − B (fetch_evds.py her güncellemede kontrol eder)
 const NS={fi:'TP.APIFON1.IHA',fa:'TP.APIFON1.KOT.A',fb:'TP.APIFON1.KOT.B',fc:'TP.APIFON1.KOT.C',si:'TP.APIFON2.IHA',sk:'TP.APIFON2.KOT',sl:'TP.APIFON2.LIK',n:'TP.APIFON3'};
 const data={};for(const k in NS)data[k]=new Map();
-const PARTS=[{k:'fi',s:1,c:'--f1',l:'İhale yoluyla fonlama (haftalık repo)'},{k:'fa',s:1,c:'--f2',l:'BİST O/N, kotasyon ve piyasa yapıcı repo'},{k:'fb',s:1,c:'--f3',l:'TL depo'},{k:'fc',s:1,c:'--f4',l:'Geç Likidite Penceresi (GLP)'},
-  {k:'si',s:-1,c:'--s1',l:'İhale yoluyla sterilizasyon'},{k:'sk',s:-1,c:'--s2',l:'Kotasyon yoluyla sterilizasyon (O/N borç alma)'},{k:'sl',s:-1,c:'--s3',l:'Likidite senedi'}];
+const PARTS=[{k:'fi',s:1,c:'--f1',l:'İhale yoluyla fonlama (haftalık repo)',sh:'İhale fonlama'},{k:'fa',s:1,c:'--f2',l:'BİST O/N, kotasyon ve piyasa yapıcı repo',sh:'BİST / kotasyon repo'},{k:'fb',s:1,c:'--f3',l:'TL depo',sh:'TL depo'},{k:'fc',s:1,c:'--f4',l:'Geç Likidite Penceresi (GLP)',sh:'GLP'},
+  {k:'si',s:-1,c:'--s1',l:'İhale yoluyla sterilizasyon',sh:'İhale sterilizasyon'},{k:'sk',s:-1,c:'--s2',l:'Kotasyon yoluyla sterilizasyon (O/N borç alma)',sh:'Kotasyon sterilizasyon'},{k:'sl',s:-1,c:'--s3',l:'Likidite senedi',sh:'Likidite senedi'}];
 const MIN=Date.UTC(2011,0,3);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
@@ -260,14 +260,28 @@ function zoom(anchor,f){const all=rows();if(!all.length||!view.length)return;con
   let from;if(na<0){if(more){from=Math.max(MIN,all[0].d-Math.round(-na*1.45)*864e5)}else{nb=Math.min(all.length-1,nb-na);na=0;from=all[0].d}}else from=all[na].d;
   const to=all[Math.max(0,nb)].d;preset=null;for(const x of document.querySelectorAll('#presets button'))x.setAttribute('aria-pressed','false');
   range={from,to};$('from').value=iso(from);$('to').value=iso(to);ensure(from);tip.style.display='none';render()}
-// Sağ üst kutu: tıklanan gün, yoksa aralığın son günü — fonlama ve sterilizasyon kanalları, net
+// Sağ kutu (kullanıcı isteği 06.12.2026: "kırılımları yatay waterfall chart olarak göster"): tıklanan gün, yoksa aralığın son günü
+// Basamaklar: fonlama kanalları (+) → Fonlama ara toplamı → sterilizasyon kanalları (−) → Net; sıfır olan kanallar gizli
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Kırılım</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   const r=(sel!=null&&view.find(x=>x.d===sel))||view[view.length-1];
-  const row=p=>`<div class="cr"><span><i style="background:var(${p.c})"></i>${p.l}</span><b>${mr(r[p.k])}</b><em>${r[p.s>0?'A':'B']?nf.format(r[p.k]/r[p.s>0?'A':'B']*100)+' %':''}</em></div>`;
+  const steps=[];let c=0;
+  for(const p of PARTS.filter(p=>p.s>0&&r[p.k])){steps.push({l:p.sh,t:p.l,a:c,b:c+r[p.k],col:css(p.c),v:r[p.k]});c+=r[p.k]}
+  steps.push({l:'Fonlama',a:0,b:c,col:css('--ink'),v:c,tot:1});
+  for(const p of PARTS.filter(p=>p.s<0&&r[p.k])){steps.push({l:p.sh,t:p.l,a:c,b:c-r[p.k],col:css(p.c),v:-r[p.k]});c-=r[p.k]}
+  steps.push({l:'Net fonlama',a:0,b:c,col:c<0?css('--red'):css('--up'),v:c,tot:1});
+  const W=Math.max(300,el.clientWidth||400),L=Math.min(140,W*.36),R=62,rh=34,top=8,H=top+steps.length*rh+22;
+  const lo=Math.min(0,...steps.map(s=>Math.min(s.a,s.b))),hi=Math.max(0,...steps.map(s=>Math.max(s.a,s.b)))||1;
+  const X=v=>L+(v-lo)/(hi-lo)*(W-L-R);let g='';
+  const st=niceStep(hi-lo,4);for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st){g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${H-20}" stroke="${css('--line')}"/><text x="${X(x)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${Math.round(x).toLocaleString('tr-TR').replace('-','−')}</text>`}
+  g+=`<line x1="${X(0)}" x2="${X(0)}" y1="${top}" y2="${H-20}" stroke="${css('--ink')}"/>`;
+  steps.forEach((s,i)=>{const y=top+i*rh,x0=X(Math.min(s.a,s.b)),x1=X(Math.max(s.a,s.b)),bh=rh-12;
+    g+=`<text x="${L-8}" y="${y+rh/2+1}" text-anchor="end" dominant-baseline="middle" font-size="12" ${s.tot?'font-weight="700"':''} fill="${css('--ink')}">${s.l}<title>${s.t||s.l}</title></text>`;
+    g+=`<rect x="${x0}" y="${y+6}" width="${Math.max(1,x1-x0)}" height="${bh}" fill="${s.col}" rx="1"/>`;
+    const lab=sv(s.v);g+=`<text x="${W-2}" y="${y+rh/2+1}" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="${s.tot?700:500}" fill="${css('--ink')}">${lab}</text>`;
+    if(i<steps.length-1){const nx=X(s.b);g+=`<line x1="${nx}" x2="${nx}" y1="${y+6+bh}" y2="${y+rh+6}" stroke="${css('--mut')}" stroke-dasharray="2 2"/>`}});
   el.innerHTML=`<h3>${sel!=null?'Seçili gün':'Son gün'}</h3><div class="dt">${df.format(new Date(r.d))} · milyar TL</div><div class="tot ${r.n<0?'dn':''}">${sv(r.n)} <small style="font-size:14px;font-weight:500;color:var(--mut)">net fonlama</small></div>
-  <div class="grp">Fonlama · ${mr(r.A)}</div><div class="crs" style="margin-top:4px">${PARTS.filter(p=>p.s>0).map(row).join('')}</div>
-  <div class="grp">Sterilizasyon · ${mr(r.B)}</div><div class="crs" style="margin-top:4px">${PARTS.filter(p=>p.s<0).map(row).join('')}</div>
-  <div class="crs"><div class="cr sum"><span>Net = Fonlama − Sterilizasyon</span><b>${sv(r.A-r.B)}</b><em></em></div></div>`}
+  <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto;margin-top:10px" role="img" aria-label="Net fonlamanın kanallara göre şelale grafiği">${g}</svg>
+  <p class="hint">Sıfır olan kanallar gösterilmez. Fonlama ${mr(r.A)} − sterilizasyon ${mr(r.B)} = net ${sv(r.n)}.</p>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
