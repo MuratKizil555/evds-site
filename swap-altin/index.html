@@ -157,7 +157,7 @@ const NS={g6:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKU
 const data={};for(const k in NS)data[k]=new Map();
 const MINS={d:Date.UTC(2021,0,4),w:Date.UTC(2021,0,8)},OZ=31.1034768;let MIN=MINS.d;
 const SRC={d:'Kaynak: EVDS › Merkez Bankası Bilanço ve Piyasa Verileri › TCMB Taraflı Swap İşlemleri (bie_swaptektarf), bir bacağı altın olan swapların stokları (milyon $, iş günü): 6 TL karşılığı altın swap piyasası (TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR), 14 altın karşılığı TL swap ihaleleri alım yönlü (SWAPXALIMSTOKUSDTUTAR), 18 döviz karşılığı altın swap net alım (SWAPDSTOKUSDTUTAR) — TCMB altın alır; 16 altın karşılığı TL swap ihaleleri satım yönlü (SWAPXSATIMSTOKUSDTUTAR) — TCMB altın verir. Ton = milyon $ × 10⁶ ÷ aynı günün BİST ons fiyatı (TP.ALTINPIYASA.KAP03; yoksa önceki son fiyat) × 31,1035 g ÷ 10⁶; TCMB’nin değerleme fiyatı farklıysa yaklaşık.',w:'Kaynak: EVDS › Merkez Bankası Bilanço ve Piyasa Verileri › Merkez Bankası Haftalık Vaziyeti (bie_mbblnch, Cuma, safi gram → ton): A11 Uluslararası standartta olan altın (TP.BL0021), P3232 Zorunlu karşılıklar bloke hesabı – altın (TP.BL0891), P3213 Bankaların altın mevduatı (TP.BL137), P32122 Teminat altını (TP.BL128); swapla verilen altın: TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR ÷ BİST ons fiyatı × 31,1035. TCMB’nin kendi altını = A11 − ZK altını − bankaların altın mevduatı − teminat altını + swapla verilen altın (tahmini). Yurt dışındaki karşı taraflarla yapılan altın swapları bu verilerde ayrı görünmez; yalnızca A11’deki düşüş olarak yansır. Vaziyet yaklaşık bir hafta gecikmeli yayımlanır.'};
-const nf1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),nf2=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
@@ -176,7 +176,7 @@ function rowsD(){const out=[];const ds=[...data.g16.keys()].sort((a,b)=>a-b);con
 function rowsW(){const out=[];let p=null;const g16=[...data.g16.entries()].sort((a,b)=>a[0]-b[0]),ps=[...data.px.entries()].sort((a,b)=>a[0]-b[0]);
   const at=(arr,d)=>{let v=null;for(const [k,x] of arr){if(k>d)break;v=x}return v};
   for(const d of [...data.wa.keys()].sort((a,b)=>a-b)){if(d<MINS.w)continue;const px=at(ps,d),g=at(g16,d);if(px==null||g==null)continue;
-    const r={d,a:data.wa.get(d)/1e6,z:(data.wz.get(d)||0)/1e6,b:(data.wb.get(d)||0)/1e6,t:(data.wt.get(d)||0)/1e6,s:g/px*OZ};
+    const r={d,px,a:data.wa.get(d)/1e6,z:(data.wz.get(d)||0)/1e6,b:(data.wb.get(d)||0)/1e6,t:(data.wt.get(d)||0)/1e6,s:g/px*OZ};
     r.own=r.a-r.z-r.b-r.t+r.s;r.net=r.own;r.c=p==null?null:r.own-p.own;r.ca=p==null?null:r.a-p.a;out.push(r);p=r}return out}
 const rows=()=>tab==='w'?rowsW():rowsD();
 function render(){const all=rows(),C=view==='c',W=tab==='w';
@@ -234,7 +234,17 @@ function renderPanel(){const el=$('pie'),all=rows(),WK=tab==='w';if(!all.length)
   const it=WK?[['Rezervdeki fiziki altın (A11)','a',1],['− Zorunlu karşılık altını','z',-1],['− Bankaların altın mevduatı','b',-1],['− Teminat altını','t',-1],['+ Swapla verilen altın','s',1],["= TCMB’nin kendi altını",'own',1]]
     :[['TL karşılığı altın swap piyasası (alım)','g6',1],['Altın karşılığı TL swap ihalesi (alım yönlü)','g14',1],['Döviz karşılığı altın swap (net alım)','g18',1],['Altın karşılığı TL swap ihalesi (satım yönlü, verilen altın)','g16',-1],['Net (alım − satım)','net',1]];
   let t='<tr><th></th><th>Başlangıç</th><th>Son</th><th>Değişim</th></tr>';for(const [l,k,sg] of it){if(!WK&&k!=='net'&&k!=='g16'&&!A[k]&&!B[k])continue;const dd=B[k]-A[k];t+=`<tr${k==='net'||k==='own'?' class="sum"':''}><td>${l}</td><td>${F(A[k])}</td><td>${F(B[k])}</td><td class="${cls(sg*dd)}">${FS(dd)}</td></tr>`}
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 6px"><table>${t}</table><div class="g" style="font-size:12px;margin-top:4px">${WK?'ton · renk TCMB’nin kendi altınına etkiyi gösterir':unit==='t'?'ton (o günün BİST ons fiyatıyla) · sıfır olan kalemler gizli':'milyon $ · sıfır olan kalemler gizli'}</div></div>`}
+  let usd='';if(WK){
+    // Dolar karşılığı ve ayrıştırma (Rezerv sayfasındaki onaylı zincirleme yöntem, haftalık hesaplanıp toplanır):
+    // miktar etkisi (fiyat etkisinden arındırılmış) = Σ (Q_k − Q_{k−1}) × P_k ; fiyat etkisi = Σ Q_{k−1} × (P_k − P_{k−1})
+    // Q ton, P = BİST ons fiyatı ($) ÷ 31,1035 → $/g; değer (milyar $) = Q × P ÷ 1000
+    const i0=all.findIndex(r=>r.d===A.d),i1=all.findIndex(r=>r.d===B.d),V=(q,px)=>q*px/OZ/1000;
+    const dec=k=>{let qe=0,pe=0;for(let i=i0+1;i<=i1;i++){const p=all[i-1],c=all[i];qe+=(c[k]-p[k])*c.px/OZ/1000;pe+=p[k]*(c.px-p.px)/OZ/1000}return{v0:V(A[k],A.px),v1:V(B[k],B.px),qe,pe}};
+    const F2=v=>nf2.format(v).replace('-','−'),FS2=v=>sgn(v)+nf2.format(Math.abs(v));
+    let u='<tr><th></th><th>Başlangıç</th><th>Son</th><th>Değişim</th><th>Miktar etkisi</th><th>Fiyat etkisi</th></tr>';
+    for(const [l,k] of [['Rezervdeki fiziki altın (A11)','a'],['TCMB’nin kendi altını','own']]){const x=dec(k),dv=x.v1-x.v0;u+=`<tr${k==='own'?' class="sum"':''}><td>${l}</td><td>${F2(x.v0)}</td><td>${F2(x.v1)}</td><td class="${cls(dv)}">${FS2(dv)}</td><td class="${cls(x.qe)}">${FS2(x.qe)}</td><td class="${cls(x.pe)}">${FS2(x.pe)}</td></tr>`}
+    usd=`<h3 style="margin-top:14px">Dolar karşılığı</h3><div class="side" style="margin:6px 0"><table>${u}</table><div class="g" style="font-size:12px;margin-top:4px">milyar $ · ons fiyatı ${nf2.format(A.px)} → ${nf2.format(B.px)} $ (BİST) · miktar etkisi = fiyat etkisinden arındırılmış değişim; değişim = miktar etkisi + fiyat etkisi</div></div>`}
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 6px"><table>${t}</table><div class="g" style="font-size:12px;margin-top:4px">${WK?'ton · renk TCMB’nin kendi altınına etkiyi gösterir':unit==='t'?'ton (o günün BİST ons fiyatıyla) · sıfır olan kalemler gizli':'milyon $ · sıfır olan kalemler gizli'}</div></div>${usd}`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);ro.observe(svg2);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
