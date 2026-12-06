@@ -111,6 +111,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .src{font-size:13px;color:var(--mut);margin:10px 0 0;max-width:980px}
 :root{--gi:light-dark(#1f7a8c,#5cc3d6);--go:light-dark(#c3921b,#e0b44a);--ab:light-dark(#5b2d8e,#b18ad8);--abl:light-dark(#b9a0d8,#7d62a6)}
 .tile .sm{font-size:14px;color:var(--mut);margin-top:4px}
+.sx{line-height:1.2}.sx .sxl{font-size:13px;color:var(--mut);font-weight:500}.sx .sxv{font-size:18px;font-weight:800;color:var(--ink)}.sx .sxv small{font-size:12px;font-weight:500;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -411,11 +412,17 @@ function drawX(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>Wd?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;panelX();drawX(cur)})}
+// Swap rakamının yanından iki ok (kullanıcı isteği 06.12.2026): yurt dışı ve yurt içi (bankalar) kırılımı
+function split(w,dab,ddom){const it=(l,v)=>`<div class="sx"><div class="sxl">${l}</div><div class="sxv">${nf1.format(Math.abs(v))} <small>ton</small></div></div>`;
+  const ink=css('--ink');
+  return `<div class="pick" style="display:flex;align-items:center;gap:6px"><div style="flex:none"><b>${w<0?'Swapla verilen altın':'Swaptan geri gelen altın'}</b><span>${nf1.format(Math.abs(w))}</span> <small style="color:var(--mut)">ton</small></div>
+  <svg width="46" height="76" viewBox="0 0 46 76" aria-hidden="true" style="flex:none;margin-top:18px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${ink}"/></marker></defs><path d="M4 38 L38 12" stroke="${ink}" stroke-width="2" fill="none" marker-end="url(#ah)"/><path d="M4 38 L38 64" stroke="${ink}" stroke-width="2" fill="none" marker-end="url(#ah)"/></svg>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">${it(dab>=0?'Yurt dışına verilen':'Yurt dışından geri gelen',dab)}${it(ddom<=0?'Bankalardan geri gelen':'Bankalara verilen',ddom)}</div></div>`}
 function panelX(){const el=$('pie'),all=rows();if(!all.length){el.innerHTML='<h3>—</h3><div class="dt">Veri yükleniyor…</div>';return}
   let A,B,title;if(sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML='<h3>Hafta</h3><div class="dt">Önceki hafta verisi yok.</div>';return}A=all[i-1];B=all[i];title='Seçili hafta'}else{A=rA;B=rB;title='Seçili dönem'}
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak dönem yok.</div>`;return}
   const row=(l,v,c)=>`<div class="pick"><b>${l}</b><span${c?` class="${c}"`:''}>${v}</span> <small style="color:var(--mut)">ton</small></div>`;let h;
-  if(A.E!=null&&B.E!=null){const s=B.E-A.E,w=-(B.sw-A.sw);h=row(s>0?'Alınan altın':'Satılan altın',nf1.format(Math.abs(s)),s>0?'up':s<0?'dn':'')+row(w<0?'Swapla verilen altın':'Swaptan geri gelen altın',nf1.format(Math.abs(w)))+row('Swapta duran altın (son)',F(B.sw))}
+  if(A.E!=null&&B.E!=null){const s=B.E-A.E,w=-(B.sw-A.sw);h=row(s>0?'Alınan altın':'Satılan altın',nf1.format(Math.abs(s)),s>0?'up':s<0?'dn':'')+split(w,B.ab-A.ab,B.dom-A.dom)+row('Swapta duran altın (son)',F(B.sw))}
   else h=row('Satış ve swap (ayrılamadı)',FS((B.own-B.dom)-(A.own-A.dom)))+'<div class="dt">Bu hafta(lar) için yurt dışı swap verisi yok.</div>';
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>${h}`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);ro.observe(svg2);
