@@ -45,6 +45,10 @@ OUT_KART = os.path.join(os.path.dirname(__file__), "..", "data", "kart.json")
 KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektörler, 50 internet (bilgi için)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 OUT_UZLAS = os.path.join(os.path.dirname(__file__), "..", "data", "uzlasmali.json")
+OUT_NETF = os.path.join(os.path.dirname(__file__), "..", "data", "netfonlama.json")
+# Net fonlama kırılımı (bie_apifon, iş günü, milyon TL): A = fi + fa + fb + fc, B = si + sk + sl, n = A − B
+NETF = {"fi": "TP.APIFON1.IHA", "fa": "TP.APIFON1.KOT.A", "fb": "TP.APIFON1.KOT.B", "fc": "TP.APIFON1.KOT.C",
+        "si": "TP.APIFON2.IHA", "sk": "TP.APIFON2.KOT", "sl": "TP.APIFON2.LIK", "n": "TP.APIFON3"}
 UZLAS = {"b": "TP.TLUZVADDOV.S1", "c": "TP.TLUZVADDOV.S2"}  # BIST VİOP, TCMB nezdinde TL uzlaşmalı vadeli döviz satım işlemleri (milyon $, iş günü)
 OUT_BISTREPO = os.path.join(os.path.dirname(__file__), "..", "data", "bistrepo.json")
 BISTREPO = {"v": "TP.IHBAP", "r": "TP.AOFOBAP"}  # BIST gecelik repo: işlem hacmi (TL), ağırlıklı ortalama faiz (%), iş günü
@@ -353,6 +357,21 @@ def main():
         print(f"uzlaşmalı {k}: {len(v)} gün, son {max(v)} = {v[max(v)]}")
     with open(OUT_UZLAS, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in uz.items()}}, f, separators=(",", ":"))
+
+    # Net fonlama kırılımı (2011'den) — denklik: Σ fonlama kanalları = TP.APIFON1.TOP, Σ sterilizasyon = TP.APIFON2.TOP, n = A − B
+    nf = {k: series(c, LIK_START, today) for k, c in NETF.items()}
+    for k, v in nf.items():
+        if not v:
+            raise RuntimeError(f"net fonlama {k} boş geldi")
+    d = max(nf["n"])
+    A = sum(nf[k].get(d, 0) for k in ("fi", "fa", "fb", "fc"))
+    B = sum(nf[k].get(d, 0) for k in ("si", "sk", "sl"))
+    fA, fB, fN = A - lik["A"].get(d, A), B - lik["B"].get(d, B), (A - B) - nf["n"][d]
+    print(f"net fonlama: {len(nf['n'])} gün, son {d}: A {A}, B {B}, n {nf['n'][d]} (farklar {fA:.2f} {fB:.2f} {fN:.2f})")
+    if max(abs(fA), abs(fB), abs(fN)) > 1:
+        raise RuntimeError(f"net fonlama denkliği tutmuyor: {d} farklar {fA} {fB} {fN}")
+    with open(OUT_NETF, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in nf.items()}}, f, separators=(",", ":"))
 
     # BIST gecelik repo (27.12.2018'den)
     br = {k: series(c, dt.date(2018, 12, 1), today) for k, c in BISTREPO.items()}

@@ -8,6 +8,7 @@
     { id: 'swap-altin', title: 'Altın', href: '../swap-altin/', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: '../swap-bist/', sub: true },
     { id: 'likidite', title: 'Likidite', href: '../likidite/' },
+    { id: 'net-fonlama', title: 'Net fonlama', href: '../net-fonlama/', sub: true },
     { id: 'bist-repo', title: 'BIST Repo', href: '../bist-repo/', sub: true },
     { id: 'cek', title: 'Çek', href: '../cek/' },
     { id: 'altin', title: 'Altın', href: '../altin/' },

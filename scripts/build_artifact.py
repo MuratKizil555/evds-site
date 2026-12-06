@@ -22,6 +22,7 @@ PAGES = {
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
     "likidite": ("artifact_loader_likidite.js", "https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"),
+    "net-fonlama": ("artifact_loader_netfonlama.js", "https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A"),
     "cek": ("artifact_loader_cek.js", "https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y"),
     "altin": ("artifact_loader_altin.js", "https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS"),
     "kur": ("artifact_loader_kur.js", "https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq"),
