@@ -345,7 +345,7 @@ $('from').addEventListener('change',onInput);$('to').addEventListener('change',o
 function group(id,fn){for(const b of document.querySelectorAll('#'+id+' button'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',String(x===b));fn(b.dataset.v);sel=null;tip.style.display='none';render()})}
 group('view',v=>view=v);group('unit',v=>unit=v);
 function setTab(t){tab=t;MIN=MINS[t];for(const b of document.querySelectorAll('#tab button'))b.setAttribute('aria-pressed',String(b.dataset.t===t));$('from').min=iso(MIN);$('to').min=iso(MIN);
-  document.querySelector('#presets button[data-y="w"]').style.display=t==='w'?'none':'';tip.style.display='none';setPreset(preset&&!(t==='w'&&preset==='w')?preset:'ytd')}
+  tip.style.display='none';setPreset(preset||'ytd')}
 for(const b of document.querySelectorAll('#tab button'))b.addEventListener('click',()=>setTab(b.dataset.t));
 // Claude artifact sürümünün veri yükleyicisi: altın swap stokları ve BİST ons fiyatı görüntüleyenin TCMB EVDS bağlantısından canlı.
 // İş günü serileri 2 yıllık parçalarla (EVDS ~1000 gözlem sınırı), 2021'den.
