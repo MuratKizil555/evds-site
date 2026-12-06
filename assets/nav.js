@@ -7,8 +7,7 @@
     { id: 'swap-doviz', title: 'Döviz', href: '../swap-doviz/', sub: true },
     { id: 'swap-altin', title: 'Altın', href: '../swap-altin/', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: '../swap-bist/', sub: true },
-    { id: 'likidite', title: 'Likidite', href: '../likidite/' },
-    { id: 'net-fonlama', title: 'Net fonlama', href: '../net-fonlama/', sub: true },
+    { id: 'likidite', title: 'Likidite', href: '../likidite/', also: ['net-fonlama'] },
     { id: 'bist-repo', title: 'BIST Repo', href: '../bist-repo/', sub: true },
     { id: 'cek', title: 'Çek', href: '../cek/' },
     { id: 'altin', title: 'Altın', href: '../altin/' },
@@ -36,7 +35,7 @@
     for (const s of SECTIONS) {
       const a = document.createElement('a'); a.href = s.href; a.textContent = s.sub ? '· ' + s.title : s.title;
       if (s.sub) { a.style.paddingLeft = '26px'; a.style.fontSize = '14px'; a.style.minHeight = '36px'; a.style.paddingTop = '7px'; a.style.paddingBottom = '7px'; }
-      if (here.includes(s.id)) a.setAttribute('aria-current', 'page');
+      if (here.includes(s.id) || (s.also || []).some(x => here.includes(x))) a.setAttribute('aria-current', 'page');
       nav.append(a);
     }
     for (const t of SOON) { const sp = document.createElement('span'); sp.className = 'soon'; sp.textContent = t + ' · yakında'; nav.append(sp); }

@@ -153,8 +153,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     { id: 'swap-doviz', title: 'Döviz', href: 'https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv', sub: true },
     { id: 'swap-altin', title: 'Altın', href: 'https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: 'https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ', sub: true },
-    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6' },
-    { id: 'net-fonlama', title: 'Net fonlama', href: 'https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A', sub: true },
+    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6', also: ['net-fonlama'] },
     { id: 'bist-repo', title: 'BIST Repo', href: 'https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2', sub: true },
     { id: 'cek', title: 'Çek', href: 'https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y' },
     { id: 'altin', title: 'Altın', href: 'https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS' },
@@ -182,7 +181,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     for (const s of SECTIONS) {
       const a = document.createElement('a'); a.href = s.href; a.textContent = s.sub ? '· ' + s.title : s.title;
       if (s.sub) { a.style.paddingLeft = '26px'; a.style.fontSize = '14px'; a.style.minHeight = '36px'; a.style.paddingTop = '7px'; a.style.paddingBottom = '7px'; }
-      if (s.id === 'odemeler-ayrintili') a.setAttribute('aria-current', 'page');
+      if (s.id === 'odemeler-ayrintili' || (s.also || []).includes('odemeler-ayrintili')) a.setAttribute('aria-current', 'page');
       nav.append(a);
     }
     for (const t of SOON) { const sp = document.createElement('span'); sp.className = 'soon'; sp.textContent = t + ' · yakında'; nav.append(sp); }

@@ -99,6 +99,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .cards2>div{border-top:2px solid var(--ink);padding-top:10px}.cards2 b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cards2 .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.1}.cards2 .c{font-size:14px;margin-top:2px}
 .pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
 .hov{cursor:default}
+.vtabs{display:inline-flex;gap:2px;margin-top:16px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
+.vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -106,6 +110,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1>TCMB likidite göstergeleri</h1>
   <p class="sub">Açık piyasa işlemleri · iş günü · milyar TL ve yüzde</p>
+  <nav class="vtabs" aria-label="Likidite görünümleri"><a href="../likidite/" aria-current="page">Net fonlama ve fonlama maliyeti</a><a href="../net-fonlama/">Net fonlama kırılımı</a></nav>
   <div class="tiles">
     <div class="tile"><b>Net fonlama</b><div class="big" id="kN">—<small>mr TL</small></div><div class="date" id="kNd"></div></div>
     <div class="tile"><b>Ağırlıklı ortalama fonlama maliyeti</b><div class="big" id="kR">—</div><div class="date" id="kRd"></div></div>

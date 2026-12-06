@@ -126,13 +126,18 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .sk{margin-top:18px;max-width:900px}.sk svg{display:block;width:100%;height:auto}
 .sk .lab{font-size:13px}.sk .val{font-size:13px;font-weight:700}
 .sk path.flow{transition:opacity .15s}.sk path.flow:hover{opacity:.85}
+.vtabs{display:inline-flex;gap:2px;margin-top:16px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
+.vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band"><div>
-  <h1>Net fonlama</h1>
+  <h1>TCMB likidite göstergeleri</h1>
   <p class="sub">TCMB'nin açık piyasa işlemleriyle bankalara verdiği (fonlama) ve piyasadan çektiği (sterilizasyon) Türk lirası, kanallara göre · iş günü · milyar TL</p>
+  <nav class="vtabs" aria-label="Likidite görünümleri"><a href="../likidite/">Net fonlama ve fonlama maliyeti</a><a href="../net-fonlama/" aria-current="page">Net fonlama kırılımı</a></nav>
 </div></header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">

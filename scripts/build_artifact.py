@@ -61,7 +61,9 @@ for page, (loader_file, _) in PAGES.items():
     nav = nav_src
     for p, (_, url) in PAGES.items():
         nav = nav.replace(f"href: '../{p}/'", f"href: '{url}'")
-    nav = nav.replace("if (here.includes(s.id))", f"if (s.id === '{page}')")
+    nav = nav.replace("if (here.includes(s.id) || (s.also || []).some(x => here.includes(x)))", f"if (s.id === '{page}' || (s.also || []).includes('{page}'))")
+    for p, (_, url) in PAGES.items():
+        html = html.replace(f'href="../{p}/"', f'href="{url}"')
     html = html.replace('<script src="../assets/nav.js"></script>', "<script>\n" + nav + "\n</script>")
     html = html.replace('<script src="../assets/chartkit.js"></script>', "<script>\n" + ck_src + "\n</script>")
     assert "chartkit.js" not in html

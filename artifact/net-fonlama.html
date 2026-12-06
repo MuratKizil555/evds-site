@@ -126,13 +126,18 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .sk{margin-top:18px;max-width:900px}.sk svg{display:block;width:100%;height:auto}
 .sk .lab{font-size:13px}.sk .val{font-size:13px;font-weight:700}
 .sk path.flow{transition:opacity .15s}.sk path.flow:hover{opacity:.85}
+.vtabs{display:inline-flex;gap:2px;margin-top:16px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
+.vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band"><div>
-  <h1>Net fonlama</h1>
+  <h1>TCMB likidite göstergeleri</h1>
   <p class="sub">TCMB'nin açık piyasa işlemleriyle bankalara verdiği (fonlama) ve piyasadan çektiği (sterilizasyon) Türk lirası, kanallara göre · iş günü · milyar TL</p>
+  <nav class="vtabs" aria-label="Likidite görünümleri"><a href="https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6">Net fonlama ve fonlama maliyeti</a><a href="https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A" aria-current="page">Net fonlama kırılımı</a></nav>
 </div></header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -159,8 +164,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     { id: 'swap-doviz', title: 'Döviz', href: 'https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv', sub: true },
     { id: 'swap-altin', title: 'Altın', href: 'https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: 'https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ', sub: true },
-    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6' },
-    { id: 'net-fonlama', title: 'Net fonlama', href: 'https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A', sub: true },
+    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6', also: ['net-fonlama'] },
     { id: 'bist-repo', title: 'BIST Repo', href: 'https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2', sub: true },
     { id: 'cek', title: 'Çek', href: 'https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y' },
     { id: 'altin', title: 'Altın', href: 'https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS' },
@@ -188,7 +192,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     for (const s of SECTIONS) {
       const a = document.createElement('a'); a.href = s.href; a.textContent = s.sub ? '· ' + s.title : s.title;
       if (s.sub) { a.style.paddingLeft = '26px'; a.style.fontSize = '14px'; a.style.minHeight = '36px'; a.style.paddingTop = '7px'; a.style.paddingBottom = '7px'; }
-      if (s.id === 'net-fonlama') a.setAttribute('aria-current', 'page');
+      if (s.id === 'net-fonlama' || (s.also || []).includes('net-fonlama')) a.setAttribute('aria-current', 'page');
       nav.append(a);
     }
     for (const t of SOON) { const sp = document.createElement('span'); sp.className = 'soon'; sp.textContent = t + ' · yakında'; nav.append(sp); }
