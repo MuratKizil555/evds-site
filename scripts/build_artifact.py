@@ -51,6 +51,11 @@ for page, (loader_file, _) in PAGES.items():
                 bd = _j.dumps({"updated": "", "m": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_aylik.json"))),
                                "w": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_haftalik.json")))}, separators=(",", ":"))
             loader = loader.replace("/*BDDK-JSON*/null", bd)
+        if "/*URDL-JSON*/" in loader:
+            # TCMB haftalık uluslararası rezervler tablosu (fetch_urdl.py) gömülür; yoksa seed
+            up = os.path.join(ROOT, "data", "urdl.json")
+            ud = open(up if os.path.exists(up) else os.path.join(ROOT, "seed", "urdl_haftalik.json"), encoding="utf-8").read()
+            loader = loader.replace("/*URDL-JSON*/null", ud)
         html = re.sub(r"/\*LOADER-START\*/.*?/\*LOADER-END\*/\n", lambda m: loader, html, flags=re.S)
     nav = nav_src
     for p, (_, url) in PAGES.items():

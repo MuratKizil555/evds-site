@@ -245,6 +245,10 @@ def main():
     # P32122 teminat altını → "TCMB'nin kendi altını" (kullanıcı onayı 05.12.2026)
     for k, c in {"wa": "TP.BL0021", "wz": "TP.BL0891", "wb": "TP.BL137", "wt": "TP.BL128"}.items():
         gs[k] = series(c, SWAP_START, today, chunk_years=15)
+    # Uluslararası Rezervler tablosu (aylık, ay sonu, milyon $): II.3.e diğer borç hesapları (K40) ve II.3.f diğer alacak
+    # hesapları (K44) → yurt dışı altın swapları = K44 − g16 − g18 (ay sonu); kullanıcı onayı 06.12.2026
+    for k, c in {"k40": "TP.DOVVARNC.K40", "k44": "TP.DOVVARNC.K44"}.items():
+        gs[k] = series(c, dt.date(2019, 1, 1), today, chunk_years=40)
     for k, v in gs.items():
         if not v:
             raise RuntimeError(f"swap-altin {k} boş geldi")

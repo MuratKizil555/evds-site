@@ -32,6 +32,8 @@ jobs:
         run: python scripts/fetch_evds.py
       - name: BDDK bülten verisini çek (swaplar, bilanço dışı YP pozisyonu)
         run: python scripts/fetch_bddk.py
+      - name: TCMB haftalık uluslararası rezervler tablosunu çek (yurt dışı altın swapları)
+        run: python scripts/fetch_urdl.py
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
