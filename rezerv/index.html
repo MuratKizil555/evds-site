@@ -89,6 +89,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .status.err{color:var(--red)}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
 @media(prefers-reduced-motion:no-preference){.share>div{transition:width .4s}}
+.vtabs{display:inline-flex;gap:2px;margin:14px 0 4px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
+.vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -96,6 +100,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1 id="ttl">TCMB brüt rezervleri</h1>
   <p class="sub" id="sub">Haftalık resmi rezerv varlıkları, altın ve döviz kırılımıyla · milyar ABD doları</p>
+  <nav class="vtabs" aria-label="Rezerv görünümleri"><a href="../rezerv/" aria-current="page">Brüt ve net rezerv</a><a href="../kaynak/">Rezerv kaynakları</a></nav>
   <div class="mode" id="mode" role="group" aria-label="Rezerv türü"><button data-m="brut" aria-pressed="true">Brüt rezerv</button><button data-m="net" aria-pressed="false">Net rezerv</button></div>
   <div class="hero">
     <div>
