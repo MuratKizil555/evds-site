@@ -186,7 +186,7 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const bw=Math.min(56,Math.max(1,w/n*.75)),cF=css('--ie'),cS=css('--ik'),cM=css('--ip');
   for(const r of v){const x=X(r.d);if(r.f!=null)g+=`<rect x="${x-bw/2}" y="${Y(r.f)}" width="${bw}" height="${Math.max(.5,Y(0)-Y(r.f))}" fill="${cF}"/>`;if(r.s!=null){const b=r.f||0;g+=`<rect x="${x-bw/2}" y="${Y(b+r.s)}" width="${bw}" height="${Math.max(.5,Y(b)-Y(b+r.s))}" fill="${cS}"/>`}}
   const P=v.filter(r=>sh(r)!=null).map(r=>[X(r.d),YP(sh(r))]);const dp=smooth(P);g+=`<path d="${dp}" fill="none" stroke="${css('--bg')}" stroke-width="5" opacity=".85"/><path d="${dp}" fill="none" stroke="${cM}" stroke-width="2.6"/>`;
-  if(v.length<=60)for(const r of v)if(sh(r)!=null)g+=`<circle cx="${X(r.d)}" cy="${YP(sh(r))}" r="3.2" fill="${cM}" stroke="${css('--bg')}" stroke-width="1.5"/>`;
+  
   if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=Math.max((r.f||0)+(r.s||0),r.t);g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(0)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
