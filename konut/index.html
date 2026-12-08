@@ -107,6 +107,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 :root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
 :root{--ie:light-dark(#1d3f72,#6f9be0);--ik:light-dark(#d08c2e,#f0b35a);--ip:light-dark(#2a9d8f,#4fd1c1)}
 .pie td.v{text-align:right}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}.tiles .big small{font-size:.45em}.tiles .date{font-size:13px}.tiles{margin-top:16px}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--ie)"></i>İlk el satış</span><span><i style="background:var(--ik)"></i>İkinci el satış</span><span><i style="background:var(--ip);height:3px;vertical-align:3px"></i>İpotekli satış (toplamın içinde)</span></div>
+  <div class="legend"><span><i style="background:var(--ie)"></i>İlk el satış</span><span><i style="background:var(--ik)"></i>İkinci el satış</span><span><i style="background:var(--ip);height:3px;vertical-align:3px"></i>İpotekli satışların toplam içindeki payı (% · sağ eksen)</span></div>
   <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Aylık satış çubuk grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ie)"><h3>Seçili aralık</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="note2" id="nt"></p>
@@ -168,24 +169,25 @@ function render(){const all=rows();$('nt').textContent=adj==='a'?'Arındırılm�
   $('rng').textContent=v.length?`${mf.format(new Date(v[0].d))} – ${mf.format(new Date(v[v.length-1].d))} · ${v.length} ay`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
-  const narrow=W<520,m={l:narrow?48:64,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const narrow=W<520,m={l:narrow?48:64,r:narrow?40:52,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,12),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  let ymax=Math.max(...v.map(r=>Math.max((r.f||0)+(r.s||0),r.t,r.m||0)))*1.08||1;const Y=x=>m.t+(ymax-x)/ymax*h;const st=niceStep(ymax,narrow?4:6);let g='';
-  g+=`<text x="4" y="12" font-size="12" fill="${css('--mut')}">adet</text>`;
+  let ymax=Math.max(...v.map(r=>Math.max((r.f||0)+(r.s||0),r.t)))*1.08||1;const sh=r=>r.m!=null&&r.t?r.m/r.t*100:null;const pmax=Math.max(5,...v.map(sh).filter(z=>z!=null))*1.15,YP=x=>m.t+(pmax-x)/pmax*h;const Y=x=>m.t+(ymax-x)/ymax*h;const st=niceStep(ymax,narrow?4:6);let g='';
+  g+=`<text x="4" y="12" font-size="12" fill="${css('--mut')}">adet</text><text x="${W-4}" y="12" text-anchor="end" font-size="12" fill="${css('--ip')}">ipotekli payı %</text>`;
+  const pst=niceStep(pmax,narrow?4:6);for(let x=0;x<=pmax;x+=pst)g+=`<text x="${m.l+w+6}" y="${YP(x)+4}" font-size="12" fill="${css('--ip')}">%${n0.format(x)}</text>`;
   for(let x=0;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${n0.format(x)}</text>`;
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>3?(d=>d.getUTCFullYear()):(d=>d.getUTCFullYear()*12+d.getUTCMonth());const lab=spanY>3?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:60;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
   const bw=Math.min(40,Math.max(1,w/n*.75)),cF=css('--ie'),cS=css('--ik'),cM=css('--ip');
   for(const r of v){const x=X(r.d);if(r.f!=null)g+=`<rect x="${x-bw/2}" y="${Y(r.f)}" width="${bw}" height="${Math.max(.5,Y(0)-Y(r.f))}" fill="${cF}"/>`;if(r.s!=null){const b=r.f||0;g+=`<rect x="${x-bw/2}" y="${Y(b+r.s)}" width="${bw}" height="${Math.max(.5,Y(b)-Y(b+r.s))}" fill="${cS}"/>`}}
-  const pts=v.filter(r=>r.m!=null).map(r=>`${X(r.d).toFixed(1)},${Y(r.m).toFixed(1)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${cM}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  if(v.length<=60)for(const r of v)if(r.m!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.m)}" r="2.6" fill="${cM}"/>`;
+  const pts=v.filter(r=>sh(r)!=null).map(r=>`${X(r.d).toFixed(1)},${YP(sh(r)).toFixed(1)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${cM}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  if(v.length<=60)for(const r of v)if(sh(r)!=null)g+=`<circle cx="${X(r.d)}" cy="${YP(sh(r))}" r="2.6" fill="${cM}"/>`;
   if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=Math.max((r.f||0)+(r.s||0),r.t);g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(0)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>Toplam: <b>${fm(b.t)}</b><br><span style="color:var(--ie)">■</span> İlk el: ${fm(b.f)} (${pc(b.f/b.t*100)})<br><span style="color:var(--ik)">■</span> İkinci el: ${fm(b.s)} (${pc(b.s/b.t*100)})<br><span style="color:var(--ip)">━</span> İpotekli: ${fm(b.m)} (${pc(b.m/b.t*100)})`;
+    tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>Toplam: <b>${fm(b.t)}</b><br><span style="color:var(--ie)">■</span> İlk el: ${fm(b.f)} (${pc(b.f/b.t*100)})<br><span style="color:var(--ik)">■</span> İkinci el: ${fm(b.s)} (${pc(b.s/b.t*100)})<br><span style="color:var(--ip)">━</span> İpotekli payı: <b>${pc(b.m/b.t*100)}</b> (${fm(b.m)} adet)`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
@@ -198,7 +200,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   const all=rows(),prev=new Map(all.map(r=>[r.d,r]));let pt=0,ok=true;for(const r of set){const d=new Date(r.d),q=prev.get(Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),1));if(!q){ok=false;break}pt+=q.t}
   const row=(c,l,x,b)=>`<tr><td>${c?`<span class="k" style="background:var(${c})"></span>`:''}${l}</td><td class="v">${b?'<b>':''}${fm(x)}${b?'</b>':''}</td><td class="v g">${l==='Toplam'?'':pc(x/t*100)}</td></tr>`;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div><div class="side" style="margin:8px 0 10px"><table>
-    ${row('--ie','İlk el',f)}${row('--ik','İkinci el',s)}<tr class="sum"><td>Toplam</td><td class="v">${fm(t)}</td><td></td></tr>${row('--ip','İpotekli',m)}
+    ${row('--ie','İlk el',f)}${row('--ik','İkinci el',s)}<tr class="sum"><td>Toplam</td><td class="v">${fm(t)}</td><td></td></tr>${row('--ip','İpotekli (payı)',m)}
     <tr><td class="g">Geçen yılın aynı dönemine göre</td><td class="v ${ok&&t>pt?'up':ok&&t<pt?'dn':''}">${ok?spc((t/pt-1)*100):'—'}</td><td></td></tr></table><div class="g" style="font-size:12px;margin-top:4px">adet · yüzdeler toplam içindeki pay</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function lastD(){const k=[...data[`k1${adj}`].keys()];return k.length?Math.max(...k):today.getTime()}
