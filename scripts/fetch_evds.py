@@ -45,6 +45,8 @@ OUT_KART = os.path.join(os.path.dirname(__file__), "..", "data", "kart.json")
 KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektörler, 50 internet (bilgi için)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
 OUT_UZLAS = os.path.join(os.path.dirname(__file__), "..", "data", "uzlasmali.json")
+OUT_ENERJI = os.path.join(os.path.dirname(__file__), "..", "data", "enerji.json")
+ENERJI = {"u": "TP.ELEKTUKETIM.URT", "n": "TP.ELEKTUKETIM.URTYMZ", "y": "TP.ELEKTUKETIM.URTYB", "i": "TP.ELEKTUKETIM.ITH", "x": "TP.ELEKTUKETIM.IHR", "t": "TP.ELEKTUKETIM.TKT1"}
 OUT_NETF = os.path.join(os.path.dirname(__file__), "..", "data", "netfonlama.json")
 # Net fonlama kırılımı (bie_apifon, iş günü, milyon TL): A = fi + fa + fb + fc, B = si + sk + sl, n = A − B
 NETF = {"fi": "TP.APIFON1.IHA", "fa": "TP.APIFON1.KOT.A", "fb": "TP.APIFON1.KOT.B", "fc": "TP.APIFON1.KOT.C",
@@ -419,6 +421,18 @@ def main():
         raise RuntimeError(f"ayrıntılı sunum denkliği tutmuyor: {d} {f1} {f2} {f3}")
     with open(OUT_ODAYR, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in oa.items()}}, f, separators=(",", ":"))
+
+    # Enerji: TEİAŞ Türkiye elektrik enerjisi (bie_elektuketim, günlük, MWh, 2016'dan; yenilenemez/yenilenebilir 2026-02'den).
+    # Depolama şarj/deşarj kullanıcı isteğiyle hariç. Kontroller (uyarı): Üretim ≈ yenilenemez + yenilenebilir (fark = net depolama), Tüketim ≈ Üretim + İthalat − İhracat.
+    en = {k: series(c, dt.date(2016, 1, 1), today) for k, c in ENERJI.items()}
+    for k, v in en.items():
+        if not v:
+            raise RuntimeError(f"enerji {k} boş geldi")
+    d = max(en["u"])
+    g = lambda k: en[k].get(d, 0)
+    print(f"enerji: son {d}, üretim {g('u')}, tüketim {g('t')}, kaynak farkı {g('u') - g('n') - g('y'):.1f}, denge farkı {g('t') - (g('u') + g('i') - g('x')):.1f}")
+    with open(OUT_ENERJI, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in en.items()}}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":

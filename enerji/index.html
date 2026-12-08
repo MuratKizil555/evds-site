@@ -104,18 +104,139 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+:root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
+:root{--pr:light-dark(#1d3f72,#6f9be0);--nr:light-dark(#7a6f66,#b3a89e);--rn:light-dark(#2e8b57,#5fd38f);--ex:light-dark(#2a9d8f,#4fd1c1);--im:light-dark(#d08c2e,#f0b35a)}
+.part{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
-  <h1>Enerji</h1>
-  <p class="sub">Enerji istatistikleri</p>
+  <h1>Türkiye elektrik enerjisi</h1>
+  <p class="sub">Üretim, tüketim ve dış ticaret · TEİAŞ · GWh</p>
+  <div class="mode" id="view" role="group" aria-label="Gösterge"><button data-v="u" aria-pressed="true">Üretim</button><button data-v="t" aria-pressed="false">Tüketim</button><button data-v="d" aria-pressed="false">Dış ticaret</button></div>
+  <div class="mode" id="freq" role="group" aria-label="Sıklık" style="margin-top:8px"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="m" aria-pressed="false">Aylık</button></div>
+  <div class="tiles">
+    <div class="tile"><b>Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div class="date" id="d1"></div></div>
+    <div class="tile"><b>Tüketim · son gün</b><div class="big" id="k2">—<small>GWh</small></div><div class="date" id="d2"></div></div>
+  </div>
 </header>
 <section class="band" style="padding-top:8px">
-  <p class="note2" style="font-size:15px">Bu bölüm hazırlanıyor.</p>
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from" min="2016-01-01"></label>
+    <label>Bitiş<input type="date" id="to" min="2016-01-01"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="m">1M</button><button data-y="q">3M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Türkiye elektrik enerjisi çubuk grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--pr)"><h3>Seçili aralık</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="note2">Kaynak: EVDS</p>
+  <p class="status" id="status"></p>
 </section>
 </div></div>
 <script src="../assets/nav.js"></script>
+<script src="../assets/chartkit.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// TEİAŞ Türkiye Elektrik Enerjisi (bie_elektuketim, günlük, MWh): Üretim TP.ELEKTUKETIM.URT, Yenilenemez .URTYMZ ve Yenilenebilir .URTYB (Şubat 2026'dan),
+// İthalat .ITH, İhracat .IHR, Tüketim .TKT1. Depolama şarj/deşarj (.DEPOSJ/.DEPODJ) kullanıcı isteğiyle hariç.
+// Gösterim GWh = MWh ÷ 1000; aylık = ayın günlük değerlerinin toplamı.
+const NS={u:'TP.ELEKTUKETIM.URT',n:'TP.ELEKTUKETIM.URTYMZ',y:'TP.ELEKTUKETIM.URTYB',i:'TP.ELEKTUKETIM.ITH',x:'TP.ELEKTUKETIM.IHR',t:'TP.ELEKTUKETIM.TKT1'};
+const data={};for(const k in NS)data[k]=new Map();
+const MIN=Date.UTC(2016,0,1);
+const n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fm=v=>v==null?'—':(Math.abs(v)>=100?n0:n1).format(v);const pc=v=>'%'+n1.format(v);
+const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+const iso=d=>new Date(d).toISOString().slice(0,10);
+const today=new Date();today.setUTCHours(0,0,0,0);
+let view='u',freq='d',range={from:null,to:null},preset='q',cur=[],sel=null,rA=null,rB=null;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+const G=(k,d)=>{const v=data[k].get(d);return v==null?null:v/1000};
+function daily(){const out=[];for(const d of [...data.u.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,days:1,u:G('u',d),n:G('n',d),y:G('y',d),i:G('i',d)??0,x:G('x',d)??0,t:G('t',d)})}return out}
+function monthly(){const m=new Map();for(const r of daily()){const dd=new Date(r.d),k=Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),1);let a=m.get(k);if(!a){a={d:k,days:0,u:0,n:0,y:0,i:0,x:0,t:0,nk:true,last:r.d};m.set(k,a)}
+  a.days++;a.u+=r.u||0;a.i+=r.i;a.x+=r.x;a.t+=r.t||0;a.last=r.d;if(r.n==null||r.y==null)a.nk=false;else{a.n+=r.n;a.y+=r.y}}
+  return [...m.values()].map(a=>{const dd=new Date(a.d);a.full=new Date(Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth()+1,0)).getUTCDate();if(!a.nk){a.n=null;a.y=null}return a})}
+const rows=()=>freq==='m'?monthly():daily();
+const dl=r=>freq==='m'?mf.format(new Date(r.d))+(r.days<r.full?` (${r.days} gün)`:''):df.format(new Date(r.d));
+function legend(){const L={u:[['--nr','Yenilenemez kaynaklardan üretim'],['--rn','Yenilenebilir kaynaklardan üretim'],['--pr','Üretim (kaynak kırılımı Şubat 2026 öncesinde yok)']],t:[['--pr','Tüketim']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
+  $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')}
+function render(){const dd=daily();
+  if(dd.length){const L=dd[dd.length-1];$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';const ds=df.format(new Date(L.d));
+    $('d1').textContent=ds+(L.n!=null&&L.u?` · yenilenebilir payı ${pc(L.y/(L.n+L.y)*100)}`:'');$('d2').textContent=ds}
+  const all=rows();legend();if(!all.length){svg.innerHTML='';return}
+  const from=range.from??MIN,to=range.to??all[all.length-1].d;
+  const v=all.filter(r=>freq==='m'?(r.last>=from&&r.d<=to):(r.d>=from&&r.d<=to));rA=v[0];rB=v[v.length-1];draw(v);renderPanel();
+  $('rng').textContent=v.length?`${dl(rA)} – ${dl(rB)}`:'Seçili aralıkta veri yok.'}
+const svg=$('svg'),tip=$('tip');
+function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
+  const narrow=W<520,m={l:narrow?44:60,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const n=Math.max(v.length,freq==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  let ymax,ymin=0;if(view==='u')ymax=Math.max(...v.map(r=>r.n!=null?Math.max(r.u,r.n+r.y):r.u));else if(view==='t')ymax=Math.max(...v.map(r=>r.t||0));else{ymax=Math.max(...v.map(r=>r.x));ymin=-Math.max(...v.map(r=>r.i))}
+  if(!ymax)ymax=1;ymax*=1.08;ymin*=1.08;const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?4:6);let g='';
+  g+=`<text x="4" y="12" font-size="12" fill="${css('--mut')}">GWh</text>`;
+  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(x<0?'−':'')+n0.format(Math.abs(x))}</text>`;
+  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):(spanY>.25||freq==='m')?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
+  const lab=spanY>2?(d=>String(d.getUTCFullYear())):(spanY>.25||freq==='m')?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
+  let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
+  const bw=Math.min(freq==='m'?40:18,Math.max(1,w/n*.75));const rect=(x,a,b,c,o)=>{const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));return `<rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${c}"${o?` opacity="${o}"`:''}/>`};
+  const cP=css('--pr'),cN=css('--nr'),cR=css('--rn'),cE=css('--ex'),cI=css('--im');
+  for(const r of v){const x=X(r.d),op=freq==='m'&&r.days<r.full?.55:null;
+    if(view==='u'){if(r.n!=null){g+=rect(x,0,r.n,cN,op)+rect(x,r.n,r.n+r.y,cR,op)}else g+=rect(x,0,r.u,cP,op)}
+    else if(view==='t')g+=rect(x,0,r.t||0,cP,op);
+    else{g+=rect(x,0,r.x,cE,op)+rect(x,-r.i,0,cI,op)}}
+  if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=view==='u'?(r.n!=null?r.n+r.y:r.u):view==='t'?r.t:r.x,bot=view==='d'?-r.i:0;g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(bot)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    let s=`<b>${dl(b)}</b>`;
+    if(view==='u'){s+=`<br>Üretim: <b>${fm(b.u)}</b> GWh`;if(b.n!=null)s+=`<br><span style="color:var(--nr)">■</span> Yenilenemez: ${fm(b.n)}<br><span style="color:var(--rn)">■</span> Yenilenebilir: ${fm(b.y)} (${pc(b.y/(b.n+b.y)*100)})`}
+    else if(view==='t')s+=`<br>Tüketim: <b>${fm(b.t)}</b> GWh`;
+    else s+=`<br><span style="color:var(--ex)">■</span> İhracat: <b>${fm(b.x)}</b> GWh<br><span style="color:var(--im)">■</span> İthalat: <b>${fm(b.i)}</b> GWh`;
+    tip.innerHTML=s;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
+function renderPanel(){const el=$('pie');let set,title,dt;
+  if(sel!=null&&cur.some(r=>r.d===sel)){const r=cur.find(q=>q.d===sel);set=[r];title=freq==='m'?'Seçili ay':'Seçili gün';dt=dl(r)}
+  else{set=cur;title='Seçili aralık · toplam';dt=set.length?`${dl(set[0])} – ${dl(set[set.length-1])}`:''}
+  if(!set.length){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
+  const S=k=>set.reduce((a,r)=>a+(r[k]||0),0),u=S('u'),t=S('t'),i=S('i'),x=S('x'),hasK=set.every(r=>r.n!=null),nn=S('n'),yy=S('y'),days=set.reduce((a,r)=>a+r.days,0);
+  let tb=`<tr><td><b>Üretim</b></td><td><b>${fm(u)}</b></td></tr>`;
+  if(hasK)tb+=`<tr><td class="g">· Yenilenemez</td><td>${fm(nn)} <span class="g">${pc(nn/(nn+yy)*100)}</span></td></tr><tr><td class="g">· Yenilenebilir</td><td>${fm(yy)} <span class="g">${pc(yy/(nn+yy)*100)}</span></td></tr>`;
+  tb+=`<tr><td>İthalat</td><td>+${fm(i)}</td></tr><tr><td>İhracat</td><td>−${fm(x)}</td></tr><tr class="sum"><td>Tüketim</td><td>${fm(t)}</td></tr>`;
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div><div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh${hasK?'':' · kaynak kırılımı Şubat 2026\'dan itibaren'}</div></div>`}
+const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
+function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
+  const dd=daily();const end=dd.length?dd[dd.length-1].d:today.getTime();const d=new Date(end);
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+const grp=(id,attr,fn)=>{for(const b of document.querySelectorAll(`#${id} button`))b.addEventListener('click',()=>{for(const q of document.querySelectorAll(`#${id} button`))q.setAttribute('aria-pressed',String(q===b));tip.style.display='none';sel=null;fn(b.dataset[attr])})};
+grp('view','v',x=>{view=x;render()});
+grp('freq','f',x=>{freq=x;if(x==='m'&&(preset==='m'||preset==='q'))setPreset('3');else render()});
+/*LOADER-START*/
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function ensure(){}
+(async()=>{
+  status('Veriler yükleniyor…');
+  try{
+    const r=await fetch('../data/enerji.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
+    for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(P(d),v);
+    status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+    setPreset('q');
+  }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
+})();
+/*LOADER-END*/
+}
+</script>
 </body>
 </html>
