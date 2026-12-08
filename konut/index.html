@@ -132,7 +132,6 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="legend"><span><i style="background:var(--ie)"></i>İlk el satış</span><span><i style="background:var(--ik)"></i>İkinci el satış</span><span><i style="background:var(--ip);height:3px;vertical-align:3px"></i>İpotekli satışların toplam içindeki payı (% · sağ eksen)</span></div>
   <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Aylık satış çubuk grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ie)"><h3>Seçili aralık</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
-  <p class="note2" id="nt"></p>
   <p class="note2">Kaynak: EVDS</p>
   <p class="status" id="status"></p>
 </section>
@@ -160,7 +159,7 @@ function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw
 const val=(g,n,d)=>{if(grp==='t'){const a=data[`k${n}${adj}`].get(d),b=data[`i${n}${adj}`].get(d);return a==null||b==null?null:a+b}return data[`${grp}${n}${adj}`].get(d)??null};
 function rows(){const ks=[...data[`k1${adj}`].keys()].sort((a,b)=>a-b);const out=[];for(const d of ks){const t=val(grp,1,d);if(t==null)continue;out.push({d,t,f:val(grp,3,d),s:val(grp,4,d),m:val(grp,2,d)})}return out}
 const NAME={k:'Konut',i:'İş yeri',t:'Toplam (konut + iş yeri)'};
-function render(){const all=rows();$('nt').textContent=adj==='a'?'Arındırılmış seriler TÜİK\'in mevsim ve takvim etkilerinden arındırılmış serileridir (EVDS\'te yalnızca takvim etkisinden arındırılmış seri yok); arındırılmış ilk el ve ikinci el toplamı arındırılmış toplama tam eşit olmayabilir.':'Toplam = ilk el + ikinci el. İpotekli satışlar bu toplamın içindedir.';
+function render(){const all=rows();
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1],ly=all.find(r=>{const a=new Date(r.d),b=new Date(L.d);return a.getUTCFullYear()===b.getUTCFullYear()-1&&a.getUTCMonth()===b.getUTCMonth()});
   $('t1b').textContent=grp==='t'?'Toplam satış (konut + iş yeri)':NAME[grp]+' satışı';$('k1').innerHTML=fm(L.t)+'<small>adet</small>';$('d1').textContent=mf.format(new Date(L.d));
