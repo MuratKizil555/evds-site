@@ -105,7 +105,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
-:root{--ie:light-dark(#4a7fc9,#6f9be0);--ik:light-dark(#f3c37a,#d8a24f);--ip:light-dark(#a3123a,#ff6f91)}
+:root{--ie:light-dark(#1f5f6e,#3fa3b5);--ik:light-dark(#cc5500,#e8772e);--ip:light-dark(#1a1a1a,#f0efec)}
 .pie td.v{text-align:right}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}.tiles .big small{font-size:.45em}.tiles .date{font-size:13px}.tiles{margin-top:16px}
 </style>
@@ -282,8 +282,6 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   for(const r of v){const x=X(r.d);if(r.f!=null)g+=`<rect x="${x-bw/2}" y="${Y(r.f)}" width="${bw}" height="${Math.max(.5,Y(0)-Y(r.f))}" fill="${cF}"/>`;if(r.s!=null){const b=r.f||0;g+=`<rect x="${x-bw/2}" y="${Y(b+r.s)}" width="${bw}" height="${Math.max(.5,Y(b)-Y(b+r.s))}" fill="${cS}"/>`}}
   const pts=v.filter(r=>sh(r)!=null).map(r=>`${X(r.d).toFixed(1)},${YP(sh(r)).toFixed(1)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round" opacity=".85"/><polyline points="${pts.join(' ')}" fill="none" stroke="${cM}" stroke-width="2.6" stroke-linejoin="round"/>`;
   if(v.length<=60)for(const r of v)if(sh(r)!=null)g+=`<circle cx="${X(r.d)}" cy="${YP(sh(r))}" r="3.2" fill="${cM}" stroke="${css('--bg')}" stroke-width="1.5"/>`;
-  if(v.length<=12)for(const r of v){const x=X(r.d),top=(r.f||0)+(r.s||0);g+=`<text x="${x}" y="${Y(top)-6}" text-anchor="middle" font-size="12" font-weight="700" fill="${css('--ink')}">${fm(r.t)}</text>`;if(bw>=40){if(r.f)g+=`<text x="${x}" y="${(Y(0)+Y(r.f))/2+4}" text-anchor="middle" font-size="11" fill="#fff">${fm(r.f)}</text>`;if(r.s)g+=`<text x="${x}" y="${(Y(r.f||0)+Y(top))/2+4}" text-anchor="middle" font-size="11" fill="#3a2a10">${fm(r.s)}</text>`;}}
-  if(v.length<=12)for(const r of v){if(sh(r)==null)continue;const x=X(r.d),py=YP(sh(r)),ty=Y((r.f||0)+(r.s||0))-6;let ly=py-10;if(Math.abs(ly-ty)<16)ly=py+20;const tx=pc(sh(r)),tw=tx.length*6.6+8;g+=`<rect x="${x-tw/2}" y="${ly-12}" width="${tw}" height="16" rx="3" fill="${css('--bg')}" stroke="${cM}" stroke-width="1"/><text x="${x}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="${cM}">${tx}</text>`}
   if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=Math.max((r.f||0)+(r.s||0),r.t);g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(0)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
