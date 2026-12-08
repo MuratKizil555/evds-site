@@ -434,6 +434,25 @@ def main():
     with open(OUT_ENERJI, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in en.items()}}, f, separators=(",", ":"))
 
+    # Konut ve iş yeri satışları (TÜİK, bie_akonutsat1-4, aylık, adet, 2013'ten); h = ham, a = mevsim ve takvim etkisinden arındırılmış.
+    # Denklik (ham): toplam (1) = ilk el (3) + ikinci el (4); ipotekli (2) toplamın içinde.
+    ks = {}
+    for g, p in (("k", "K"), ("i", "")):
+        for n in (1, 2, 3, 4):
+            ks[f"{g}{n}h"] = series(f"TP.AKONUTSAT{n}.{p}TRTOPLAM", dt.date(2013, 1, 1), today, chunk_years=40)
+            ks[f"{g}{n}a"] = series(f"TP.AKONUTSAT{n}.{'KMA' if p else 'MA'}", dt.date(2013, 1, 1), today, chunk_years=40)
+    for k, v in ks.items():
+        if not v:
+            raise RuntimeError(f"konut {k} boş geldi")
+    for g in ("k", "i"):
+        d = max(ks[f"{g}1h"])
+        f = ks[f"{g}1h"][d] - ks[f"{g}3h"].get(d, 0) - ks[f"{g}4h"].get(d, 0)
+        print(f"konut/iş yeri {g}: son {d}, toplam {ks[f'{g}1h'][d]}, denklik farkı {f}")
+        if abs(f) > 1:
+            raise RuntimeError(f"konut satış denkliği tutmuyor: {g} {d} {f}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "konut.json"), "w", encoding="utf-8") as fo:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in ks.items()}}, fo, separators=(",", ":"))
+
 
 if __name__ == "__main__":
     main()
