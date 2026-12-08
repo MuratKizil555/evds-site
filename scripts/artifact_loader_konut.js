@@ -8,7 +8,7 @@ function ensure(){}
 let first=true;
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
-  for(const k in NS){pending.add(k);
+  for(const k of Object.keys(NS).filter(k=>k.endsWith('a'))){pending.add(k);
     mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:'2013-01-01',end_date:iso(today.getTime()),full_data:true},ev=>{
       if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(k);
         status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));

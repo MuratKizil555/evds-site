@@ -113,9 +113,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Konut ve iş yeri satışları</h1>
-  <p class="sub">TÜİK · aylık · adet</p>
-  <div class="mode" id="grp" role="group" aria-label="Tür"><button data-g="k" aria-pressed="true">Konut</button><button data-g="i" aria-pressed="false">İş yeri</button><button data-g="t" aria-pressed="false">Konut + iş yeri</button></div>
-  <div class="mode" id="adj" role="group" aria-label="Arındırma" style="margin-top:8px"><button data-a="h" aria-pressed="true">Arındırılmamış</button><button data-a="a" aria-pressed="false">Mevsim ve takvim etkisinden arındırılmış</button></div>
+  <p class="sub">TÜİK · aylık · adet · mevsim ve takvim etkisinden arındırılmış</p>
+  <div class="mode" id="grp" role="group" aria-label="Tür"><button data-g="k" aria-pressed="true">Konut</button><button data-g="i" aria-pressed="false">İş yeri</button><button data-g="t" aria-pressed="false">Toplam</button></div>
   <div class="tiles">
     <div class="tile"><b id="t1b">Toplam satış</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Geçen yılın aynı ayına göre</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -154,16 +153,16 @@ const fm=v=>v==null?'—':n0.format(Math.round(v));const pc=v=>v==null||!isFinit
 const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let grp='k',adj='h',range={from:null,to:null},preset='3',cur=[],sel=null;
+let grp='k',adj='a',range={from:null,to:null},preset='3',cur=[],sel=null;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 const val=(g,n,d)=>{if(grp==='t'){const a=data[`k${n}${adj}`].get(d),b=data[`i${n}${adj}`].get(d);return a==null||b==null?null:a+b}return data[`${grp}${n}${adj}`].get(d)??null};
 function rows(){const ks=[...data[`k1${adj}`].keys()].sort((a,b)=>a-b);const out=[];for(const d of ks){const t=val(grp,1,d);if(t==null)continue;out.push({d,t,f:val(grp,3,d),s:val(grp,4,d),m:val(grp,2,d)})}return out}
-const NAME={k:'Konut',i:'İş yeri',t:'Konut + iş yeri'};
+const NAME={k:'Konut',i:'İş yeri',t:'Toplam (konut + iş yeri)'};
 function render(){const all=rows();$('nt').textContent=adj==='a'?'Arındırılmış seriler TÜİK\'in mevsim ve takvim etkilerinden arındırılmış serileridir (EVDS\'te yalnızca takvim etkisinden arındırılmış seri yok); arındırılmış ilk el ve ikinci el toplamı arındırılmış toplama tam eşit olmayabilir.':'Toplam = ilk el + ikinci el. İpotekli satışlar bu toplamın içindedir.';
   if(!all.length){svg.innerHTML='';return}
   const L=all[all.length-1],ly=all.find(r=>{const a=new Date(r.d),b=new Date(L.d);return a.getUTCFullYear()===b.getUTCFullYear()-1&&a.getUTCMonth()===b.getUTCMonth()});
-  $('t1b').textContent=NAME[grp]+' · toplam satış';$('k1').innerHTML=fm(L.t)+'<small>adet</small>';$('d1').textContent=mf.format(new Date(L.d))+(adj==='a'?' · arındırılmış':'');
+  $('t1b').textContent=grp==='t'?'Toplam satış (konut + iş yeri)':NAME[grp]+' satışı';$('k1').innerHTML=fm(L.t)+'<small>adet</small>';$('d1').textContent=mf.format(new Date(L.d));
   const yy=ly?(L.t/ly.t-1)*100:null;$('k2').textContent=spc(yy);$('k2').className='big '+(yy>0?'up':yy<0?'dn':'');$('d2').textContent=ly?`${mf.format(new Date(ly.d))}: ${fm(ly.t)} adet`:'';
   const from=range.from??MIN,to=range.to??L.d;const v=all.filter(r=>r.d>=Date.UTC(new Date(from).getUTCFullYear(),new Date(from).getUTCMonth(),1)&&r.d<=to);draw(v);renderPanel();
   $('rng').textContent=v.length?`${mf.format(new Date(v[0].d))} – ${mf.format(new Date(v[v.length-1].d))} · ${v.length} ay`:'Seçili aralıkta veri yok.'}
@@ -198,7 +197,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   // geçen yılın aynı dönemi
   const all=rows(),prev=new Map(all.map(r=>[r.d,r]));let pt=0,ok=true;for(const r of set){const d=new Date(r.d),q=prev.get(Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),1));if(!q){ok=false;break}pt+=q.t}
   const row=(c,l,x,b)=>`<tr><td>${c?`<span class="k" style="background:var(${c})"></span>`:''}${l}</td><td class="v">${b?'<b>':''}${fm(x)}${b?'</b>':''}</td><td class="v g">${l==='Toplam'?'':pc(x/t*100)}</td></tr>`;
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${adj==='a'?' · arındırılmış':''}</div><div class="side" style="margin:8px 0 10px"><table>
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div><div class="side" style="margin:8px 0 10px"><table>
     ${row('--ie','İlk el',f)}${row('--ik','İkinci el',s)}<tr class="sum"><td>Toplam</td><td class="v">${fm(t)}</td><td></td></tr>${row('--ip','İpotekli',m)}
     <tr><td class="g">Geçen yılın aynı dönemine göre</td><td class="v ${ok&&t>pt?'up':ok&&t<pt?'dn':''}">${ok?spc((t/pt-1)*100):'—'}</td><td></td></tr></table><div class="g" style="font-size:12px;margin-top:4px">adet · yüzdeler toplam içindeki pay</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
@@ -210,7 +209,7 @@ for(const b of document.querySelectorAll('#presets button'))b.addEventListener('
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 const grpBtn=(id,attr,fn)=>{for(const b of document.querySelectorAll(`#${id} button`))b.addEventListener('click',()=>{for(const q of document.querySelectorAll(`#${id} button`))q.setAttribute('aria-pressed',String(q===b));tip.style.display='none';sel=null;fn(b.dataset[attr])})};
-grpBtn('grp','g',x=>{grp=x;render()});grpBtn('adj','a',x=>{adj=x;render()});
+grpBtn('grp','g',x=>{grp=x;render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 function ensure(){}
