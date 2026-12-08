@@ -37,7 +37,7 @@ jobs:
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
-          cp -r index.html assets rezerv kaynak swap swap-doviz swap-altin swap-bist likidite net-fonlama bist-repo cek altin kur mevduat faiz-mevduat kart doviz uzlasmali odemeler-dengesi odemeler-ayrintili yurtdisi-borclanma menkul kamu kamu-mevduat enerji konut yurtici-mevduat data _site/
+          cp -r index.html assets rezerv kaynak swap swap-doviz swap-altin swap-bist likidite net-fonlama bist-repo cek altin kur mevduat faiz-mevduat kart doviz uzlasmali odemeler-dengesi odemeler-ayrintili yurtdisi-borclanma menkul kamu kamu-mevduat enerji konut doviz-tahmin yurtici-mevduat data _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

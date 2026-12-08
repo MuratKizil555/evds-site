@@ -2,6 +2,7 @@
   // Sitenin sol menüsü. Yeni bölüm eklemek için SECTIONS listesine bir satır ekle.
   const SECTIONS = [
     { id: 'rezerv', title: 'Rezerv', href: '../rezerv/', also: ['kaynak'] },
+    { id: 'doviz-tahmin', title: 'Döviz alım-satım tahmini', href: '../doviz-tahmin/', sub: true },
     { id: 'swap', title: 'Swap', href: '../swap/' },
     { id: 'swap-doviz', title: 'Döviz', href: '../swap-doviz/', sub: true },
     { id: 'swap-altin', title: 'Altın', href: '../swap-altin/', sub: true },
