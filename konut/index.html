@@ -167,6 +167,12 @@ function render(){const all=rows();$('nt').textContent=adj==='a'?'Arındırılm�
   const yy=ly?(L.t/ly.t-1)*100:null;$('k2').textContent=spc(yy);$('k2').className='big '+(yy>0?'up':yy<0?'dn':'');$('d2').textContent=ly?`${mf.format(new Date(ly.d))}: ${fm(ly.t)} adet`:'';
   const from=range.from??MIN,to=range.to??L.d;const v=all.filter(r=>r.d>=Date.UTC(new Date(from).getUTCFullYear(),new Date(from).getUTCMonth(),1)&&r.d<=to);draw(v);renderPanel();
   $('rng').textContent=v.length?`${mf.format(new Date(v[0].d))} – ${mf.format(new Date(v[v.length-1].d))} · ${v.length} ay`:'Seçili aralıkta veri yok.'}
+// Monoton kübik eğri (Fritsch–Carlson): noktalardan geçer, aşırı salınım yapmaz
+function smooth(P){const n=P.length;if(n<2)return '';if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
+  const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
 const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?48:64,r:narrow?40:52,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
@@ -179,7 +185,7 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   let last=null,lx=-1e9;const gap=narrow?48:60;if(v.length<=12)for(const r of v)g+=`<text x="${X(r.d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${new Date(r.d).toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})}</text>`;else for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
   const bw=Math.min(56,Math.max(1,w/n*.75)),cF=css('--ie'),cS=css('--ik'),cM=css('--ip');
   for(const r of v){const x=X(r.d);if(r.f!=null)g+=`<rect x="${x-bw/2}" y="${Y(r.f)}" width="${bw}" height="${Math.max(.5,Y(0)-Y(r.f))}" fill="${cF}"/>`;if(r.s!=null){const b=r.f||0;g+=`<rect x="${x-bw/2}" y="${Y(b+r.s)}" width="${bw}" height="${Math.max(.5,Y(b)-Y(b+r.s))}" fill="${cS}"/>`}}
-  const pts=v.filter(r=>sh(r)!=null).map(r=>`${X(r.d).toFixed(1)},${YP(sh(r)).toFixed(1)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round" opacity=".85"/><polyline points="${pts.join(' ')}" fill="none" stroke="${cM}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const P=v.filter(r=>sh(r)!=null).map(r=>[X(r.d),YP(sh(r))]);const dp=smooth(P);g+=`<path d="${dp}" fill="none" stroke="${css('--bg')}" stroke-width="5" opacity=".85"/><path d="${dp}" fill="none" stroke="${cM}" stroke-width="2.6"/>`;
   if(v.length<=60)for(const r of v)if(sh(r)!=null)g+=`<circle cx="${X(r.d)}" cy="${YP(sh(r))}" r="3.2" fill="${cM}" stroke="${css('--bg')}" stroke-width="1.5"/>`;
   if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=Math.max((r.f||0)+(r.s||0),r.t);g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(0)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
