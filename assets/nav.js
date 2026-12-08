@@ -24,6 +24,7 @@
     { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: '../menkul/' },
     { id: 'kamu', title: 'Kamu', href: '../kamu/' },
     { id: 'kamu-mevduat', title: 'Mevduat', href: '../kamu-mevduat/', sub: true },
+    { id: 'enerji', title: 'Enerji', href: '../enerji/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
