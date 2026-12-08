@@ -15,7 +15,7 @@
     { id: 'mevduat', title: 'Mevduat', href: '../mevduat/' },
     { id: 'yurtici-mevduat', title: 'Yurt içi yerleşik mevduat', href: '../yurtici-mevduat/', sub: true },
     { id: 'faiz-mevduat', title: 'Faiz', href: '../faiz-mevduat/' },
-    { id: 'kart', title: 'Banka-Kredi İstatistikleri', href: '../kart/' },
+    { id: 'kart', title: 'Kart İstatistikleri', href: '../kart/' },
     { id: 'doviz', title: 'Döviz İşlemleri', href: '../doviz/' },
     { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: '../uzlasmali/', sub: true },
     { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: '../odemeler-dengesi/' },
