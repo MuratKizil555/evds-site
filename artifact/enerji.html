@@ -258,13 +258,13 @@ let view='u',freq='d',range={from:null,to:null},preset='q',cur=[],sel=null,rA=nu
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 const G=(k,d)=>{const v=data[k].get(d);return v==null?null:v/1000};
-function daily(){const out=[];for(const d of [...data.u.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,days:1,u:G('u',d),n:G('n',d),y:G('y',d),i:G('i',d)??0,x:G('x',d)??0,t:G('t',d)})}return out}
+function daily(){const out=[];for(const d of [...data.u.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,days:1,u:G('u',d),n:G('n',d),y:G('y',d),i:G('i',d)??0,x:G('x',d)??0,t:G('t',d)})}for(let j=0;j<out.length;j++){if(j<6){out[j].um=null;out[j].tm=null;continue}let su=0,stt=0;for(let q=j-6;q<=j;q++){su+=out[q].u||0;stt+=out[q].t||0}out[j].um=su/7;out[j].tm=stt/7}return out}
 function monthly(){const m=new Map();for(const r of daily()){const dd=new Date(r.d),k=Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),1);let a=m.get(k);if(!a){a={d:k,days:0,u:0,n:0,y:0,i:0,x:0,t:0,nk:true,last:r.d};m.set(k,a)}
   a.days++;a.u+=r.u||0;a.i+=r.i;a.x+=r.x;a.t+=r.t||0;a.last=r.d;if(r.n==null||r.y==null)a.nk=false;else{a.n+=r.n;a.y+=r.y}}
   return [...m.values()].map(a=>{const dd=new Date(a.d);a.full=new Date(Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth()+1,0)).getUTCDate();if(!a.nk){a.n=null;a.y=null}return a})}
 const rows=()=>freq==='m'?monthly():daily();
 const dl=r=>freq==='m'?mf.format(new Date(r.d))+(r.days<r.full?` (${r.days} gün)`:''):df.format(new Date(r.d));
-function legend(){const L={u:[['--pr','Üretim (çubuk)'],['--tk','Tüketim (çizgi)']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
+function legend(){const L={u:freq==='d'?[['--pr','Üretim · 7 günlük ortalama'],['--tk','Tüketim · 7 günlük ortalama']]:[['--pr','Üretim · aylık toplam'],['--tk','Tüketim · aylık toplam']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
   $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')}
 function render(){const dd=daily();
   if(dd.length){const L=dd[dd.length-1];$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';const ds=df.format(new Date(L.d));
@@ -277,8 +277,8 @@ const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:60,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,freq==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  let ymax,ymin=0;if(view==='u')ymax=Math.max(...v.map(r=>Math.max(r.u||0,r.t||0)));else{ymax=Math.max(...v.map(r=>r.x));ymin=-Math.max(...v.map(r=>r.i))}
-  if(!ymax)ymax=1;ymax*=1.08;ymin*=1.08;const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?4:6);let g='';
+  let ymax,ymin=0;if(view==='u'){const vals=v.filter(r=>!(freq==='m'&&r.days<r.full)).flatMap(r=>freq==='d'?[r.um,r.tm]:[r.u,r.t]).filter(z=>z!=null);const hi=Math.max(...vals),lo=Math.min(...vals),pad=Math.max((hi-lo)*.08,hi*.01);ymax=hi+pad;ymin=Math.max(0,lo-pad)}else{ymax=Math.max(...v.map(r=>r.x));ymin=-Math.max(...v.map(r=>r.i))}
+  if(!isFinite(ymax)||!ymax)ymax=1;if(!isFinite(ymin))ymin=0;if(view!=='u'){ymax*=1.08;ymin*=1.08}const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?4:6);let g='';
   g+=`<text x="4" y="12" font-size="12" fill="${css('--mut')}">GWh</text>`;
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(x<0?'−':'')+n0.format(Math.abs(x))}</text>`;
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):(spanY>.25||freq==='m')?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
@@ -287,17 +287,19 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const bw=Math.min(freq==='m'?40:18,Math.max(1,w/n*.75));const rect=(x,a,b,c,o)=>{const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));return `<rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${c}"${o?` opacity="${o}"`:''}/>`};
   const cP=css('--pr'),cN=css('--nr'),cR=css('--rn'),cE=css('--ex'),cI=css('--im');
   for(const r of v){const x=X(r.d),op=freq==='m'&&r.days<r.full?.55:null;
-    if(view==='u')g+=rect(x,0,r.u||0,cP,op);
+    if(view==='u'){}
     else{g+=rect(x,0,r.x,cE,op)+rect(x,-r.i,0,cI,op)}}
-  if(view==='u'){const pts=v.filter(r=>r.t!=null&&!(freq==='m'&&r.days<r.full)).map(r=>`${X(r.d).toFixed(1)},${Y(r.t).toFixed(1)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${css('--tk')}" stroke-width="${freq==='m'?2.5:2}"/>`;if(freq==='m'||v.length<40)for(const r of v)if(r.t!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.t)}" r="3" fill="${css('--tk')}"${freq==='m'&&r.days<r.full?' opacity=".55"':''}/>`}
-  if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const top=view==='u'?r.u:r.x,bot=view==='d'?-r.i:0;g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(bot)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
-  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  if(view==='u'){const ok=r=>!(freq==='m'&&r.days<r.full);const line=(k,c)=>{let seg=[],out='';const fl=()=>{if(seg.length>1)out+=`<polyline points="${seg.join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;seg=[]};for(const r of v){const val=r[k];if(val==null||!ok(r)){fl();continue}seg.push(`${X(r.d).toFixed(1)},${Y(val).toFixed(1)}`)}fl();return out};
+    const ku=freq==='d'?'um':'u',kt=freq==='d'?'tm':'t';g+=line(ku,cP)+line(kt,css('--tk'));if(freq==='m')for(const r of v){if(!ok(r))continue;const o='';if(r.u!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.u)}" r="3" fill="${cP}"${o}/>`;if(r.t!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.t)}" r="3" fill="${css('--tk')}"${o}/>`}}
+  if(sel!=null&&view!=='u'){const r=v.find(q=>q.d===sel);if(r){const top=view==='u'?r.u:r.x,bot=view==='d'?-r.i:0;g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(bot)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
+  if(sel!=null&&view==='u'&&v.some(r=>r.d===sel))g+=`<line x1="${X(sel)}" x2="${X(sel)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  if(ymin<=0)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
     let s=`<b>${dl(b)}</b>`;
-    if(view==='u')s+=`<br><span style="color:var(--pr)">■</span> Üretim: <b>${fm(b.u)}</b> GWh<br><span style="color:var(--tk)">━</span> Tüketim: <b>${fm(b.t)}</b> GWh`;
+    if(view==='u'){if(freq==='d')s+=`<br><span style="color:var(--pr)">━</span> Üretim: <b>${fm(b.um)}</b> GWh <span style="color:var(--mut)">(o gün ${fm(b.u)})</span><br><span style="color:var(--tk)">━</span> Tüketim: <b>${fm(b.tm)}</b> GWh <span style="color:var(--mut)">(o gün ${fm(b.t)})</span><br><span style="color:var(--mut)">7 günlük ortalama</span>`;else s+=`<br><span style="color:var(--pr)">━</span> Üretim: <b>${fm(b.u)}</b> GWh<br><span style="color:var(--tk)">━</span> Tüketim: <b>${fm(b.t)}</b> GWh`}
     else s+=`<br><span style="color:var(--ex)">■</span> İhracat: <b>${fm(b.x)}</b> GWh<br><span style="color:var(--im)">■</span> İthalat: <b>${fm(b.i)}</b> GWh`;
     tip.innerHTML=s;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
