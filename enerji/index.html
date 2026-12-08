@@ -115,8 +115,9 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Türkiye elektrik enerjisi</h1>
-  <p class="sub">Üretim ve tüketim · TEİAŞ · GWh</p>
-  <div class="mode" id="freq" role="group" aria-label="Sıklık"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="m" aria-pressed="false">Aylık</button></div>
+  <p class="sub">Üretim, tüketim ve dış ticaret · TEİAŞ · GWh</p>
+  <div class="mode" id="view" role="group" aria-label="Gösterge"><button data-v="u" aria-pressed="true">Üretim − tüketim farkı</button><button data-v="d" aria-pressed="false">Dış ticaret</button></div>
+  <div class="mode" id="freq" role="group" aria-label="Sıklık" style="margin-top:8px"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="m" aria-pressed="false">Aylık</button></div>
   <div class="tiles">
     <div class="tile"><b>Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Tüketim · son gün</b><div class="big" id="k2">—<small>GWh</small></div><div class="date" id="d2"></div></div>
@@ -131,7 +132,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Türkiye elektrik enerjisi çubuk grafiği"></svg><div class="tip" id="tip"></div></div><h2 class="ch" style="font-size:16px;margin:22px 0 4px">Üretim − tüketim farkı <span style="font-weight:400;color:var(--mut);font-size:13px" id="fsub"></span></h2><div class="legend" style="margin:0 0 4px"><span><i style="background:var(--up)"></i>Üretim tüketimden fazla (net ihracat)</span><span><i style="background:var(--red)"></i>Tüketim üretimden fazla (net ithalat)</span></div><div class="fig" id="fig2" style="min-height:230px"><svg id="svg2" role="img" aria-label="Üretim eksi tüketim farkı"></svg><div class="tip" id="tip2"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--pr)"><h3>Seçili aralık</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Türkiye elektrik enerjisi çubuk grafiği"></svg><div class="tip" id="tip"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--pr)"><h3>Seçili aralık</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="note2">Kaynak: EVDS</p>
   <p class="status" id="status"></p>
@@ -164,7 +165,7 @@ function monthly(){const m=new Map();for(const r of daily()){const dd=new Date(r
   return [...m.values()].map(a=>{const dd=new Date(a.d);a.full=new Date(Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth()+1,0)).getUTCDate();if(!a.nk){a.n=null;a.y=null}return a})}
 const rows=()=>freq==='m'?monthly():daily();
 const dl=r=>freq==='m'?mf.format(new Date(r.d))+(r.days<r.full?` (${r.days} gün)`:''):df.format(new Date(r.d));
-function legend(){const L={u:freq==='d'?[['--pr','Üretim · 7 günlük ortalama'],['--tk','Tüketim · 7 günlük ortalama']]:[['--pr','Üretim · aylık toplam'],['--tk','Tüketim · aylık toplam']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
+function legend(){const L={u:[['--up','Üretim tüketimden fazla (net ihracat)'],['--red','Tüketim üretimden fazla (net ithalat)']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
   $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')}
 function render(){const dd=daily();
   if(dd.length){const L=dd[dd.length-1];$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';const ds=df.format(new Date(L.d));
@@ -177,8 +178,8 @@ const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:60,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,freq==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  let ymax,ymin=0;if(view==='u'){const vals=v.filter(r=>!(freq==='m'&&r.days<r.full)).flatMap(r=>freq==='d'?[r.um,r.tm]:[r.u,r.t]).filter(z=>z!=null);const hi=Math.max(...vals),lo=Math.min(...vals),pad=Math.max((hi-lo)*.08,hi*.01);ymax=hi+pad;ymin=Math.max(0,lo-pad)}else{ymax=Math.max(...v.map(r=>r.x));ymin=-Math.max(...v.map(r=>r.i))}
-  if(!isFinite(ymax)||!ymax)ymax=1;if(!isFinite(ymin))ymin=0;if(view!=='u'){ymax*=1.08;ymin*=1.08}const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?4:6);let g='';
+  let ymax,ymin=0;if(view==='u'){const ds=v.filter(r=>!(freq==='m'&&r.days<r.full)).map(fdiff).filter(z=>z!=null);ymax=Math.max(0,...ds);ymin=Math.min(0,...ds)}else{ymax=Math.max(...v.map(r=>r.x));ymin=-Math.max(...v.map(r=>r.i))}
+  if(!isFinite(ymax)||!ymax)ymax=1;if(!isFinite(ymin))ymin=0;ymax*=1.08;ymin*=1.08;if(ymax===ymin)ymax=1;const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?4:6);let g='';
   g+=`<text x="4" y="12" font-size="12" fill="${css('--mut')}">GWh</text>`;
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(x<0?'−':'')+n0.format(Math.abs(x))}</text>`;
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):(spanY>.25||freq==='m')?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
@@ -187,13 +188,10 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const bw=Math.min(freq==='m'?40:18,Math.max(1,w/n*.75));const rect=(x,a,b,c,o)=>{const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));return `<rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${c}"${o?` opacity="${o}"`:''}/>`};
   const cP=css('--pr'),cN=css('--nr'),cR=css('--rn'),cE=css('--ex'),cI=css('--im');
   for(const r of v){const x=X(r.d),op=freq==='m'&&r.days<r.full?.55:null;
-    if(view==='u'){}
+    if(view==='u'){if(op)continue;const f=fdiff(r);if(f!=null)g+=rect(x,0,f,f>=0?css('--up'):css('--red'))}
     else{g+=rect(x,0,r.x,cE,op)+rect(x,-r.i,0,cI,op)}}
-  if(view==='u'){const ok=r=>!(freq==='m'&&r.days<r.full);const line=(k,c)=>{let seg=[],out='';const fl=()=>{if(seg.length>1)out+=`<polyline points="${seg.join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;seg=[]};for(const r of v){const val=r[k];if(val==null||!ok(r)){fl();continue}seg.push(`${X(r.d).toFixed(1)},${Y(val).toFixed(1)}`)}fl();return out};
-    const ku=freq==='d'?'um':'u',kt=freq==='d'?'tm':'t';g+=line(ku,cP)+line(kt,css('--tk'));if(freq==='m')for(const r of v){if(!ok(r))continue;const o='';if(r.u!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.u)}" r="3" fill="${cP}"${o}/>`;if(r.t!=null)g+=`<circle cx="${X(r.d)}" cy="${Y(r.t)}" r="3" fill="${css('--tk')}"${o}/>`}}
-  if(sel!=null&&view!=='u'){const r=v.find(q=>q.d===sel);if(r){const top=view==='u'?r.u:r.x,bot=view==='d'?-r.i:0;g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(bot)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
-  if(sel!=null&&view==='u'&&v.some(r=>r.d===sel))g+=`<line x1="${X(sel)}" x2="${X(sel)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  if(ymin<=0)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const f=fdiff(r)||0,top=view==='u'?Math.max(0,f):r.x,bot=view==='u'?Math.min(0,f):-r.i;g+=`<rect x="${X(r.d)-bw/2-2}" y="${Y(top)-2}" width="${bw+4}" height="${Y(bot)-Y(top)+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
@@ -202,39 +200,14 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
   SH1=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
     let s=`<b>${dl(b)}</b>`;
-    if(view==='u'){if(freq==='d')s+=`<br><span style="color:var(--pr)">━</span> Üretim: <b>${fm(b.um)}</b> GWh <span style="color:var(--mut)">(o gün ${fm(b.u)})</span><br><span style="color:var(--tk)">━</span> Tüketim: <b>${fm(b.tm)}</b> GWh <span style="color:var(--mut)">(o gün ${fm(b.t)})</span><br><span style="color:var(--mut)">7 günlük ortalama</span>`;else s+=`<br><span style="color:var(--pr)">━</span> Üretim: <b>${fm(b.u)}</b> GWh<br><span style="color:var(--tk)">━</span> Tüketim: <b>${fm(b.t)}</b> GWh`}
+    if(view==='u'){const f=fdiff(b);s+=`<br>Üretim − tüketim: <b style="color:${f>=0?'var(--up)':'var(--red)'}">${f==null?'—':(f>0?'+':f<0?'−':'')+fm(Math.abs(f))}</b> GWh<br><span style="color:var(--mut)">Üretim ${fm(b.u)} · Tüketim ${fm(b.t)}</span>`}
     else s+=`<br><span style="color:var(--ex)">■</span> İhracat: <b>${fm(b.x)}</b> GWh<br><span style="color:var(--im)">■</span> İthalat: <b>${fm(b.i)}</b> GWh`;
     tip.innerHTML=s;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'};
   HD1=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
-  draw2(v)}
+}
 let SH1=()=>{},HD1=()=>{},SH2=()=>{},HD2=()=>{};
 function show(b){SH1(b);SH2(b)}function hide(){HD1();HD2()}
-const svg2=$('svg2'),tip2=$('tip2');
 const fdiff=r=>(r.u==null||r.t==null)?null:r.u-r.t;
-function draw2(v){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H)return;if(!v.length){svg2.innerHTML='';return}
-  $('fsub').textContent=freq==='m'?'· aylık toplam, GWh':'· günlük, GWh';
-  const narrow=W<520,m={l:narrow?44:60,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
-  const n=Math.max(v.length,freq==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  const ok=r=>!(freq==='m'&&r.days<r.full);const ds=v.filter(ok).map(fdiff).filter(z=>z!=null);
-  let ymax=Math.max(0,...ds),ymin=Math.min(0,...ds);if(ymax===ymin)ymax=1;const pad=(ymax-ymin)*.08;ymax+=ymax>0?pad:0;ymin-=ymin<0?pad:0;
-  const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep(ymax-ymin,narrow?3:4);let g='';
-  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(x<0?'−':'')+n0.format(Math.abs(x))}</text>`;
-  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):(spanY>.25||freq==='m')?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
-  const lab=spanY>2?(d=>String(d.getUTCFullYear())):(spanY>.25||freq==='m')?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
-  let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
-  const bw=Math.min(freq==='m'?40:18,Math.max(1,w/n*.75)),cu=css('--up'),cr=css('--red');
-  for(const r of v){if(!ok(r))continue;const f=fdiff(r);if(f==null)continue;const y1=Y(Math.max(0,f)),y2=Y(Math.min(0,f));g+=`<rect x="${X(r.d)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${f>=0?cu:cr}"/>`}
-  if(sel!=null&&v.some(r=>r.d===sel))g+=`<line x1="${X(sel)}" x2="${X(sel)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
-  svg2.innerHTML=g;const hov=svg2.querySelector('#hov'),hx=svg2.querySelector('#hx');
-  const near=e=>{const rc=svg2.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  hov.addEventListener('mousemove',e=>show(near(e)));hov.addEventListener('mouseleave',hide);
-  hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
-  SH2=b=>{if(!idx.has(b.d))return;const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');const f=fdiff(b);
-    tip2.innerHTML=`<b>${dl(b)}</b><br>Üretim − tüketim: <b style="color:${f>=0?'var(--up)':'var(--red)'}">${f==null?'—':(f>0?'+':f<0?'−':'')+fm(Math.abs(f))}</b> GWh<br><span style="color:var(--mut)">İhracat ${fm(b.x)} · İthalat ${fm(b.i)}</span>`;
-    tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'};
-  HD2=()=>{tip2.style.display='none';hx.setAttribute('visibility','hidden')}}
 function renderPanel(){const el=$('pie');let set,title,dt;
   if(sel!=null&&cur.some(r=>r.d===sel)){const r=cur.find(q=>q.d===sel);set=[r];title=freq==='m'?'Seçili ay':'Seçili gün';dt=dl(r)}
   else{set=cur;title='Seçili aralık · toplam';dt=set.length?`${dl(set[0])} – ${dl(set[set.length-1])}`:''}
@@ -247,7 +220,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   let tb=`<tr><td><b>Üretim</b></td><td><b>${fm(u)}</b></td></tr>`;
   tb+=`<tr><td>İthalat</td><td>+${fm(i)}</td></tr><tr><td>İhracat</td><td>−${fm(x)}</td></tr><tr class="sum"><td>Tüketim</td><td>${fm(t)}</td></tr><tr><td>Üretim − tüketim</td><td class="${u-t>0?'up':u-t<0?'dn':'fl'}">${(u-t>0?'+':u-t<0?'−':'')+fm(Math.abs(u-t))}</td></tr>`;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div>${pie}<div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh</div></div>`}
-const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);ro.observe(svg2);
+const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const dd=daily();const end=dd.length?dd[dd.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
@@ -256,6 +229,7 @@ for(const b of document.querySelectorAll('#presets button'))b.addEventListener('
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 const grp=(id,attr,fn)=>{for(const b of document.querySelectorAll(`#${id} button`))b.addEventListener('click',()=>{for(const q of document.querySelectorAll(`#${id} button`))q.setAttribute('aria-pressed',String(q===b));tip.style.display='none';sel=null;fn(b.dataset[attr])})};
+grp('view','v',x=>{view=x;render()});
 grp('freq','f',x=>{freq=x;if(x==='m'&&(preset==='m'||preset==='q'))setPreset('3');else render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
