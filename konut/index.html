@@ -207,7 +207,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   const all=rows(),prev=new Map(all.map(r=>[r.d,r]));let pt=0,ok=true;for(const r of set){const d=new Date(r.d),q=prev.get(Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),1));if(!q){ok=false;break}pt+=q.t}
   const row=(c,l,x,b)=>`<tr><td>${c?`<span class="k" style="background:var(${c})"></span>`:''}${l}</td><td class="v">${b?'<b>':''}${fm(x)}${b?'</b>':''}</td><td class="v g">${l==='Toplam'?'':pc(x/t*100)}</td></tr>`;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div><div class="side" style="margin:8px 0 10px"><table>
-    ${row('--ie','İlk el',f)}${row('--ik','İkinci el',s)}<tr class="sum"><td>Toplam</td><td class="v">${fm(t)}</td><td></td></tr><tr><td class="g">Toplam · geçen yılın aynı dönemine göre</td><td class="v ${ok&&t>pt?'up':ok&&t<pt?'dn':''}">${ok?spc((t/pt-1)*100):'—'}</td><td></td></tr>${row('--ip','İpotekli (payı)',m)}
+    ${row('--ie','İlk el',f)}${row('--ik','İkinci el',s)}<tr class="sum"><td>Toplam</td><td class="v">${fm(t)}</td><td></td></tr><tr><td class="g">Toplam · geçen yılın aynı dönemine göre</td><td class="v ${ok&&t>pt?'up':ok&&t<pt?'dn':''}">${ok?spc((t/pt-1)*100):'—'}</td><td></td></tr><tr><td><span class="k" style="background:var(--ip)"></span>İpotekli</td><td class="v">${fm(m)}</td><td></td></tr>
     </table><div class="g" style="font-size:12px;margin-top:4px">adet · yüzdeler toplam içindeki pay</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function lastD(){const k=[...data[`k1${adj}`].keys()];return k.length?Math.max(...k):today.getTime()}
