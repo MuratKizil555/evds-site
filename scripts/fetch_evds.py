@@ -343,11 +343,18 @@ def main():
         tot = dv[m + "t"]
         if not tot:
             raise RuntimeError(f"döviz {m} toplam boş geldi")
-        d = max(tot)
-        fark = tot[d] - sum(dv[f"{m}{i}"].get(d, 0) for i in range(1, 5))
-        print(f"döviz {m}: {len(tot)} gün, son {d} toplam {tot[d]}, fark {fark:.2f}")
-        if abs(fark) > 1:
-            raise RuntimeError(f"döviz {m} denkliği tutmuyor: {d} fark {fark}")
+        # EVDS bazen toplamı karşı taraf kalemlerinden önce yayımlar: son günlerden denkliği tutan ilk güne bak,
+        # son 5 günün hiçbirinde tutmuyorsa hata ver
+        son = sorted(tot)[-5:][::-1]
+        for k, d in enumerate(son):
+            fark = tot[d] - sum(dv[f"{m}{i}"].get(d, 0) for i in range(1, 5))
+            print(f"döviz {m}: {len(tot)} gün, {d} toplam {tot[d]}, fark {fark:.2f}")
+            if abs(fark) <= 1:
+                if k:
+                    print(f"UYARI döviz {m}: son {k} günde kalemler eksik yayımlanmış")
+                break
+        else:
+            raise RuntimeError(f"döviz {m} denkliği son 5 günde tutmuyor")
     with open(OUT_DOVIZ, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in dv.items()}}, f, separators=(",", ":"))
 
