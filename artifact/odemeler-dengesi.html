@@ -188,6 +188,36 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   }
 }
 
+// Grafik bilgi kutusu grafiğin üstünü kapatmasın (kullanıcı isteği 11.12.2026):
+// sayfaların kendi .tip kutusu gizlenir; içeriği grafiğin hemen üstündeki ayrılmış şeride tek satır olarak yazılır.
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.fig>.tip{visibility:hidden!important}' +
+    '.tipbar{min-height:38px;display:flex;align-items:flex-end;font-size:12.5px;line-height:1.5;color:var(--ink);padding:0 2px 4px;font-variant-numeric:tabular-nums}' +
+    '.tipbar .sep{color:var(--mut);padding:0 7px}';
+  document.head.appendChild(st);
+  function hook(tip) {
+    if (tip._bar) return;
+    const fig = tip.parentElement, wrap = document.createElement('div'), bar = document.createElement('div');
+    bar.className = 'tipbar';
+    fig.parentElement.insertBefore(wrap, fig);
+    wrap.append(bar, fig);
+    tip._bar = bar;
+    const sync = () => {
+      const on = tip.style.display && tip.style.display !== 'none';
+      const h = on ? '<div>' + tip.innerHTML.replace(/<br\s*\/?>/gi, '<span class="sep">·</span>') + '</div>' : '';
+      if (bar.innerHTML !== h) bar.innerHTML = h;
+    };
+    const vis = () => { wrap.style.display = fig.style.display === 'none' ? 'none' : ''; };
+    new MutationObserver(sync).observe(tip, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
+    new MutationObserver(vis).observe(fig, { attributes: true, attributeFilter: ['style'] });
+    sync(); vis();
+  }
+  const scan = () => document.querySelectorAll('.fig>.tip').forEach(hook);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
 </script>
 <script>
 {
