@@ -191,34 +191,93 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   }
 }
 
-// Grafik bilgi kutusu grafiğin üstünü kapatmasın (kullanıcı isteği 11.12.2026):
-// sayfaların kendi .tip kutusu gizlenir; içeriği grafiğin hemen üstündeki ayrılmış şeride tek satır olarak yazılır.
+// Grafik bilgi kutusu grafiği kapatmasın (kullanıcı isteği 11.12.2026: "eskisi gibi yapıp grafikte çubuk olmayan yerde göster"):
+// sayfalar kutuyu (.fig>.tip) yine kendileri doldurur ve konumlar; bu kod konumu, grafikteki çubuk, çizgi, nokta ve
+// yazılara çarpmayan, imlece en yakın boş alana taşır. Boşluk yoksa en az örten yeri seçer.
 (function () {
-  const st = document.createElement('style');
-  st.textContent = '.fig>.tip{visibility:hidden!important}' +
-    '.tipbar{min-height:38px;display:flex;align-items:flex-end;font-size:12.5px;line-height:1.5;color:var(--ink);padding:0 2px 4px;font-variant-numeric:tabular-nums}' +
-    '.tipbar .sep{color:var(--mut);padding:0 7px}';
-  document.head.appendChild(st);
-  function hook(tip) {
-    if (tip._bar) return;
-    const fig = tip.parentElement, wrap = document.createElement('div'), bar = document.createElement('div');
-    bar.className = 'tipbar';
-    fig.parentElement.insertBefore(wrap, fig);
-    wrap.append(bar, fig);
-    tip._bar = bar;
-    const sync = () => {
-      const on = tip.style.display && tip.style.display !== 'none';
-      const h = on ? '<div>' + tip.innerHTML.replace(/<br\s*\/?>/gi, '<span class="sep">·</span>') + '</div>' : '';
-      if (bar.innerHTML !== h) bar.innerHTML = h;
+  const CELL = 6, PAD = 4;
+  function build(fig) {
+    const W = fig.clientWidth, H = fig.clientHeight, cw = Math.max(1, Math.ceil(W / CELL)), ch = Math.max(1, Math.ceil(H / CELL));
+    const g = new Uint8Array(cw * ch), fr = fig.getBoundingClientRect();
+    const mark = (x0, y0, x1, y1) => {
+      const a = Math.max(0, Math.floor((x0 - PAD) / CELL)), b = Math.max(0, Math.floor((y0 - PAD) / CELL));
+      const c = Math.min(cw - 1, Math.floor((x1 + PAD) / CELL)), d = Math.min(ch - 1, Math.floor((y1 + PAD) / CELL));
+      for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) g[y * cw + x] = 1;
     };
-    const vis = () => { wrap.style.display = fig.style.display === 'none' ? 'none' : ''; };
-    new MutationObserver(sync).observe(tip, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
-    new MutationObserver(vis).observe(fig, { attributes: true, attributeFilter: ['style'] });
-    sync(); vis();
+    for (const svg of fig.querySelectorAll('svg')) {
+      if (svg.closest('.tip')) continue;
+      const ctm = svg.getScreenCTM(); if (!ctm) continue;
+      const P = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(ctm); return [q.x - fr.left, q.y - fr.top]; };
+      for (const el of svg.querySelectorAll('rect,circle,ellipse,text,path,polyline,polygon,line')) {
+        if (el.id === 'hov' || el.closest('.ckx') || el.closest('defs')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+        const tag = el.tagName.toLowerCase(), fill = cs.fill || '';
+        if (tag === 'line' && (el.id === 'hx' || el.classList.contains('hx') || parseFloat(cs.strokeWidth) < 1.4 || (cs.strokeDasharray && cs.strokeDasharray !== 'none'))) continue;
+        const noFill = fill === 'none' || fill === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(fill) || +cs.fillOpacity === 0;
+        if (tag === 'rect' && noFill) continue;
+        if (tag === 'line') { const [x0, y0] = P(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0), [x1, y1] = P(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+        let b; try { b = el.getBBox(); } catch (e) { continue; }
+        if ((tag === 'path' || tag === 'polyline' || tag === 'polygon') && (b.width > 30 || b.height > 30)) {
+          if (!noFill && +cs.fillOpacity >= 0.5) { const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+          const L = el.getTotalLength ? el.getTotalLength() : 0, n = Math.min(800, Math.ceil(L / 3));
+          for (let k = 0; k <= n; k++) { const q = el.getPointAtLength(L * k / n), [x, y] = P(q.x, q.y); mark(x - 1, y - 1, x + 1, y + 1); }
+          continue;
+        }
+        const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height);
+        if (tag === 'rect' && Math.abs(x1 - x0) > W * 0.9 && Math.abs(y1 - y0) > H * 0.5) continue;
+        mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1));
+      }
+    }
+    const S = new Uint32Array((cw + 1) * (ch + 1));
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) S[(y + 1) * (cw + 1) + x + 1] = g[y * cw + x] + S[y * (cw + 1) + x + 1] + S[(y + 1) * (cw + 1) + x] - S[y * (cw + 1) + x];
+    return { S, cw, ch, W, H };
+  }
+  function place(tip) {
+    const fig = tip.parentElement; if (!fig || tip.style.display === 'none' || !tip.style.display) return;
+    if (!fig._occ || fig._occ.W !== fig.clientWidth || fig._occ.H !== fig.clientHeight) fig._occ = build(fig);
+    const { S, cw, ch, W, H } = fig._occ, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (!w || !h) return;
+    const tw = Math.ceil(w / CELL), th = Math.ceil(h / CELL);
+    const mx = fig._mx != null ? fig._mx : (parseFloat(tip.style.left) || 0) + w / 2, my = fig._my != null ? fig._my : (parseFloat(tip.style.top) || 0) + h / 2;
+    let best = null, bs = Infinity;
+    for (let cy = 0; cy + th <= ch; cy++) for (let cx = 0; cx + tw <= cw; cx++) {
+      const x = cx * CELL, y = cy * CELL; if (x + w > W || y + h > H) continue;
+      const o = S[(cy + th) * (cw + 1) + cx + tw] - S[cy * (cw + 1) + cx + tw] - S[(cy + th) * (cw + 1) + cx] + S[cy * (cw + 1) + cx];
+      const covers = mx >= x - 6 && mx <= x + w + 6 && my >= y - 6 && my <= y + h + 6;
+      const dx = Math.max(x - mx, 0, mx - (x + w)), dy = Math.max(y - my, 0, my - (y + h));
+      const sc = o * 1e7 + (covers ? 5e6 : 0) + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    // grafikte boş yer yoksa kutu grafiğin hemen üstüne (lejant satırının üzerine) çıkar; çubukların üstüne binmez
+    if (bs >= 1e7) for (let x = 0; x + w <= W; x += CELL) {
+      const y = -h - 6, dx = Math.max(x - mx, 0, mx - (x + w)), dy = my - y, sc = 2e6 + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    if (!best) return;
+    const L = best[0] + 'px', T = best[1] + 'px';
+    tip._pl = L + ',' + T;
+    if (tip.style.left !== L) tip.style.left = L;
+    if (tip.style.top !== T) tip.style.top = T;
+  }
+  function hook(tip) {
+    if (tip._hooked) return; tip._hooked = true;
+    const fig = tip.parentElement;
+    fig.addEventListener('mousemove', e => { const r = fig.getBoundingClientRect(); fig._mx = e.clientX - r.left; fig._my = e.clientY - r.top; }, true);
+    fig.addEventListener('mouseleave', () => { fig._mx = fig._my = null; });
+    new MutationObserver(ms => {
+      for (const m of ms) { const t = m.target; if (t.nodeType === 1 && (t.closest && (t.closest('.ckx') || t.closest('.tip')))) continue; if (t === tip || (t.tagName && t.tagName.toLowerCase() === 'line')) continue; fig._occ = null; break; }
+    }).observe(fig, { childList: true, subtree: true, attributes: true, attributeFilter: ['d', 'height', 'width', 'x', 'y', 'visibility'] });
+    let busy = false;
+    new MutationObserver(() => {
+      if (busy) return;
+      if (tip._pl === tip.style.left + ',' + tip.style.top && tip.style.display !== 'none') return;
+      busy = true; try { place(tip); } finally { busy = false; }
+    }).observe(tip, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
   }
   const scan = () => document.querySelectorAll('.fig>.tip').forEach(hook);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
-  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
 </script>
