@@ -16,6 +16,7 @@ import http.cookiejar
 import json
 import os
 import re
+import ssl
 import urllib.parse
 import urllib.request
 
@@ -30,6 +31,34 @@ UA = {"User-Agent": "Mozilla/5.0 (evds-site)"}
 
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+
+def fix_tls(host="www.bddk.org.tr"):
+    """BDDK sunucusu ara sertifikayı göndermiyor (eksik zincir) → doğrulama 'unable to get local issuer
+    certificate' ile düşüyor. Doğrulamayı kapatmak yerine eksik ara sertifikayı, sunucu sertifikasındaki
+    AIA (CA Issuers) adresinden indirip güvenilen sertifikalara ekliyoruz; doğrulama açık kalır."""
+    global opener
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+    leaf = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443)).encode())
+    aia = leaf.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+    url = next(d.access_location.value for d in aia if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS)
+    with urllib.request.urlopen(url, timeout=30) as r:
+        raw = r.read()
+    try:
+        inter = x509.load_der_x509_certificate(raw)
+    except ValueError:
+        inter = x509.load_pem_x509_certificate(raw)
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except ImportError:
+        pass
+    ctx.load_verify_locations(cadata=inter.public_bytes(Encoding.PEM).decode())
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), urllib.request.HTTPSHandler(context=ctx))
+    print(f"BDDK TLS: eksik ara sertifika eklendi ({inter.subject.rfc4514_string()})")
 
 
 def post(url, fields, headers=None):
@@ -149,6 +178,14 @@ def update_weekly(d):
 def main():
     mo = json.load(open(SEED_M, encoding="utf-8"))
     wk = json.load(open(SEED_W, encoding="utf-8"))
+    try:
+        get("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis")
+    except Exception as e:  # noqa: BLE001
+        if "CERTIFICATE_VERIFY_FAILED" in str(e):
+            try:
+                fix_tls()
+            except Exception as e2:  # noqa: BLE001
+                print(f"UYARI: BDDK TLS ara sertifikası eklenemedi: {e2}")
     for name, fn, d in (("aylık", update_monthly, mo), ("haftalık", update_weekly, wk)):
         try:
             fn(d)
