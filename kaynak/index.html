@@ -183,7 +183,7 @@ function render(){const all=rows();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
   const L=all[all.length-1];
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
-  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to+6*864e5);rA=view[0];rB=view[view.length-1];tiles(all,L);draw(view);renderPie();
+  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&(r.od??r.d)<=to);rA=view[0];rB=view[view.length-1];tiles(all,L);draw(view);renderPie();
   $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar net rezerv':`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 // Üst kutular (kullanıcı isteği 11.12.2026): tarih aralığı kullanıcı tarafından seçildiyse o dönemin verileri
 // (net rezerv = dönem sonu, değişim = dönem sonu − dönem başı); aksi halde son iş günü ve önceki iş gününe göre değişim
