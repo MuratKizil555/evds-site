@@ -104,7 +104,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
 .math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{font-weight:500;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--bg)}.tbl tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{font-weight:500;color:var(--mut);font-size:13px;position:sticky;top:0;background:var(--bg)}.tbl tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}.tbl tr.chg td{font-weight:700}.tbl .up{color:var(--up)}.tbl .dn{color:var(--red)}
 .scroll{max-height:520px;overflow:auto}
 .thead2{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.ghost{font:500 14px Archivo,sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .hov{cursor:pointer}
@@ -128,7 +128,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
     <label>Başlangıç<input type="month" id="from" min="1995-07"></label>
     <label>Bitiş<input type="month" id="to" min="1995-07"></label>
     <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
-      <button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+      <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
   <h2 class="ch">Aylık altın ithalatı (kg)</h2>
@@ -375,15 +375,25 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
 const mm=t=>new Intl.DateTimeFormat('tr-TR',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(t));
 // Her ay kendi ayının ons fiyatı ve kuruyla hesaplanır; aralık toplamı aylık karşılıkların toplamıdır.
 // Ortalama ons fiyatı = Σ USD ÷ Σ ons, ortalama kur = Σ TL ÷ Σ USD (ithalat ağırlıklı)
+// Geçen yılın aynı dönemi: seçili ayların her biri 12 ay geri kaydırılır; değişim % = (bu dönem ÷ geçen yıl − 1) × 100
+const prevY=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),1)};
+function agg(rs){const kg=rs.reduce((a,r)=>a+r.kg,0),pr=rs.filter(r=>r.u!=null&&r.t!=null);const oz=pr.reduce((a,r)=>a+r.oz,0),U=pr.reduce((a,r)=>a+r.u,0),T=pr.reduce((a,r)=>a+r.t,0);return {kg,U,T,p:pr.length?U/oz:null,k:pr.length?T/U:null,full:pr.length===rs.length}}
+const pct=(a,b)=>(a==null||b==null||!b)?null:(a/b-1)*100;
+const pf=v=>v==null?'—':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':v<0?'−':''}%${d1.format(Math.abs(v))}</span>`;
+function row(lab,A,cls){return `<tr${cls?` class="${cls}"`:''}><td>${lab}</td><td>${kf.format(A.kg)}</td><td>${A.full&&A.p!=null?d2.format(A.p):'—'}</td><td>${A.full?fU(A.U):'—'}</td><td>${A.full&&A.k!=null?d2.format(A.k):'—'}</td><td>${A.full?fT(A.T):'—'}</td></tr>`}
 function table(view){const t=$('tbl');if(!view.length){t.innerHTML='';return}if(sel!=null&&!view.some(r=>r.d===sel))sel=null;
   let h='<thead><tr><th>Dönem</th><th>İthalat (kg)</th><th>Ons fiyatı ($)</th><th>USD karşılığı (milyon $)</th><th>USD/TL</th><th>TL karşılığı (milyar TL)</th></tr></thead><tbody>';
-  if(sel!=null){const r=view.find(x=>x.d===sel);
-    h+=`<tr><td>${mf.format(new Date(r.d))}</td><td>${kf.format(r.kg)}</td><td>${r.p!=null?d2.format(r.p):'—'}</td><td>${fU(r.u)}</td><td>${r.k!=null?d2.format(r.k):'—'}</td><td>${fT(r.t)}</td></tr>`;
-    t.innerHTML=h+'</tbody>';$('tnote').textContent='Seçili ay. Aralık özetine dönmek için aynı aya tekrar tıklayın.';return}
-  const kg=view.reduce((a,r)=>a+r.kg,0),pr=view.filter(r=>r.u!=null&&r.t!=null);const ozp=pr.reduce((a,r)=>a+r.oz,0),U=pr.reduce((a,r)=>a+r.u,0),T=pr.reduce((a,r)=>a+r.t,0);
-  h+=`<tr class="tot"><td>${mm(view[0].d)} – ${mm(view[view.length-1].d)} (${view.length} ay)</td><td>${kf.format(kg)}</td><td>${pr.length?d2.format(U/ozp):'—'}</td><td>${pr.length?fU(U):'—'}</td><td>${pr.length?d2.format(T/U):'—'}</td><td>${pr.length?fT(T):'—'}</td></tr>`;
+  const cur=sel!=null?view.filter(x=>x.d===sel):view;const all=rows(),byD=new Map(all.map(r=>[r.d,r]));
+  const prev=cur.map(r=>byD.get(prevY(r.d)));const okPrev=prev.every(Boolean);
+  const A=agg(cur),B=okPrev?agg(prev):null;
+  const lab=sel!=null?mf.format(new Date(sel)):`${mm(cur[0].d)} – ${mm(cur[cur.length-1].d)} (${cur.length} ay)`;
+  const labB=sel!=null?mf.format(new Date(prevY(sel))):`${mm(prevY(cur[0].d))} – ${mm(prevY(cur[cur.length-1].d))}`;
+  h+=row(lab,A,'tot');
+  if(B){h+=row('Geçen yılın aynı dönemi · '+labB,B);
+    const both=A.full&&B.full;h+=`<tr class="chg"><td>Geçen yılın aynı dönemine göre değişim</td><td>${pf(pct(A.kg,B.kg))}</td><td>${both?pf(pct(A.p,B.p)):'—'}</td><td>${both?pf(pct(A.U,B.U)):'—'}</td><td>${both?pf(pct(A.k,B.k)):'—'}</td><td>${both?pf(pct(A.T,B.T)):'—'}</td></tr>`}
+  else h+=`<tr><td colspan="6" style="text-align:left;color:var(--mut)">Geçen yılın aynı dönemi için veri yok.</td></tr>`;
   t.innerHTML=h+'</tbody>';
-  $('tnote').textContent='Seçili tarih aralığının toplamı. Her ay kendi ayının ortalama ons fiyatı ve kuruyla hesaplanıp toplanır; ons fiyatı ve kur sütunları ithalat ağırlıklı ortalamadır.'+(pr.length<view.length?` ${view.length-pr.length} ay (Temmuz 2018 öncesi) ons fiyatı olmadığı için USD ve TL toplamına dahil değil.`:'')+' Bir aya tıklayarak o ayı görebilirsiniz.'}
+  $('tnote').textContent=(sel!=null?'Seçili ay ve geçen yılın aynı ayı. Aralık özetine dönmek için aynı aya tekrar tıklayın.':'Seçili tarih aralığının toplamı ve geçen yılın aynı aylarının toplamı. Her ay kendi ayının ortalama ons fiyatı ve kuruyla hesaplanıp toplanır; ons fiyatı ve kur sütunları ithalat ağırlıklı ortalamadır. Bir aya tıklayarak o ayı görebilirsiniz.')+((!A.full||(B&&!B.full))?' Temmuz 2018 öncesinde ons fiyatı olmadığı için USD ve TL karşılıkları boş kalır.':'')}
 function render(){const all=rows();if(!all.length)return;const L=all[all.length-1];const lm='Son veri: '+mf.format(new Date(L.d));
   const set=(id,v,u)=>{$(id).textContent=v+' ';const s=document.createElement('small');s.textContent=u;$(id).append(s)};
   set('k1',kf.format(L.kg),'kg');set('k2',fU(L.u),'milyon $');set('k3',fT(L.t),'milyar TL');for(const k of ['d1','d2','d3'])$(k).textContent=lm;
@@ -392,7 +402,7 @@ function render(){const all=rows();if(!all.length)return;const L=all[all.length-
 const ro=new ResizeObserver(()=>draw(cur));ro.observe($('s1'));
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else if(y==='6m')d.setUTCMonth(d.getUTCMonth()-5);else{d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCMonth(d.getUTCMonth()+1)} // 1Y = son 12 ay (önceden 13 ay giriyordu)
   const f=d.getTime();range={from:f,to:end};$('from').value=ym(f);$('to').value=ym(end);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const P=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v);return m?Date.UTC(+m[1],+m[2]-1,1):NaN};const f=P($('from').value),t=P($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');range={from:Math.min(f,t),to:Math.max(f,t)};render()}
