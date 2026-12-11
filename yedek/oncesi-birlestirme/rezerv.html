@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezervler · EVDS Pano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, kesin; bir gazetenin ekonomi grafik masası
+   IDEA: İsviçre tarifesi — sol kenara asılı büyük rakamlar, kalın üst çizgi
+   PICTURE: altın + döviz yığılmış alan grafiği, toplam çizgisi, hover ile haftalık değer
+   COLOUR and TYPE: beyaz zemin, siyah mürekkep, altın için okra, düşüşte sinyal kırmızısı; Archivo
+   LAYOUT: başlık + toplam, değişim şeridi, grafik, altında kırılım kartları ve tablo */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.nav{background:var(--ink);color:var(--bg);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav .brand{font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;margin:0 0 4px}
+.nav .tag{font-size:12px;opacity:.7;margin:0 0 22px}
+.nav a{display:block;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;min-height:44px;opacity:.85}
+.nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.nav a[aria-current=page]{opacity:1;background:var(--bg);color:var(--ink)}
+.nav .soon{display:block;padding:10px 12px;font-size:14px;opacity:.45}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.nav{position:static;height:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px}.nav .tag,.nav .soon{display:none}.nav .brand{margin:0 12px 0 0;font-size:18px}}
+.band{max-width:1240px}
+
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;font-stretch:112%;text-wrap:balance}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:22px}
+.big{font-size:clamp(44px,7vw,76px);font-weight:800;font-stretch:112%;line-height:1}
+.big small{font-size:.38em;font-weight:500;color:var(--mut);margin-left:6px}
+.date{font-size:14px;color:var(--mut);margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.chip{padding:10px 10px 4px 0}
+.chip b{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.chip .v{font-size:20px;font-weight:700;white-space:nowrap}
+.chip .p{font-size:13px;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--red)}.fl{color:var(--mut)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding-top:6px;padding-bottom:6px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mode{display:flex;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chartwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.pie{border-top:5px solid var(--gold);padding-top:10px;font-size:14px}
+.pie h3{font-size:17px;margin:0 0 2px;font-weight:700}.pie .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.pie svg{display:block;width:120px;height:120px;flex:none}
+.pierow{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.side{border-left:2px solid var(--ink);padding-left:14px;flex:1}
+.side table{font-size:13px}.side td{border:0;padding:4px 0 4px 8px}.side td:first-child{padding-left:0;white-space:normal}
+.side .g{color:var(--mut);font-weight:400}.side tr.sum td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+@media(max-width:420px){.pierow{flex-direction:column;align-items:flex-start}}
+.pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
+@media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:700}
+.rng{font-size:14px;color:var(--mut);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border-top:5px solid var(--c);padding-top:12px}
+.card h2{font-size:20px;margin:0;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 span{font-size:14px;font-weight:500;color:var(--mut)}
+.card .val{font-size:34px;font-weight:800;font-stretch:112%;margin:4px 0 2px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.share{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 12px}.share>div{height:100%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut);border-top:2px solid var(--ink);padding-top:14px}
+.note p{margin:0 0 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:14px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.math{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.status{font-size:13px;color:var(--mut)}
+.status.err{color:var(--red)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.share>div{transition:width .4s}}
+.vtabs{display:inline-flex;gap:2px;margin:14px 0 4px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
+.vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
+<header class="band">
+  <h1 id="ttl">TCMB brüt rezervleri</h1>
+  <p class="sub" id="sub">Haftalık resmi rezerv varlıkları, altın ve döviz kırılımıyla · milyar ABD doları</p>
+  <nav class="vtabs" aria-label="Rezerv görünümleri"><a href="https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5" aria-current="page">Brüt rezerv</a><a href="https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h">Net rezerv</a></nav>
+  <!-- Net rezerv görünümü kullanıcı isteğiyle (11.12.2026) Rezerv kaynakları sayfasına taşındı; kod duruyor, mode hep "brut" -->
+  <div class="hero">
+    <div>
+      <div class="big" id="tot">—<small>mr $</small></div>
+      <div class="date" id="last">Veri yükleniyor…</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:8px">
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from" min="1987-12-25"></label>
+    <label>Bitiş<input type="date" id="to" min="1987-12-25"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="w">1W</button><button data-y="m">1M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"><span><i style="background:var(--gold)"></i>Altın</span><span><i style="background:var(--fx)"></i>Döviz</span><span><i style="background:var(--red);height:3px;vertical-align:3px"></i>Toplam</span></div>
+  <div class="chartwrap"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Seçili aralıkta haftalık altın ve döviz rezervlerinin yığılmış çubuk grafiği ve toplam rezerv çizgisi"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Haftalık rezerv değişimi</h3><div class="dt">Grafikte bir haftaya tıklayın.</div></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
+</section>
+</div></div>
+<script>
+{
+  // Sitenin sol menüsü. Yeni bölüm eklemek için SECTIONS listesine bir satır ekle.
+  const SECTIONS = [
+    { id: 'rezerv', title: 'Rezerv', href: 'https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5', also: ['kaynak'] },
+    { id: 'doviz-tahmin', title: 'Döviz alım-satım tahmini', href: 'https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP', sub: true },
+    { id: 'swap', title: 'Swap', href: 'https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g' },
+    { id: 'swap-doviz', title: 'Döviz', href: 'https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv', sub: true },
+    { id: 'swap-altin', title: 'Altın', href: 'https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L', sub: true },
+    { id: 'swap-bist', title: 'BIST Swap Piyasası', href: 'https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ', sub: true },
+    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6', also: ['net-fonlama'] },
+    { id: 'bist-repo', title: 'BIST Repo', href: 'https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2', sub: true },
+    { id: 'cek', title: 'Çek', href: 'https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y' },
+    { id: 'altin', title: 'Altın', href: 'https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS' },
+    { id: 'kur', title: 'Kur', href: 'https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq' },
+    { id: 'mevduat', title: 'Mevduat', href: 'https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG' },
+    { id: 'yurtici-mevduat', title: 'Yurt içi yerleşik mevduat', href: 'https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S', sub: true },
+    { id: 'faiz-mevduat', title: 'Faiz', href: 'https://claude.ai/artifact/Uz8Y1zmfFacb3VbBM57Na1' },
+    { id: 'kart', title: 'Kart İstatistikleri', href: 'https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u' },
+    { id: 'doviz', title: 'Döviz İşlemleri', href: 'https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8' },
+    { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: 'https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc', sub: true },
+    { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: 'https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs' },
+    { id: 'odemeler-ayrintili', title: 'Ayrıntılı Sunum', href: 'https://claude.ai/artifact/DijELU2x6RZKAnfunUQzeJ', sub: true },
+    { id: 'yurtdisi-borclanma', title: 'Yurtdışı Borçlanma', href: 'https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG', sub: true },
+    { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: 'https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L' },
+    { id: 'kamu', title: 'Kamu', href: 'https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ' },
+    { id: 'kamu-mevduat', title: 'Mevduat', href: 'https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB', sub: true },
+    { id: 'enerji', title: 'Enerji', href: 'https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7' },
+    { id: 'konut', title: 'Konut', href: 'https://claude.ai/artifact/2CZ1TqCDpouSYbiM2SoNCK' },
+  ];
+  const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
+  const here = location.pathname.split('/').filter(Boolean);
+  const nav = document.getElementById('nav');
+  if (nav) {
+    const brand = document.createElement('p'); brand.className = 'brand'; brand.textContent = 'EVDS Pano';
+    const tag = document.createElement('p'); tag.className = 'tag'; tag.textContent = 'TCMB istatistikleri, her gün güncel';
+    nav.append(brand, tag);
+    for (const s of SECTIONS) {
+      const a = document.createElement('a'); a.href = s.href; a.textContent = s.sub ? '· ' + s.title : s.title;
+      if (s.sub) { a.style.paddingLeft = '26px'; a.style.fontSize = '14px'; a.style.minHeight = '36px'; a.style.paddingTop = '7px'; a.style.paddingBottom = '7px'; }
+      if (s.id === 'rezerv' || (s.also || []).includes('rezerv')) a.setAttribute('aria-current', 'page');
+      nav.append(a);
+    }
+    for (const t of SOON) { const sp = document.createElement('span'); sp.className = 'soon'; sp.textContent = t + ' · yakında'; nav.append(sp); }
+  }
+}
+
+// Grafik bilgi kutusu grafiği kapatmasın (kullanıcı isteği 11.12.2026: "eskisi gibi yapıp grafikte çubuk olmayan yerde göster"):
+// sayfalar kutuyu (.fig>.tip) yine kendileri doldurur ve konumlar; bu kod konumu, grafikteki çubuk, çizgi, nokta ve
+// yazılara çarpmayan, imlece en yakın boş alana taşır. Boşluk yoksa en az örten yeri seçer.
+(function () {
+  const CELL = 6, PAD = 4;
+  function build(fig) {
+    const W = fig.clientWidth, H = fig.clientHeight, cw = Math.max(1, Math.ceil(W / CELL)), ch = Math.max(1, Math.ceil(H / CELL));
+    const g = new Uint8Array(cw * ch), fr = fig.getBoundingClientRect();
+    const mark = (x0, y0, x1, y1) => {
+      const a = Math.max(0, Math.floor((x0 - PAD) / CELL)), b = Math.max(0, Math.floor((y0 - PAD) / CELL));
+      const c = Math.min(cw - 1, Math.floor((x1 + PAD) / CELL)), d = Math.min(ch - 1, Math.floor((y1 + PAD) / CELL));
+      for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) g[y * cw + x] = 1;
+    };
+    for (const svg of fig.querySelectorAll('svg')) {
+      if (svg.closest('.tip')) continue;
+      const ctm = svg.getScreenCTM(); if (!ctm) continue;
+      const P = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(ctm); return [q.x - fr.left, q.y - fr.top]; };
+      for (const el of svg.querySelectorAll('rect,circle,ellipse,text,path,polyline,polygon,line')) {
+        if (el.id === 'hov' || el.closest('.ckx') || el.closest('defs')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+        const tag = el.tagName.toLowerCase(), fill = cs.fill || '';
+        if (tag === 'line' && (el.id === 'hx' || el.classList.contains('hx') || parseFloat(cs.strokeWidth) < 1.4 || (cs.strokeDasharray && cs.strokeDasharray !== 'none'))) continue;
+        const noFill = fill === 'none' || fill === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(fill) || +cs.fillOpacity === 0;
+        if (tag === 'rect' && noFill) continue;
+        if (tag === 'line') { const [x0, y0] = P(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0), [x1, y1] = P(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+        let b; try { b = el.getBBox(); } catch (e) { continue; }
+        if ((tag === 'path' || tag === 'polyline' || tag === 'polygon') && (b.width > 30 || b.height > 30)) {
+          if (!noFill && +cs.fillOpacity >= 0.5) { const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+          const L = el.getTotalLength ? el.getTotalLength() : 0, n = Math.min(800, Math.ceil(L / 3));
+          for (let k = 0; k <= n; k++) { const q = el.getPointAtLength(L * k / n), [x, y] = P(q.x, q.y); mark(x - 1, y - 1, x + 1, y + 1); }
+          continue;
+        }
+        const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height);
+        if (tag === 'rect' && Math.abs(x1 - x0) > W * 0.9 && Math.abs(y1 - y0) > H * 0.5) continue;
+        mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1));
+      }
+    }
+    const S = new Uint32Array((cw + 1) * (ch + 1));
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) S[(y + 1) * (cw + 1) + x + 1] = g[y * cw + x] + S[y * (cw + 1) + x + 1] + S[(y + 1) * (cw + 1) + x] - S[y * (cw + 1) + x];
+    return { S, cw, ch, W, H };
+  }
+  function place(tip) {
+    const fig = tip.parentElement; if (!fig || tip.style.display === 'none' || !tip.style.display) return;
+    if (!fig._occ || fig._occ.W !== fig.clientWidth || fig._occ.H !== fig.clientHeight) fig._occ = build(fig);
+    const { S, cw, ch, W, H } = fig._occ, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (!w || !h) return;
+    const tw = Math.ceil(w / CELL), th = Math.ceil(h / CELL);
+    const mx = fig._mx != null ? fig._mx : (parseFloat(tip.style.left) || 0) + w / 2, my = fig._my != null ? fig._my : (parseFloat(tip.style.top) || 0) + h / 2;
+    let best = null, bs = Infinity;
+    for (let cy = 0; cy + th <= ch; cy++) for (let cx = 0; cx + tw <= cw; cx++) {
+      const x = cx * CELL, y = cy * CELL; if (x + w > W || y + h > H) continue;
+      const o = S[(cy + th) * (cw + 1) + cx + tw] - S[cy * (cw + 1) + cx + tw] - S[(cy + th) * (cw + 1) + cx] + S[cy * (cw + 1) + cx];
+      const covers = mx >= x - 6 && mx <= x + w + 6 && my >= y - 6 && my <= y + h + 6;
+      const dx = Math.max(x - mx, 0, mx - (x + w)), dy = Math.max(y - my, 0, my - (y + h));
+      const sc = o * 1e7 + (covers ? 5e6 : 0) + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    // grafikte boş yer yoksa kutu grafiğin hemen üstüne (lejant satırının üzerine) çıkar; çubukların üstüne binmez
+    if (bs >= 1e7) for (let x = 0; x + w <= W; x += CELL) {
+      const y = -h - 6, dx = Math.max(x - mx, 0, mx - (x + w)), dy = my - y, sc = 2e6 + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    if (!best) return;
+    const L = best[0] + 'px', T = best[1] + 'px';
+    tip._pl = L + ',' + T;
+    if (tip.style.left !== L) tip.style.left = L;
+    if (tip.style.top !== T) tip.style.top = T;
+  }
+  function hook(tip) {
+    if (tip._hooked) return; tip._hooked = true;
+    const fig = tip.parentElement;
+    fig.addEventListener('mousemove', e => { const r = fig.getBoundingClientRect(); fig._mx = e.clientX - r.left; fig._my = e.clientY - r.top; }, true);
+    fig.addEventListener('mouseleave', () => { fig._mx = fig._my = null; });
+    new MutationObserver(ms => {
+      for (const m of ms) { const t = m.target; if (t.nodeType === 1 && (t.closest && (t.closest('.ckx') || t.closest('.tip')))) continue; if (t === tip || (t.tagName && t.tagName.toLowerCase() === 'line')) continue; fig._occ = null; break; }
+    }).observe(fig, { childList: true, subtree: true, attributes: true, attributeFilter: ['d', 'height', 'width', 'x', 'y', 'visibility'] });
+    let busy = false;
+    new MutationObserver(() => {
+      if (busy) return;
+      if (tip._pl === tip.style.left + ',' + tip.style.top && tip.style.display !== 'none') return;
+      busy = true; try { place(tip); } finally { busy = false; }
+    }).observe(tip, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
+  }
+  const scan = () => document.querySelectorAll('.fig>.tip').forEach(hook);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  new MutationObserver(scan).observe(document.documentElement, { childList: true });
+})();
+
+</script>
+<script>
+// EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
+//  • kesikli dikey + yatay imleç, sol eksende imlecin hizasındaki değer etiketi
+//  • fare tekerleği: imlecin altındaki tarih sabit kalacak şekilde yakınlaştır / uzaklaştır
+//  • basılı tutup sürükleme: aralığı yatayda kaydır (sürüklemeden tıklama sayfanın kendi tıklamasıdır)
+// Sayfaların ortak yapısına dayanır: #from/#to tarih kutuları (change → onInput), grafikteki görünmez
+// üst katman (rect #hov / .hov) ve sayfanın kendi dikey imleç çizgisi (line #hx / .hx). Kendi imleci olan
+// sayfalar (#ch) hariç tutulur.
+(function(){
+  const st=document.createElement('style');
+  st.textContent='svg line#hx,svg line.hx{stroke:var(--mut);stroke-width:1px;stroke-dasharray:3 3}svg rect#hov,svg rect.hov{cursor:crosshair!important}';
+  document.head.appendChild(st);
+  const NS='http://www.w3.org/2000/svg',DAY=864e5;
+  const isOv=el=>el&&el.tagName==='rect'&&(el.id==='hov'||el.classList.contains('hov'))&&!el.ownerSVGElement.querySelector('#ch');
+  const num=s=>{s=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/[^0-9,.\-]/g,'');if(!/\d/.test(s))return NaN;return parseFloat(s.replace(/\./g,'').replace(',','.'))};
+  const geo=ov=>({x:+ov.getAttribute('x'),y:+ov.getAttribute('y'),w:+ov.getAttribute('width'),h:+ov.getAttribute('height')});
+  // Sol eksen ölçeği: eksen etiketlerinden (text-anchor=end, çizim alanının solunda) doğrusal ölçek çıkarılır
+  function scale(svg,g){const t=[];for(const e of svg.querySelectorAll('text[text-anchor="end"]')){const x=+e.getAttribute('x');if(!(x<=g.x))continue;const v=num(e.textContent),y=+e.getAttribute('y');if(isFinite(v)&&isFinite(y))t.push([y-4,v,e.textContent])}
+    if(t.length<2)return null;t.sort((a,b)=>a[0]-b[0]);const a=t[0],b=t[t.length-1];if(a[0]===b[0]||a[1]===b[1])return null;
+    const dec=Math.max(...t.map(q=>{const m=/,(\d+)/.exec(q[2]);return m?m[1].length:0}));return {f:py=>a[1]+(py-a[0])*(b[1]-a[1])/(b[0]-a[0]),dec:Math.min(dec+1,3),pct:/%/.test(a[2])}}
+  function cross(svg){let c=svg.querySelector('g.ckx');if(c)return c;c=document.createElementNS(NS,'g');c.setAttribute('class','ckx');c.setAttribute('pointer-events','none');
+    c.innerHTML='<line class="cky" stroke-width="1" stroke-dasharray="3 3"/><rect class="ckb" x="0" height="16" rx="2"/><text class="ckt" text-anchor="end" font-size="11"></text>';svg.appendChild(c);return c}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function move(ov,e){const svg=ov.ownerSVGElement,g=geo(ov),r=svg.getBoundingClientRect(),py=e.clientY-r.top;const c=cross(svg);
+    if(py<g.y||py>g.y+g.h){c.setAttribute('visibility','hidden');return}c.setAttribute('visibility','visible');
+    const l=c.querySelector('.cky'),b=c.querySelector('.ckb'),t=c.querySelector('.ckt');l.setAttribute('x1',g.x);l.setAttribute('x2',g.x+g.w);l.setAttribute('y1',py);l.setAttribute('y2',py);l.setAttribute('stroke',css('--mut'));
+    const s=scale(svg,g);if(!s||g.x<20){b.setAttribute('visibility','hidden');t.textContent='';return}
+    b.setAttribute('visibility','visible');b.setAttribute('width',g.x-2);b.setAttribute('y',py-8);b.setAttribute('fill',css('--ink'));
+    t.setAttribute('x',g.x-6);t.setAttribute('y',py+4);t.setAttribute('fill',css('--bg'));t.textContent=s.f(py).toLocaleString('tr-TR',{minimumFractionDigits:s.dec,maximumFractionDigits:s.dec})+(s.pct?'%':'')}
+  function hide(svg){const c=svg&&svg.querySelector('g.ckx');if(c)c.setAttribute('visibility','hidden')}
+  // Tarih kutuları: date (YYYY-MM-DD) ya da month (YYYY-MM)
+  const F=()=>document.getElementById('from'),T=()=>document.getElementById('to');
+  const rd=(el,end)=>{const v=el.value;if(!v)return NaN;if(el.type==='month'){const [y,m]=v.split('-').map(Number);return end?Date.UTC(y,m,1)-DAY:Date.UTC(y,m-1,1)}return Date.parse(v+'T00:00:00Z')};
+  const wr=(el,t)=>{const d=new Date(t).toISOString();el.value=el.type==='month'?d.slice(0,7):d.slice(0,10)};
+  function cur(){const f=F(),t=T();if(!f||!t)return null;const a=rd(f),b=rd(t,true);if(isNaN(a)||isNaN(b))return null;
+    const lo=f.min?rd({value:f.min,type:f.type}):-Infinity;const now=new Date();const hi=Math.max(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),b);
+    return {a,b,lo,hi,month:f.type==='month'}}
+  function apply(a,b,R){const span=b-a;if(a<R.lo){a=R.lo;b=Math.min(a+span,R.hi)}if(b>R.hi){b=R.hi;a=Math.max(b-span,R.lo)}
+    const f=F(),t=T();const fa=f.value,tb=t.value;wr(f,a);wr(t,b);if(f.value!==fa||t.value!==tb)f.dispatchEvent(new Event('change'))}
+  const frac=(ov,cx)=>{const g=geo(ov),r=ov.ownerSVGElement.getBoundingClientRect();return Math.min(1,Math.max(0,(cx-r.left-g.x)/g.w))};
+  let raf=0;
+  document.addEventListener('wheel',e=>{const ov=e.target;if(!isOv(ov))return;const R=cur();if(!R)return;e.preventDefault();if(raf)return;
+    const k=e.deltaY>0?1.25:0.8,span=R.b-R.a,minS=R.month?150*DAY:20*DAY;let ns=Math.max(minS,span*k);ns=Math.min(ns,R.hi-R.lo);if(Math.abs(ns-span)<DAY)return;
+    const f=frac(ov,e.clientX),anc=R.a+f*span;raf=requestAnimationFrame(()=>{raf=0;apply(anc-f*ns,anc-f*ns+ns,R)})},{passive:false});
+  let drag=null,justDragged=false;
+  document.addEventListener('mousedown',e=>{if(e.button!==0||!isOv(e.target))return;const R=cur();if(!R)return;e.preventDefault();drag={x:e.clientX,R,w:geo(e.target).w,moved:false,svg:e.target.ownerSVGElement}});
+  window.addEventListener('mousemove',e=>{if(isOv(e.target))move(e.target,e);else if(!drag){const s=e.target&&e.target.closest&&e.target.closest('svg');if(!s||!s.querySelector('g.ckx'))document.querySelectorAll('g.ckx').forEach(c=>c.setAttribute('visibility','hidden'))}
+    if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved||raf)return;
+    const R=drag.R,sh=-dx/drag.w*(R.b-R.a);raf=requestAnimationFrame(()=>{raf=0;if(drag)apply(R.a+sh,R.b+sh,R)})});
+  window.addEventListener('mouseup',()=>{if(!drag)return;justDragged=drag.moved;drag=null;if(justDragged)setTimeout(()=>justDragged=false,0)});
+  document.addEventListener('click',e=>{if(justDragged&&isOv(e.target)){e.stopPropagation();e.preventDefault();justDragged=false}},true);
+  document.addEventListener('mouseout',e=>{if(isOv(e.target)&&!(e.relatedTarget&&isOv(e.relatedTarget)))hide(e.target.ownerSVGElement)});
+})();
+
+</script>
+<script>
+{
+const SERVER='TCMB MCP',TOOL='get_series_data';
+const S={tot:'TP.AB.TOPLAM',gold:'TP.AB.C1',fx:'TP.AB.C2'};
+const MIN=new Date(Date.UTC(1987,11,25));
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A13:'TP.AB.A13',usd:'TP.DK.USD.A.YTL'};const ALL={...S,...NS};
+const data={tot:new Map(),gold:new Map(),fx:new Map(),A02:new Map(),A10:new Map(),A13:new Map(),usd:new Map()};let mode='brut';
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+const mr=v=>nf.format(v/1000);
+const iso=d=>d.toISOString().slice(0,10);
+const today=new Date();today.setUTCHours(0,0,0,0);
+let sel=null,selOff=true,rA=null,rB=null,pxArr=[];const px=new Map();let range={from:null,to:null},preset='ytd',loadedFrom=null,errors=0;
+
+function parseDate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
+function strings(x,out=[]){if(typeof x==='string')out.push(x);else if(Array.isArray(x))x.forEach(y=>strings(y,out));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strings(y,out));return out}
+function rowsOf(payload,key){
+  const res=[];const col=key.replace(/\./g,'_');
+  const walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object'){const t=x.Tarih??x.tarih??x.date;const v=x[col]??x[key];if(t!=null&&v!=null){const d=parseDate(String(t)),n=parseFloat(v);if(d!=null&&isFinite(n))res.push([d,n])}else Object.values(x).forEach(walk)}};
+  walk(payload);
+  if(!res.length)for(const s of strings(payload))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=parseDate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))res.push([d,n])}
+  return res;
+}
+
+// Net rezerv (kullanıcı kararı 11.12.2026): kamu ve diğer döviz mevduatı (A13) yükümlülük sayılmaz → (A02 − (A10 − A13)) / (USD/TL × 1000)
+function netSeries(){const ds=[...data.A02.keys()].sort((a,b)=>a-b);const out=[];for(const d of ds){if(d>today.getTime())continue;const A=data.A02.get(d),L0=data.A10.get(d),K13=data.A13.get(d),k=data.usd.get(d);if(A==null||L0==null||K13==null||!k)continue;const Lb=L0-K13;const a=A/k/1000,l=Lb/k/1000;out.push({d,a,l,n:a-l})}return out}
+function curSeries(){return mode==='net'?netSeries():series()}
+function series(){const ds=[...data.tot.keys()].sort((a,b)=>a-b);return ds.map(d=>({d,t:data.tot.get(d),g:data.gold.get(d),f:data.fx.get(d)})).filter(r=>r.g!=null&&r.f!=null)}
+function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
+function windows(arr){
+  const L=arr[arr.length-1],d=new Date(L.d);
+  const m1=new Date(d);m1.setUTCMonth(m1.getUTCMonth()-1);
+  const y1=new Date(d);y1.setUTCFullYear(y1.getUTCFullYear()-1);
+  return [['1W','1W · 1 hafta',arr[arr.length-2]],['1M','1M · 1 ay',refAt(arr,m1.getTime())],['YTD','YTD · yılbaşından beri',refAt(arr,Date.UTC(d.getUTCFullYear()-1,11,31))],['1Y','1Y · 1 yıl',refAt(arr,y1.getTime())]];
+}
+function chg(now,ref){if(ref==null||now==null)return null;return{a:now-ref,p:(now/ref-1)*100}}
+function cls(c){return !c?'fl':c.a>0?'up':c.a<0?'dn':'fl'}
+function sign(v){return (v>0?'+':v<0?'−':'')}
+function fmtA(c){return c?sign(c.a)+mr(Math.abs(c.a)):'—'}
+function fmtP(c){return c?sign(c.p)+'%'+pf.format(Math.abs(c.p)):'—'}
+
+function render(){if(mode==='net'){renderNet();return}
+  const all=series();
+  if(!all.length)return;
+  const L=all[all.length-1],W=windows(all);
+  $('tot').firstChild.nodeValue=mr(L.t)+' ';
+  $('last').textContent='Son veri: '+df.format(new Date(L.d))+' (Cuma)';
+  if($('chips'))$('chips').innerHTML=W.map(([k,lab,r])=>{const c=chg(L.t,r&&r.t);return `<div class="chip"><b>${lab}</b><div class="v ${cls(c)}">${fmtA(c)}</div><div class="p ${cls(c)}">${fmtP(c)}</div></div>`}).join('');
+  const from=range.from??(L.d-365*864e5),to=range.to??L.d;
+  const a0=refAt(all,from)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
+  rA=a0;rB=view[view.length-1];draw(view);renderPie();
+  const a=a0,b=view[view.length-1];
+  $('rng').textContent=view.length>=1&&a?`Grafik ve değişim: ${df.format(new Date(a.d))} – ${df.format(new Date(b.d))} · ilk çubuk başlangıç (referans) haftasıdır`:'Seçili aralıkta veri yok.';
+  const parts=[['Altın','g','--gold'],['Döviz','f','--fx']];
+  if($('cards'))$('cards').innerHTML=parts.map(([n,k,c])=>{const sh=L[k]/L.t*100;const rows=W.map(([kk,lab,r])=>{const x=chg(L[k],r&&r[k]);return `<tr><td>${lab}</td><td class="${cls(x)}">${fmtA(x)}</td><td class="${cls(x)}">${fmtP(x)}</td></tr>`}).join('');
+    const sx=view.length&&a?chg(b[k],a[k]):null;
+    return `<div class="card" style="--c:var(${c})"><h2>${n}<span>(%${pf.format(sh)})</span></h2><div class="val">${mr(L[k])} <small style="font-size:.45em;color:var(--mut);font-weight:500">mr $</small></div><div class="share"><div style="width:${sh.toFixed(1)}%"></div></div><table><tr><th>Pencere</th><th>mr $</th><th>%</th></tr>${rows}<tr><td>Seçili aralık</td><td class="${cls(sx)}">${fmtA(sx)}</td><td class="${cls(sx)}">${fmtP(sx)}</td></tr></table></div>`}).join('');
+  const lines=[['Toplam','t'],['Altın','g'],['Döviz','f']];
+  const head=`<tr><th></th><th>Son</th>${W.map(w=>`<th>${w[0]}</th>`).join('')}<th>Seçili aralık</th><th>Altın payı değişimi</th></tr>`;
+  if($('tbl'))$('tbl').innerHTML=head+lines.map(([n,k])=>{const cells=W.map(([kk,lab,r])=>{const x=chg(L[k],r&&r[k]);return `<td class="${cls(x)}">${fmtA(x)}<br><small>${fmtP(x)}</small></td>`}).join('');const sx=view.length&&a?chg(b[k],a[k]):null;
+    let shc='';if(k==='g'&&view.length&&a){const d=(b.g/b.t-a.g/a.t)*100;shc=`<td class="${d>0?'up':d<0?'dn':'fl'}">${sign(d)}${pf.format(Math.abs(d))} puan</td>`}else shc='<td></td>';
+    return `<tr><td><b>${n}</b></td><td>${mr(L[k])}${k==='t'?'':`<br><small>(%${pf.format(L[k]/L.t*100)})</small>`}</td>${cells}<td class="${cls(sx)}">${fmtA(sx)}<br><small>${fmtP(sx)}</small></td>${shc}</tr>`}).join('');
+}
+
+const svg=$('svg'),tip=$('tip');let cur=[];
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function draw(view){
+  cur=view;const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;
+  const narrow=Wd<520,m={l:narrow?34:48,r:12,t:10,b:28},w=Wd-m.l-m.r,h=H-m.t-m.b;
+  if(!view.length){svg.innerHTML='';return}
+  const x0=view[0].d-3.5*864e5,x1=Math.max(view[view.length-1].d+3.5*864e5,x0+120*864e5),ymax=Math.max(...view.map(r=>r.g+r.f,r=>r.t))*1.08;
+  const X=d=>m.l+(d-x0)/(x1-x0||1)*w,Y=v=>m.t+h-v/ymax*h;
+  const area=(lo,hi)=>'M'+view.map(r=>X(r.d)+','+Y(hi(r))).join('L')+'L'+view.slice().reverse().map(r=>X(r.d)+','+Y(lo(r))).join('L')+'Z';
+  const step=niceStep(ymax/1000,narrow?4:6)*1000;let g='';
+  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${Math.round(v/1000)}</text>`;
+  const spanY=(x1-x0)/(365*864e5);const ticks=[];const s=new Date(x0);
+  if(spanY>2){const k=Math.max(1,Math.ceil(spanY/(narrow?4:8)));for(let y=s.getUTCFullYear()+1;Date.UTC(y,0,1)<=x1;y++)if(y%k===0)ticks.push([Date.UTC(y,0,1),String(y)])}
+  else{const k=spanY>1?3:spanY>.5?2:1;let d=new Date(Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+1,1));while(d.getTime()<=x1){if(d.getUTCMonth()%k===0)ticks.push([d.getTime(),d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})]);d.setUTCMonth(d.getUTCMonth()+1)}}
+  for(const [t,l] of ticks)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${l}</text>`;
+  const bw=Math.min(16,Math.max(1,(w*7*864e5/(x1-x0))*0.72)),gc=css('--gold'),fc=css('--fx');let bars='';
+  for(const r of view){const bx=X(r.d)-bw/2;bars+=`<rect x="${bx}" y="${Y(r.g)}" width="${bw}" height="${Y(0)-Y(r.g)}" fill="${gc}"/><rect x="${bx}" y="${Y(r.g+r.f)}" width="${bw}" height="${Y(r.g)-Y(r.g+r.f)}" fill="${fc}"/>`}
+  const sr=selOff?null:view.find(r=>r.d===sel);if(sr)bars+=`<rect x="${X(sr.d)-bw/2-2}" y="${Y(sr.g)-2}" width="${bw+4}" height="${Y(0)-Y(sr.g)+2}" fill="none" stroke="${css('--red')}" stroke-width="2"/>`;
+  g+=bars;
+  g+=`<path d="${smooth(view.map(r=>[X(r.d),Y(r.g+r.f)]))}" fill="none" stroke="${css('--red')}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;
+  const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const move=e=>{const r=svg.getBoundingClientRect();const px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const t=x0+(px-m.l)/w*(x1-x0);let best=view[0];for(const q of view)if(Math.abs(q.d-t)<Math.abs(best.d-t))best=q;const bx=X(best.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${df.format(new Date(best.d))}</b><br>Toplam: <b>${mr(best.g+best.f)}</b> mr $<br>Altın: ${mr(best.g)} (%${pf.format(best.g/(best.g+best.f)*100)})<br>Döviz: ${mr(best.f)} (%${pf.format(best.f/(best.g+best.f)*100)})<br><span style="color:var(--mut)">Tıklayın: haftalık ayrıştırma</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(bx+12,0),Wd-tw)+'px';if(bx+12+tw>Wd)tip.style.left=Math.max(bx-tw-12,0)+'px';tip.style.top='12px'};
+  const pick=e=>{const r=svg.getBoundingClientRect();const px_=(e.changedTouches?e.changedTouches[0].clientX:e.clientX)-r.left;const t=x0+(px_-m.l)/w*(x1-x0);let best=view[0];for(const q of view)if(Math.abs(q.d-t)<Math.abs(best.d-t))best=q;if(sel===best.d&&!selOff){selOff=true;sel=null}else{sel=best.d;selOff=false}renderPie();draw(cur)};
+  hov.addEventListener('click',pick);
+  hov.addEventListener('mousemove',move);hov.addEventListener('touchmove',move,{passive:true});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+}
+function priceAt(d){let lo=0,hi=pxArr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(pxArr[m][0]<=d){ans=pxArr[m];lo=m+1}else hi=m-1}return ans&&d-ans[0]<=6*864e5?ans[1]:null}
+function pe_(a,b,P0,P1){return a.g/P0*(P1-P0)}
+function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const lg=a1-a0>Math.PI?1:0;const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(ri,a1),[x3,y3]=p(ri,a0);return `M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${lg} 0 ${x3},${y3}Z`}
+function renderPie(){if(mode==='net'){renderNetPie();return}
+  const el=$('pie'),all=series();if(!all.length)return;
+  let A,B,title;
+  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML=`<h3>Haftalık rezerv değişimi</h3><div class="dt">Önceki hafta verisi yok.</div>`;return}A=all[i-1];B=all[i];title='Haftalık rezerv değişimi'}
+  else{A=rA;B=rB;title='Seçili aralıkta rezerv değişimi'}
+  if(!A||!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Seçili aralıkta veri yok.</div>`;return}
+  const head=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>`;
+  const ia=all.findIndex(r=>r.d===A.d),ib=all.findIndex(r=>r.d===B.d);
+  let pe=0,qe=0,miss=false;
+  for(let k=ia+1;k<=ib;k++){const P0=priceAt(all[k-1].d),P1=priceAt(all[k].d);if(P0==null||P1==null){miss=true;break}const Q0=all[k-1].g/P0,Q1=all[k].g/P1;pe+=Q0*(P1-P0);qe+=(Q1-Q0)*P1}
+  if(ib<=ia){el.innerHTML=head+`<p class="hint">Karşılaştırılacak hafta yok.</p>`;return}
+  if(miss){el.innerHTML=head+`<p class="hint">${pxArr.length?'Bu dönemin bir kısmı için altın fiyatı yok. Fiyat verisi Temmuz 2018\'de başlıyor.':'Altın fiyatı yükleniyor…'}</p>`;return}
+  const PA=priceAt(A.d),PB=priceAt(B.d),dT=(B.g+B.f)-(A.g+A.f),fx=B.f-A.f;
+  const parts=[['Altın fiyat etkisi',pe,css('--gold')],['Altın miktar değişimi',qe,css('--red')],['Döviz değişimi',fx,css('--fx')]];
+  const den=parts.reduce((s,p)=>s+Math.abs(p[1]),0);const R=86,ri=52,c=90;let pie='',ang=0;
+  if(!den)pie=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${css('--line')}" stroke-width="${R-ri}"/>`;
+  else for(const [n,v,k] of parts){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
+  pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Brüt</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sign(dT)}${mr(Math.abs(dT))}</text>`;
+  const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sign(v)}${mr(Math.abs(v))}</td></tr>`;
+  const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Brüt rezerv değişimi</td><td class="${dT>0?'up':dT<0?'dn':'fl'}">${sign(dT)}${mr(Math.abs(dT))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
+  const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}),uf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+  el.innerHTML=head+`<div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Brüt rezerv değişiminin altın fiyat etkisi, altın miktar değişimi ve döviz değişimine ayrışması">${pie}</svg>${side}</div>
+  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Altın fiyatı ($/ons)</td><td>${uf.format(PA)}</td><td>${uf.format(PB)}</td></tr><tr><td>Altın miktarı (mn ons)</td><td>${of.format(A.g/PA)}</td><td>${of.format(B.g/PB)}</td></tr></table>
+  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Miktar değişimi: net satış/alım, altın swapları, altın zorunlu karşılıklar vb.</p>`;
+}
+function smooth(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');const n=p.length,dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/(dx[i]||1)}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+  let d='M'+p[0][0]+','+p[0][1];for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${p[i][0]+h},${p[i][1]+t[i]*h} ${p[i+1][0]-h},${p[i+1][1]-t[i+1]*h} ${p[i+1][0]},${p[i+1][1]}`}return d}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+const ro=new ResizeObserver(()=>mode==='net'?drawNet(cur):draw(cur));ro.observe(svg);
+
+function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
+  const all=curSeries();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
+  if(y==='all')d.setTime(MIN.getTime());else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  const f=d.getTime();selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(new Date(f));$('to').value=iso(new Date(end));ensure(f);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{setPreset(b.dataset.y);rSave()});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render();rSave()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Tarih aralığı hafızası ve Brüt/Net rezerv sekmeleri arasında eşitleme (kullanıcı isteği 11.12.2026):
+// kullanıcının seçtiği aralık (hazır düğme ya da özel tarih) tarayıcıda saklanır; sayfaya dönünce ve diğer sekmede aynısı açılır.
+// Sekme bağlantısına da #r=… olarak eklenir (artifact'ler ayrı sayfa olduğundan).
+const RK='evds.rezerv.aralik';
+function rState(){return {p:preset||null,f:$('from').value,t:$('to').value}}
+function rSave(){try{localStorage.setItem(RK,JSON.stringify(rState()))}catch(e){}}
+function rLoad(){let s=null;try{const h=new URLSearchParams(location.hash.slice(1)).get('r');if(h)s=JSON.parse(h)}catch(e){}
+  if(!s)try{s=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}return s}
+function rStart(){const s=rLoad();
+  if(s&&s.p&&document.querySelector('#presets button[data-y="'+s.p+'"]')){setPreset(s.p);return}
+  if(s&&s.f&&s.t&&!isNaN(Date.parse(s.f))&&!isNaN(Date.parse(s.t))){$('from').value=s.f;$('to').value=s.t;onInput();return}
+  setPreset('ytd')}
+for(const a of document.querySelectorAll('.vtabs a'))a.addEventListener('click',()=>{try{const u=a.getAttribute('href').split('#')[0];a.setAttribute('href',u+'#r='+encodeURIComponent(JSON.stringify(rState())))}catch(e){}});
+
+
+const LEG={brut:'<span><i style="background:var(--gold)"></i>Altın</span><span><i style="background:var(--fx)"></i>Döviz</span><span><i style="background:var(--red);height:3px;vertical-align:3px"></i>Toplam</span>',
+ net:'<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>'};
+function setMode(m){if(m===mode)return;mode=m;for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.m===m));
+  $('ttl').textContent=m==='net'?'TCMB net rezervleri':'TCMB brüt rezervleri';
+  $('sub').textContent=m==='net'?'Analitik bilançoya göre dış varlıklar eksi döviz yükümlülükleri (kamu döviz mevduatı hariç) · haftalık (Cuma) · milyar ABD doları':'Haftalık resmi rezerv varlıkları, altın ve döviz kırılımıyla · milyar ABD doları';
+  $('legend').innerHTML=LEG[m];$('svg').setAttribute('aria-label',m==='net'?'Seçili aralıkta haftalık net rezerv çubuk grafiği':'Seçili aralıkta haftalık altın ve döviz rezervlerinin yığılmış çubuk grafiği ve toplam rezerv çizgisi');
+  tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()}
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>setMode(b.dataset.m));
+function renderNet(){
+  const all=netSeries();if(!all.length){$('tot').firstChild.nodeValue='— ';$('last').textContent='Net rezerv verisi yükleniyor…';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi</h3><div class="dt">Veri yükleniyor…</div>';return}
+  const L=all[all.length-1];
+  $('tot').firstChild.nodeValue=(L.n<0?'−':'')+mr(Math.abs(L.n))+' ';
+  $('last').textContent='Son veri: '+df.format(new Date(L.d))+' (Cuma)';
+  const from=range.from??(L.d-365*864e5),to=range.to??L.d;
+  const a0=refAt(all,from)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
+  rA=a0;rB=view[view.length-1];drawNet(view);renderNetPie();
+  $('rng').textContent=view.length&&a0?`Grafik ve değişim: ${df.format(new Date(a0.d))} – ${df.format(new Date(rB.d))} · ilk çubuk başlangıç (referans) haftasıdır`:'Seçili aralıkta veri yok.';
+}
+function drawNet(view){
+  cur=view;const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;
+  const narrow=Wd<520,m={l:narrow?34:48,r:12,t:10,b:28},w=Wd-m.l-m.r,h=H-m.t-m.b;
+  if(!view.length){svg.innerHTML='';return}
+  const x0=view[0].d-3.5*864e5,x1=Math.max(view[view.length-1].d+3.5*864e5,x0+120*864e5);
+  let ymax=Math.max(0,...view.map(r=>r.n)),ymin=Math.min(0,...view.map(r=>r.n));const sp=(ymax-ymin)||1000;ymax+=sp*.08;if(ymin<0)ymin-=sp*.08;
+  const X=d=>m.l+(d-x0)/(x1-x0||1)*w,Y=v=>m.t+(ymax-v)/(ymax-ymin)*h;
+  const step=niceStep((ymax-ymin)/1000,narrow?4:6)*1000;let g='';
+  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${Math.round(v/1000)}</text>`;
+  const spanY=(x1-x0)/(365*864e5);const ticks=[];const s0=new Date(x0);
+  if(spanY>2){const k=Math.max(1,Math.ceil(spanY/(narrow?4:8)));for(let y=s0.getUTCFullYear()+1;Date.UTC(y,0,1)<=x1;y++)if(y%k===0)ticks.push([Date.UTC(y,0,1),String(y)])}
+  else{const k=spanY>1?3:spanY>.5?2:1;let d=new Date(Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth()+1,1));while(d.getTime()<=x1){if(d.getUTCMonth()%k===0)ticks.push([d.getTime(),d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})]);d.setUTCMonth(d.getUTCMonth()+1)}}
+  for(const [t,l] of ticks)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${l}</text>`;
+  const bw=Math.min(16,Math.max(1,(w*7*864e5/(x1-x0))*0.72)),pc=css('--fx'),nc=css('--red');
+  for(const r of view){const y1=Y(Math.max(0,r.n)),y2=Y(Math.min(0,r.n));g+=`<rect x="${X(r.d)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${r.n<0?nc:pc}"/>`}
+  const sr=selOff?null:view.find(r=>r.d===sel);if(sr){const y1=Y(Math.max(0,sr.n)),y2=Y(Math.min(0,sr.n));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${y2-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="${ymin<0?2:1}"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;
+  const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;const t=x0+(p-m.l)/w*(x1-x0);let b=view[0];for(const q of view)if(Math.abs(q.d-t)<Math.abs(b.d-t))b=q;return b};
+  const f=v=>(v<0?'−':'')+mr(Math.abs(v));
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Net rezerv: <b>${f(b.n)}</b> mr $<br><span style="color:var(--mut)">Tıklayın: haftalık ayrıştırma</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>Wd?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderNetPie();drawNet(cur)});
+}
+function renderNetPie(){
+  const el=$('pie'),all=netSeries();if(!all.length)return;let A,B,title;
+  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML='<h3>Haftalık net rezerv değişimi</h3><div class="dt">Önceki hafta verisi yok.</div>';return}A=all[i-1];B=all[i];title='Haftalık net rezerv değişimi'}
+  else{A=rA;B=rB;title='Seçili aralıkta net rezerv değişimi'}
+  if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak hafta yok.</div>`;return}
+  const da=B.a-A.a,dl=-(B.l-A.l),dn=B.n-A.n;
+  const parts=[['Dış varlıklardaki değişim',da,css('--fx')],['Döviz yükümlülüklerindeki değişim (−)',dl,css('--gold')]];
+  const den=Math.abs(da)+Math.abs(dl);const R=86,ri=52,c=90;let pie='',ang=0;
+  if(!den)pie=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${css('--line')}" stroke-width="${R-ri}"/>`;
+  else for(const [n,v,k] of parts){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
+  pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Net</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sign(dn)}${mr(Math.abs(dn))}</text>`;
+  const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sign(v)}${mr(Math.abs(v))}</td></tr>`;
+  const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Net rezerv değişimi</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sign(dn)}${mr(Math.abs(dn))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
+  const f=v=>(v<0?'−':'')+mr(Math.abs(v));
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Net rezerv değişiminin dış varlıklar ve döviz yükümlülüklerine ayrışması">${pie}</svg>${side}</div>
+  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${mr(A.a)}</td><td>${mr(B.a)}</td></tr><tr><td>Döviz yükümlülükleri (kamu döviz mevduatı hariç)</td><td>${mr(A.l)}</td><td>${mr(B.l)}</td></tr><tr><td><b>Net rezerv</b></td><td><b>${f(A.n)}</b></td><td><b>${f(B.n)}</b></td></tr></table>
+  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Yükümlülük artışı net rezervi azalttığı için eksi işaretle gösterilir. Kaynak: analitik bilanço TP.AB.A02, TP.AB.A10; kur TP.DK.USD.A.YTL.</p>`;
+}
+
+// Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
+let mcp=null;const pending=new Set();
+// Haftalık gözlemler en yakın Cuma'ya oturtulur (kullanıcı 11.12.2026: başlangıç 28.08 seçilince sağ kutuda 22.08 görünüyordu — artifact'te haftalık tarih etiketleri Cuma'dan kayık geliyordu)
+function snapFri(d){const w=new Date(d).getUTCDay();let k=5-w;if(k>3)k-=7;if(k<-3)k+=7;return d+k*864e5}
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function watch(key,s,e){
+  const tag=key+iso(s);pending.add(tag);
+  const inp={series_code:ALL[key],start_date:iso(s),end_date:iso(e),full_data:true};if(NS[key]){inp.frequency='3';inp.aggregation='last'}
+  mcp.watchTool(SERVER,TOOL,inp,ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload,ALL[key]))data[key].set(snapFri(d),v);pending.delete(tag);
+      if(preset!=null&&preset!==0&&range.to==null){}
+      status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+      if(range.to==null){const a=curSeries();if(a.length)rStart();}else render()}
+    else if(ev.type==='error'){pending.delete(tag);errors++;status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor')+'. Sayfayı yenileyin ya da TCMB bağlantınızı kontrol edin.',true)}
+  });
+}
+function watchPx(s,e){const tag='px'+iso(s);pending.add(tag);
+  mcp.watchTool(SERVER,TOOL,{series_code:'TP.ALTINPIYASA.KAP03',start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload,'TP.ALTINPIYASA.KAP03'))px.set(d,v);pxArr=[...px.entries()].sort((a,b)=>a[0]-b[0]);pending.delete(tag);if(!pending.size)status('Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));renderPie()}
+    else if(ev.type==='error'){pending.delete(tag);status('Altın fiyatı yüklenemedi: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}
+function ensure(from){
+  if(!mcp||loadedFrom==null)return;
+  while(loadedFrom>from&&loadedFrom>MIN.getTime()){const e=new Date(loadedFrom-864e5);const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-15);const st=s<MIN?MIN:s;for(const k in ALL)watch(k,st,e);loadedFrom=st.getTime()}
+}
+(async()=>{
+  status('EVDS bağlantısı kuruluyor…');
+  try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
+  if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor; Claude içinde açıp TCMB bağlantısına izin verin.',true);return}
+  const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-15);
+  for(const k in ALL)watch(k,s,today);loadedFrom=s.getTime();
+  for(let y=2018;y<=today.getUTCFullYear();y+=3){const a=new Date(Date.UTC(y,6,1)),b=new Date(Date.UTC(y+3,5,30));watchPx(a,b>today?today:b)}
+})();
+}
+</script>
+</body>
+</html>
