@@ -73,3 +73,41 @@ for page, (loader_file, _) in PAGES.items():
     assert (not loader_file or "watchTool" in html) and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
     open(os.path.join(ROOT, "artifact", page + ".html"), "w", encoding="utf-8").write(html)
     print(f"artifact/{page}.html yazıldı")
+
+# Birleşik Rezerv artifact'i (kullanıcı isteği 11.12.2026): Brüt rezerv ve Net rezerv sayfaları tek artifact'te,
+# her biri aynı kökenli srcdoc iframe'de; sekme tıklaması sayfa değiştirmeden görünümü değiştirir, tarih aralığı
+# ortak localStorage'dan (evds.rezerv.aralik) uygulanır (window.__rApply). Diğer menü bağlantıları üst belgeden açılır.
+# Çıktı: artifact/rezerv-birlesik.html → Rezerv artifact'ine (A7nL…) yayımlanır. Geri dönüş: yedek/oncesi-birlestirme/.
+import json as _json
+_r = open(os.path.join(ROOT, "artifact", "rezerv.html"), encoding="utf-8").read()
+_k = open(os.path.join(ROOT, "artifact", "kaynak.html"), encoding="utf-8").read()
+_enc = lambda s: _json.dumps(s, ensure_ascii=False).replace("</", "<\\/")
+_wrap = """<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezerv · EVDS Pano</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}@media (prefers-color-scheme:dark){html,body{background:#0e0e0e}}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}iframe.on{display:block}</style></head>
+<body><iframe id="f-rezerv" class="on" title="Brüt rezerv"></iframe><iframe id="f-kaynak" title="Net rezerv"></iframe>
+<script>
+(()=>{
+const P={rezerv:__R__,kaynak:__K__};
+const ID={rezerv:'A7nL8d26HsA2VptJCKMDS5',kaynak:'HtQNrqBE3Bre4y2wbVEa5h'};
+const INJ='<script>try{if(!window.claude&&parent.claude)window.claude=parent.claude}catch(e){}<\\/script>';
+const made={};
+function make(id){if(made[id])return;made[id]=true;const f=document.getElementById('f-'+id);
+  f.addEventListener('load',()=>hook(id,f));f.srcdoc=P[id].replace(/<head>/i,'<head>'+INJ)}
+function show(id){for(const k in ID)document.getElementById('f-'+k).classList.toggle('on',k===id);
+  if(!made[id])make(id);else{try{const w=document.getElementById('f-'+id).contentWindow;w.__rApply&&w.__rApply()}catch(e){}}
+  document.title=(id==='kaynak'?'Net rezerv':'Brüt rezerv')+' · EVDS Pano'}
+function hook(id,f){const d=f.contentDocument;if(!d)return;
+  d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+    const tgt=Object.keys(ID).find(k=>h.includes(ID[k]));
+    if(tgt&&a.closest('.vtabs')){e.preventDefault();e.stopImmediatePropagation();if(tgt!==id)show(tgt);return}
+    if(tgt===id){e.preventDefault();return}
+    if(/^https?:/.test(h)){e.preventDefault();const b=document.createElement('a');b.href=h.split('#')[0];if(a.target)b.target=a.target;document.body.appendChild(b);b.click();b.remove()}
+  },true)}
+make('rezerv');
+})();
+</script></body></html>"""
+open(os.path.join(ROOT, "artifact", "rezerv-birlesik.html"), "w", encoding="utf-8").write(_wrap.replace("__R__", _enc(_r)).replace("__K__", _enc(_k)))
+print("artifact/rezerv-birlesik.html yazıldı")

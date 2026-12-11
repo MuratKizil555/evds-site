@@ -466,6 +466,7 @@ function rStart(){const s=rLoad();
   if(s&&s.p&&document.querySelector('#presets button[data-y="'+s.p+'"]')){setPreset(s.p);return}
   if(s&&s.f&&s.t&&!isNaN(Date.parse(s.f))&&!isNaN(Date.parse(s.t))){$('from').value=s.f;$('to').value=s.t;onInput();return}
   setPreset('ytd')}
+window.__rApply=rStart; // birleşik artifact: sekme değişince ortak aralığı uygula
 for(const a of document.querySelectorAll('.vtabs a'))a.addEventListener('click',()=>{try{const u=a.getAttribute('href').split('#')[0];a.setAttribute('href',u+'#r='+encodeURIComponent(JSON.stringify(rState())))}catch(e){}});
 
 
