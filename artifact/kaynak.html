@@ -342,7 +342,7 @@ const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'nu
 const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let freq='d',swx=false,vw='c',range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
+let freq='d',swx=false,vw='c',usr=false,range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
@@ -371,12 +371,19 @@ function rows(){const out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);
 function subTxt(){return 'TCMB analitik bilançosu: dış varlıklar eksi dış yükümlülükler ve bankalar döviz mevduatı (kamu döviz mevduatı düşülmez)'+(swx?', eksi yurt içi net swap stoku ve yabancı merkez bankalarıyla swaplar':'')+' · '+(freq==='d'?'iş günü':'haftalık (haftanın son iş günü)')+' · milyar ABD doları'}
 function render(){const all=rows();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
-  const L=all[all.length-1];$('t1b').textContent='Net rezerv'+(swx?' (swap hariç)':'');$('k1').textContent=lv(L.n);$('d1').textContent='Son veri: '+df.format(new Date(L.od??L.d))+(swx&&L.fm!=null?' · yabancı MB swapları: '+mLab(L.fm)+' tablosu':'');
-  $('t2b').textContent=freq==='d'?'Önceki iş gününe göre değişim':'Önceki haftaya göre değişim';$('k2').textContent=sv(L.dn);$('k2').className='big '+(L.dn>0?'up':L.dn<0?'dn':'');
-  const P=all[all.length-2];$('d2').textContent=P?df.format(new Date(P.od??P.d))+' → '+df.format(new Date(L.od??L.d)):'';
+  const L=all[all.length-1];
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
-  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to+6*864e5);rA=view[0];rB=view[view.length-1];draw(view);renderPie();
+  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to+6*864e5);rA=view[0];rB=view[view.length-1];tiles(all,L);draw(view);renderPie();
   $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar net rezerv':`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+// Üst kutular (kullanıcı isteği 11.12.2026): tarih aralığı kullanıcı tarafından seçildiyse o dönemin verileri
+// (net rezerv = dönem sonu, değişim = dönem sonu − dönem başı); aksi halde son iş günü ve önceki iş gününe göre değişim
+function tiles(all,L){const fd=q=>df.format(new Date(q.od??q.d));const ym=q=>swx&&q.fm!=null?' · yabancı MB swapları: '+mLab(q.fm)+' tablosu':'';
+  const ns='Net rezerv'+(swx?' (swap hariç)':'');
+  if(usr&&rA&&rB&&rA!==rB){const dn=rB.n-rA.n;$('t1b').textContent=ns+' · seçili dönem sonu';$('k1').textContent=lv(rB.n);$('d1').textContent=fd(rB)+ym(rB);
+    $('t2b').textContent='Seçili dönemde değişim';$('k2').textContent=sv(dn);$('k2').className='big '+(dn>0?'up':dn<0?'dn':'');$('d2').textContent=fd(rA)+' → '+fd(rB);return}
+  $('t1b').textContent=ns;$('k1').textContent=lv(L.n);$('d1').textContent='Son veri: '+fd(L)+ym(L);
+  $('t2b').textContent=freq==='d'?'Önceki iş gününe göre değişim':'Önceki haftaya göre değişim';$('k2').textContent=sv(L.dn);$('k2').className='big '+(L.dn>0?'up':L.dn<0?'dn':'');
+  const P=all[all.length-2];$('d2').textContent=P?fd(P)+' → '+fd(L):''}
 const svg=$('svg'),tip=$('tip');
 // Çubuk = net rezervin önceki güne/haftaya göre değişimi (kullanıcı isteği 04.12.2026); ilk gün referanstır, çubuğu çizilmez; x ekseni yalnızca veri olan günler/haftalar
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
@@ -421,8 +428,8 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 function lgd(){$('lgd').innerHTML=vw==='s'?`<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`:`<span><i style="background:var(--up)"></i>Net rezerv artışı</span><span><i style="background:var(--red)"></i>Net rezerv azalışı</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`}
