@@ -428,9 +428,23 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y);rSave()});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render();rSave()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Tarih aralığı hafızası ve Brüt/Net rezerv sekmeleri arasında eşitleme (kullanıcı isteği 11.12.2026):
+// kullanıcının seçtiği aralık (hazır düğme ya da özel tarih) tarayıcıda saklanır; sayfaya dönünce ve diğer sekmede aynısı açılır.
+// Sekme bağlantısına da #r=… olarak eklenir (artifact'ler ayrı sayfa olduğundan).
+const RK='evds.rezerv.aralik';
+function rState(){return {p:preset||null,f:$('from').value,t:$('to').value}}
+function rSave(){try{localStorage.setItem(RK,JSON.stringify(rState()))}catch(e){}}
+function rLoad(){let s=null;try{const h=new URLSearchParams(location.hash.slice(1)).get('r');if(h)s=JSON.parse(h)}catch(e){}
+  if(!s)try{s=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}return s}
+function rStart(){const s=rLoad();if(s)usr=true;
+  if(s&&s.p&&document.querySelector('#presets button[data-y="'+s.p+'"]')){setPreset(s.p);return}
+  if(s&&s.f&&s.t&&!isNaN(Date.parse(s.f))&&!isNaN(Date.parse(s.t))){$('from').value=s.f;$('to').value=s.t;onInput();return}
+  setPreset('ytd')}
+for(const a of document.querySelectorAll('.vtabs a'))a.addEventListener('click',()=>{try{const u=a.getAttribute('href').split('#')[0];a.setAttribute('href',u+'#r='+encodeURIComponent(JSON.stringify(rState())))}catch(e){}});
+
 for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 function lgd(){$('lgd').innerHTML=vw==='s'?`<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`:`<span><i style="background:var(--up)"></i>Net rezerv artışı</span><span><i style="background:var(--red)"></i>Net rezerv azalışı</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`}
 for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x===b));lgd();tip.style.display='none';render()});
@@ -448,7 +462,7 @@ function watch(k,s,e,extra){const tag=k+s;pending.add(tag);
   mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:iso(s),end_date:iso(e),full_data:true,...(extra||{})},ev=>{
     if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(tag);
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
-      if(first&&!pending.size){first=false;setPreset(preset??'ytd')}else if(!first)render()}
+      if(first&&!pending.size){first=false;if(usr)render();else rStart()}else if(!first)render()}
     else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}
 function chunk(s,e){for(const k in NS){if(k==='rk'||k==='swAm')continue;if((k==='swA'||k==='swS')&&e<SWAP0)continue;watch(k,Math.max(s,k[0]==='s'?SWAP0:s),e)}}
 function ensure(from){if(!mcp||loadedFrom==null)return;while(loadedFrom>from&&loadedFrom>MIN){const e=loadedFrom-864e5;const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-2);const st=Math.max(s.getTime(),MIN);chunk(st,e);loadedFrom=st}}

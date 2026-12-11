@@ -8,7 +8,7 @@ function watch(key,s,e){
     if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload,ALL[key]))data[key].set(d,v);pending.delete(tag);
       if(preset!=null&&preset!==0&&range.to==null){}
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
-      if(range.to==null){const a=curSeries();if(a.length)setPreset(preset??'ytd');}else render()}
+      if(range.to==null){const a=curSeries();if(a.length)rStart();}else render()}
     else if(ev.type==='error'){pending.delete(tag);errors++;status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor')+'. Sayfayı yenileyin ya da TCMB bağlantınızı kontrol edin.',true)}
   });
 }

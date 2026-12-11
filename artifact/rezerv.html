@@ -451,9 +451,23 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   const all=curSeries();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN.getTime());else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=d.getTime();selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(new Date(f));$('to').value=iso(new Date(end));ensure(f);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{setPreset(b.dataset.y);rSave()});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render();rSave()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Tarih aralığı hafızası ve Brüt/Net rezerv sekmeleri arasında eşitleme (kullanıcı isteği 11.12.2026):
+// kullanıcının seçtiği aralık (hazır düğme ya da özel tarih) tarayıcıda saklanır; sayfaya dönünce ve diğer sekmede aynısı açılır.
+// Sekme bağlantısına da #r=… olarak eklenir (artifact'ler ayrı sayfa olduğundan).
+const RK='evds.rezerv.aralik';
+function rState(){return {p:preset||null,f:$('from').value,t:$('to').value}}
+function rSave(){try{localStorage.setItem(RK,JSON.stringify(rState()))}catch(e){}}
+function rLoad(){let s=null;try{const h=new URLSearchParams(location.hash.slice(1)).get('r');if(h)s=JSON.parse(h)}catch(e){}
+  if(!s)try{s=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}return s}
+function rStart(){const s=rLoad();
+  if(s&&s.p&&document.querySelector('#presets button[data-y="'+s.p+'"]')){setPreset(s.p);return}
+  if(s&&s.f&&s.t&&!isNaN(Date.parse(s.f))&&!isNaN(Date.parse(s.t))){$('from').value=s.f;$('to').value=s.t;onInput();return}
+  setPreset('ytd')}
+for(const a of document.querySelectorAll('.vtabs a'))a.addEventListener('click',()=>{try{const u=a.getAttribute('href').split('#')[0];a.setAttribute('href',u+'#r='+encodeURIComponent(JSON.stringify(rState())))}catch(e){}});
+
 
 const LEG={brut:'<span><i style="background:var(--gold)"></i>Altın</span><span><i style="background:var(--fx)"></i>Döviz</span><span><i style="background:var(--red);height:3px;vertical-align:3px"></i>Toplam</span>',
  net:'<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>'};
@@ -529,7 +543,7 @@ function watch(key,s,e){
     if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload,ALL[key]))data[key].set(d,v);pending.delete(tag);
       if(preset!=null&&preset!==0&&range.to==null){}
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
-      if(range.to==null){const a=curSeries();if(a.length)setPreset(preset??'ytd');}else render()}
+      if(range.to==null){const a=curSeries();if(a.length)rStart();}else render()}
     else if(ev.type==='error'){pending.delete(tag);errors++;status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor')+'. Sayfayı yenileyin ya da TCMB bağlantınızı kontrol edin.',true)}
   });
 }
