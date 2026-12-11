@@ -321,8 +321,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 const SERVER='TCMB MCP',TOOL='get_series_data';
 const S={tot:'TP.AB.TOPLAM',gold:'TP.AB.C1',fx:'TP.AB.C2'};
 const MIN=new Date(Date.UTC(1987,11,25));
-const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL'};const ALL={...S,...NS};
-const data={tot:new Map(),gold:new Map(),fx:new Map(),A02:new Map(),A10:new Map(),usd:new Map()};let mode='brut';
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A13:'TP.AB.A13',usd:'TP.DK.USD.A.YTL'};const ALL={...S,...NS};
+const data={tot:new Map(),gold:new Map(),fx:new Map(),A02:new Map(),A10:new Map(),A13:new Map(),usd:new Map()};let mode='brut';
 const $=id=>document.getElementById(id);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -342,7 +342,8 @@ function rowsOf(payload,key){
   return res;
 }
 
-function netSeries(){const ds=[...data.A02.keys()].sort((a,b)=>a-b);const out=[];for(const d of ds){if(d>today.getTime())continue;const A=data.A02.get(d),Lb=data.A10.get(d),k=data.usd.get(d);if(A==null||Lb==null||!k)continue;const a=A/k/1000,l=Lb/k/1000;out.push({d,a,l,n:a-l})}return out}
+// Net rezerv (kullanıcı kararı 11.12.2026): kamu ve diğer döviz mevduatı (A13) yükümlülük sayılmaz → (A02 − (A10 − A13)) / (USD/TL × 1000)
+function netSeries(){const ds=[...data.A02.keys()].sort((a,b)=>a-b);const out=[];for(const d of ds){if(d>today.getTime())continue;const A=data.A02.get(d),L0=data.A10.get(d),K13=data.A13.get(d),k=data.usd.get(d);if(A==null||L0==null||K13==null||!k)continue;const Lb=L0-K13;const a=A/k/1000,l=Lb/k/1000;out.push({d,a,l,n:a-l})}return out}
 function curSeries(){return mode==='net'?netSeries():series()}
 function series(){const ds=[...data.tot.keys()].sort((a,b)=>a-b);return ds.map(d=>({d,t:data.tot.get(d),g:data.gold.get(d),f:data.fx.get(d)})).filter(r=>r.g!=null&&r.f!=null)}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
@@ -458,7 +459,7 @@ const LEG={brut:'<span><i style="background:var(--gold)"></i>Altın</span><span>
  net:'<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>'};
 function setMode(m){if(m===mode)return;mode=m;for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.m===m));
   $('ttl').textContent=m==='net'?'TCMB net rezervleri':'TCMB brüt rezervleri';
-  $('sub').textContent=m==='net'?'Analitik bilançoya göre dış varlıklar eksi toplam döviz yükümlülükleri · haftalık (Cuma) · milyar ABD doları':'Haftalık resmi rezerv varlıkları, altın ve döviz kırılımıyla · milyar ABD doları';
+  $('sub').textContent=m==='net'?'Analitik bilançoya göre dış varlıklar eksi döviz yükümlülükleri (kamu döviz mevduatı hariç) · haftalık (Cuma) · milyar ABD doları':'Haftalık resmi rezerv varlıkları, altın ve döviz kırılımıyla · milyar ABD doları';
   $('legend').innerHTML=LEG[m];$('svg').setAttribute('aria-label',m==='net'?'Seçili aralıkta haftalık net rezerv çubuk grafiği':'Seçili aralıkta haftalık altın ve döviz rezervlerinin yığılmış çubuk grafiği ve toplam rezerv çizgisi');
   tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()}
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>setMode(b.dataset.m));
@@ -514,7 +515,7 @@ function renderNetPie(){
   const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Net rezerv değişimi</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sign(dn)}${mr(Math.abs(dn))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
   const f=v=>(v<0?'−':'')+mr(Math.abs(v));
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Net rezerv değişiminin dış varlıklar ve döviz yükümlülüklerine ayrışması">${pie}</svg>${side}</div>
-  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${mr(A.a)}</td><td>${mr(B.a)}</td></tr><tr><td>Döviz yükümlülükleri</td><td>${mr(A.l)}</td><td>${mr(B.l)}</td></tr><tr><td><b>Net rezerv</b></td><td><b>${f(A.n)}</b></td><td><b>${f(B.n)}</b></td></tr></table>
+  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${mr(A.a)}</td><td>${mr(B.a)}</td></tr><tr><td>Döviz yükümlülükleri (kamu döviz mevduatı hariç)</td><td>${mr(A.l)}</td><td>${mr(B.l)}</td></tr><tr><td><b>Net rezerv</b></td><td><b>${f(A.n)}</b></td><td><b>${f(B.n)}</b></td></tr></table>
   <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Yükümlülük artışı net rezervi azalttığı için eksi işaretle gösterilir. Kaynak: analitik bilanço TP.AB.A02, TP.AB.A10; kur TP.DK.USD.A.YTL.</p>`;
 }
 
