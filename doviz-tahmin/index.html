@@ -113,9 +113,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Tahmini TCMB döviz alım-satımı</h1>
-  <p class="sub">Analitik bilançodan günlük tahmin · swaplar ve altın fiyatı etkisi arındırılmış · milyar $</p>
+  <p class="sub" id="sub">Analitik bilançodan günlük tahmin · swaplar ve altın fiyatı etkisi arındırılmış · milyar $</p>
+  <div class="mode" id="freq" role="group" aria-label="Sıklık"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="w" aria-pressed="false">Haftalık</button></div>
   <div class="tiles">
-    <div class="tile"><b>Son gün tahmini</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t1b">Son gün tahmini</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Seçili dönem toplamı</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
   </div>
 </header>
@@ -153,7 +154,7 @@ const mr=v=>v==null?'—':(v>0?'+':v<0?'−':'')+n2.format(Math.abs(v)/1000);
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let range={from:null,to:null},preset='q',cur=[],sel=null;
+let range={from:null,to:null},preset='q',cur=[],sel=null,freq='d';
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 const sorted=k=>[...data[k].entries()].sort((a,b)=>a[0]-b[0]);
@@ -166,11 +167,16 @@ function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=sort
     const q=(data.wa.get(w)-(data.wz.get(w)||0)-(data.wb.get(w)||0)-(data.wt.get(w)||0))/1e6;
     const dsh=(r.nr-r.sw)-(base[i-1].nr-base[i-1].sw),pe=q*OZ*(base[i-1].p-base[i-2].p)/1e6;
     out.push({d:r.d,e:dsh-pe,dsh,pe,q,dnr:r.nr-base[i-1].nr,dsw:r.sw-base[i-1].sw})}return out}
+// Haftalık görünüm (kullanıcı isteği 11.12.2026): günlük tahminlerin hafta (Pzt–Cuma) toplamı, Cuma etiketli; seçili aralığın dışındaki günler toplama girmez
+function weekly(v){const m=new Map();for(const r of v){const dt=new Date(r.d),fri=r.d+((5-dt.getUTCDay()+7)%7)*864e5;let w=m.get(fri);
+  if(!w){w={d:fri,s:r.d,od:r.d,n:0,e:0,dsh:0,pe:0,dnr:0,dsw:0,q:r.q};m.set(fri,w)}w.e+=r.e;w.dsh+=r.dsh;w.pe+=r.pe;w.dnr+=r.dnr;w.dsw+=r.dsw;w.od=r.d;w.q=r.q;w.n++}
+  return [...m.values()].sort((a,b)=>a.d-b.d)}
+const lbl=r=>freq==='w'?`${df.format(new Date(r.s))} – ${df.format(new Date(r.od))}${r.n<5?` · ${r.n} iş günü`:''}`:df.format(new Date(r.d));
 function render(){const all=rows();if(!all.length){svg.innerHTML='';return}
-  const L=all[all.length-1];$('k1').textContent=mr(L.e);$('k1').className='big '+(L.e>0?'up':L.e<0?'dn':'');$('d1').textContent=df.format(new Date(L.d));
-  const from=range.from??MIN,to=range.to??L.d;const v=all.filter(r=>r.d>=from&&r.d<=to);
-  const s=v.reduce((a,r)=>a+r.e,0);$('k2').textContent=v.length?mr(s):'—';$('k2').className='big '+(s>0?'up':s<0?'dn':'');$('d2').textContent=v.length?`${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · ${v.length} iş günü`:'';
-  draw(v);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))}`:'Seçili aralıkta veri yok.'}
+  const LW=freq==='w'?weekly(all.filter(r=>{const dt=new Date(all[all.length-1].d),fri=all[all.length-1].d+((5-dt.getUTCDay()+7)%7)*864e5;return r.d>fri-7*864e5&&r.d<=fri})):null;const L=LW?LW[LW.length-1]:all[all.length-1];$('t1b').textContent=freq==='w'?'Son hafta tahmini':'Son gün tahmini';$('k1').textContent=mr(L.e);$('k1').className='big '+(L.e>0?'up':L.e<0?'dn':'');$('d1').textContent=lbl(L);
+  const from=range.from??MIN,to=range.to??L.d;const vd=all.filter(r=>r.d>=from&&r.d<=to),v=freq==='w'?weekly(vd):vd;
+  const s=v.reduce((a,r)=>a+r.e,0);$('k2').textContent=v.length?mr(s):'—';$('k2').className='big '+(s>0?'up':s<0?'dn':'');$('d2').textContent=vd.length?`${df.format(new Date(vd[0].d))} – ${df.format(new Date(vd[vd.length-1].d))} · ${vd.length} iş günü`+(freq==='w'?` · ${v.length} hafta`:''):'';
+  draw(v);renderPanel();$('rng').textContent=vd.length?`${df.format(new Date(vd[0].d))} – ${df.format(new Date(vd[vd.length-1].d))}`+(freq==='w'?' · çubuklar haftalık toplam (Pazartesi–Cuma)':''):'Seçili aralıkta veri yok.';$('sub').textContent=freq==='w'?'Analitik bilançodan haftalık tahmin (günlük tahminlerin toplamı) · swaplar ve altın fiyatı etkisi arındırılmış · milyar $':'Analitik bilançodan günlük tahmin · swaplar ve altın fiyatı etkisi arındırılmış · milyar $'}
 const svg=$('svg'),tip=$('tip');
 function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:56,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
@@ -182,7 +188,7 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
-  const bw=Math.min(18,Math.max(1,w/n*.75)),cu=css('--up'),cr=css('--red');
+  const bw=Math.min(freq==='w'?28:18,Math.max(1,w/n*.75)),cu=css('--up'),cr=css('--red');
   for(const r of v){const y1=Y(Math.max(0,r.e)),y2=Y(Math.min(0,r.e));g+=`<rect x="${X(r.d)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${r.e>=0?cu:cr}"/>`}
   if(sel!=null){const r=v.find(q=>q.d===sel);if(r){const y1=Y(Math.max(0,r.e)),y2=Y(Math.min(0,r.e));g+=`<rect x="${X(r.d)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${y2-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
@@ -190,13 +196,13 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Tahmin: <b style="color:${b.e>=0?'var(--up)':'var(--red)'}">${mr(b.e)}</b> mr $ (${b.e>=0?'alım':'satış'})<br><span style="color:var(--mut)">Swap hariç net rezerv değişimi ${mr(b.dsh)} · altın fiyat etkisi ${mr(b.pe)}</span>`;
+    tip.innerHTML=`<b>${lbl(b)}</b><br>Tahmin: <b style="color:${b.e>=0?'var(--up)':'var(--red)'}">${mr(b.e)}</b> mr $ (${b.e>=0?'alım':'satış'})<br><span style="color:var(--mut)">Swap hariç net rezerv değişimi ${mr(b.dsh)} · altın fiyat etkisi ${mr(b.pe)}</span>`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function renderPanel(){const el=$('pie');let set,title,dt;
-  if(sel!=null&&cur.some(r=>r.d===sel)){set=[cur.find(q=>q.d===sel)];title='Seçili gün';dt=df.format(new Date(sel))}
-  else{set=cur;title='Seçili dönem';dt=set.length?`${df.format(new Date(set[0].d))} – ${df.format(new Date(set[set.length-1].d))} · ${set.length} iş günü`:''}
+  if(sel!=null&&cur.some(r=>r.d===sel)){const r0=cur.find(q=>q.d===sel);set=[r0];title=freq==='w'?'Seçili hafta':'Seçili gün';dt=lbl(r0)}
+  else{set=cur;title='Seçili dönem';dt=set.length?(freq==='w'?`${df.format(new Date(set[0].s))} – ${df.format(new Date(set[set.length-1].od))} · ${set.length} hafta`:`${df.format(new Date(set[0].d))} – ${df.format(new Date(set[set.length-1].d))} · ${set.length} iş günü`):''}
   if(!set.length){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
   const S=k=>set.reduce((a,r)=>a+r[k],0),e=S('e'),dnr=S('dnr'),dsw=S('dsw'),pe=S('pe'),buy=set.filter(r=>r.e>0),sell=set.filter(r=>r.e<0);
   const cl=v=>v>0?'up':v<0?'dn':'fl';
@@ -205,7 +211,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
     <tr><td>Swap stokundaki değişim (−)</td><td class="v">${mr(-dsw)}</td></tr>
     <tr><td>Altın fiyat etkisi (−)</td><td class="v">${mr(-pe)}</td></tr>
     <tr class="sum"><td>Tahmini döviz alım(+)/satım(−)</td><td class="v ${cl(e)}">${mr(e)}</td></tr>
-    ${set.length>1?`<tr><td class="g">Alım günleri (${buy.length})</td><td class="v up">${mr(buy.reduce((a,r)=>a+r.e,0))}</td></tr><tr><td class="g">Satış günleri (${sell.length})</td><td class="v dn">${mr(sell.reduce((a,r)=>a+r.e,0))}</td></tr>`:''}
+    ${set.length>1?`<tr><td class="g">Alım ${freq==='w'?'haftaları':'günleri'} (${buy.length})</td><td class="v up">${mr(buy.reduce((a,r)=>a+r.e,0))}</td></tr><tr><td class="g">Satış ${freq==='w'?'haftaları':'günleri'} (${sell.length})</td><td class="v dn">${mr(sell.reduce((a,r)=>a+r.e,0))}</td></tr>`:''}
     </table><div class="g" style="font-size:12px;margin-top:4px">milyar $ · net altın pozisyonu ${n0.format(set[set.length-1].q)} ton</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
@@ -215,6 +221,7 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;$('svg').setAttribute('aria-label',(freq==='w'?'Haftalık':'Günlük')+' tahmini TCMB döviz alım-satımı');render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 function ensure(){}
