@@ -36,10 +36,14 @@ jobs:
           python scripts/fetch_bddk.py
       - name: TCMB haftalık uluslararası rezervler tablosunu çek (yurt dışı altın swapları)
         run: python scripts/fetch_urdl.py
+      - name: HMB Hazine nakit gerçekleşmelerini çek (ulaşılamazsa seed)
+        run: |
+          pip install --quiet xlrd
+          python scripts/fetch_hmb.py
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
-          cp -r index.html assets rezerv kaynak swap swap-doviz swap-altin swap-bist likidite net-fonlama bist-repo cek altin kur mevduat faiz-mevduat kart doviz uzlasmali odemeler-dengesi odemeler-ayrintili yurtdisi-borclanma menkul kamu kamu-mevduat enerji konut doviz-tahmin yurtici-mevduat data _site/
+          cp -r index.html assets rezerv kaynak swap swap-doviz swap-altin swap-bist likidite net-fonlama bist-repo cek altin kur mevduat faiz-mevduat kart doviz uzlasmali odemeler-dengesi odemeler-ayrintili yurtdisi-borclanma menkul kamu kamu-mevduat enerji konut doviz-tahmin yurtici-mevduat hmb data _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

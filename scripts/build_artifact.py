@@ -16,7 +16,7 @@ PAGES = {
     "menkul": ("artifact_loader_menkul.js", "https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L"),
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
-    "hmb": (None, "https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk"),  # yer tutucu (11.12.2026)
+    "hmb": ("artifact_loader_hmb.js", "https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk"),  # yer tutucu (11.12.2026)
     "enerji": ("artifact_loader_enerji.js", "https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7"),
     "konut": ("artifact_loader_konut.js", "https://claude.ai/artifact/2CZ1TqCDpouSYbiM2SoNCK"),
     "doviz-tahmin": ("artifact_loader_dovizahmin.js", "https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP"),
@@ -61,6 +61,11 @@ for page, (loader_file, _) in PAGES.items():
             up = os.path.join(ROOT, "data", "urdl.json")
             ud = open(up if os.path.exists(up) else os.path.join(ROOT, "seed", "urdl_haftalik.json"), encoding="utf-8").read()
             loader = loader.replace("/*URDL-JSON*/null", ud)
+        if "/*HMB-JSON*/" in loader:
+            # HMB Hazine nakit gerçekleşmeleri (fetch_hmb.py ya da tarayıcıdan çekilen seed) gömülür
+            hp = os.path.join(ROOT, "data", "hmb_nakit.json")
+            hd = open(hp if os.path.exists(hp) else os.path.join(ROOT, "seed", "hmb_nakit.json"), encoding="utf-8").read()
+            loader = loader.replace("/*HMB-JSON*/null", hd)
         html = re.sub(r"/\*LOADER-START\*/.*?/\*LOADER-END\*/\n", lambda m: loader, html, flags=re.S)
     nav = nav_src
     for p, (_, url) in PAGES.items():
@@ -71,7 +76,7 @@ for page, (loader_file, _) in PAGES.items():
     html = html.replace('<script src="../assets/nav.js"></script>', "<script>\n" + nav + "\n</script>")
     html = html.replace('<script src="../assets/chartkit.js"></script>', "<script>\n" + ck_src + "\n</script>")
     assert "chartkit.js" not in html
-    assert (not loader_file or "watchTool" in html) and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
+    assert (not loader_file or "watchTool" in html or page == "hmb") and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
     open(os.path.join(ROOT, "artifact", page + ".html"), "w", encoding="utf-8").write(html)
     print(f"artifact/{page}.html yazıldı")
 
