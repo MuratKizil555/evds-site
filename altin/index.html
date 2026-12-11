@@ -135,8 +135,6 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <div class="fig" id="f1" style="min-height:380px"><svg id="s1" role="img" aria-label="Aylık altın ithalatı, kilogram"></svg><div class="tip" id="t1"></div></div>
   <div class="thead2"><h2 class="ch" style="margin-top:28px">Ons fiyatıyla USD ve TL karşılığı</h2></div>
   <div class="scroll"><table class="tbl" id="tbl"></table></div>
-  <p class="note2" id="tnote"></p>
-  <p class="note2">1 kg = 32,1507 ons. Ons fiyatı (Borsa İstanbul, USD/ons) ve USD/TL kuru (TCMB döviz alış) aylık ortalamadır. Ons fiyatı verisi Temmuz 2018'de başladığı için öncesinde karşılıklar hesaplanmaz.</p>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -201,8 +199,7 @@ function table(view){const t=$('tbl');if(!view.length){t.innerHTML='';return}if(
   if(B){h+=row('Geçen yılın aynı dönemi · '+labB,B);
     const both=A.full&&B.full;h+=`<tr class="chg"><td>Geçen yılın aynı dönemine göre değişim</td><td>${pf(pct(A.kg,B.kg))}</td><td>${both?pf(pct(A.p,B.p)):'—'}</td><td>${both?pf(pct(A.U,B.U)):'—'}</td><td>${both?pf(pct(A.k,B.k)):'—'}</td><td>${both?pf(pct(A.T,B.T)):'—'}</td></tr>`}
   else h+=`<tr><td colspan="6" style="text-align:left;color:var(--mut)">Geçen yılın aynı dönemi için veri yok.</td></tr>`;
-  t.innerHTML=h+'</tbody>';
-  $('tnote').textContent=(sel!=null?'Seçili ay ve geçen yılın aynı ayı. Aralık özetine dönmek için aynı aya tekrar tıklayın.':'Seçili tarih aralığının toplamı ve geçen yılın aynı aylarının toplamı. Her ay kendi ayının ortalama ons fiyatı ve kuruyla hesaplanıp toplanır; ons fiyatı ve kur sütunları ithalat ağırlıklı ortalamadır. Bir aya tıklayarak o ayı görebilirsiniz.')+((!A.full||(B&&!B.full))?' Temmuz 2018 öncesinde ons fiyatı olmadığı için USD ve TL karşılıkları boş kalır.':'')}
+  t.innerHTML=h+'</tbody>'}
 function render(){const all=rows();if(!all.length)return;const L=all[all.length-1];const lm='Son veri: '+mf.format(new Date(L.d));
   const set=(id,v,u)=>{$(id).textContent=v+' ';const s=document.createElement('small');s.textContent=u;$(id).append(s)};
   set('k1',kf.format(L.kg),'kg');set('k2',fU(L.u),'milyon $');set('k3',fT(L.t),'milyar TL');for(const k of ['d1','d2','d3'])$(k).textContent=lm;
