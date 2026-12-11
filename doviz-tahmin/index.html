@@ -142,8 +142,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 const $=id=>document.getElementById(id);
 // Tahmini TCMB net döviz alım(+)/satım(−), milyon $ (kullanıcı onayı 08.12.2026):
 //  NRsh_t = (A02_t − A10_t) / (USD/TL_t × 1000) − (alım yönlü swap stoku_t − satım yönlü swap stoku_t)
-//  Altın fiyat etkisi_t = Q × 32.150,75 × (P_{t−1} − P_{t−2}) / 10^6 ; Q = TCMB net altın pozisyonu (ton) = A11 − ZK altını − bankaların altın mevduatı − teminat altını
-//    (haftalık vaziyet, t'den önceki son Cuma); P = BİST altın USD/ons (TP.ALTINPIYASA.KAP03); bilanço bir önceki günün fiyatıyla değerleniyor (regresyonla bulundu)
+//  Altın fiyat etkisi_t = Q × 32.150,75 × (P_t − P_{t−1}) / 10^6 ; Q = TCMB net altın pozisyonu (ton) = A11 − ZK altını − bankaların altın mevduatı − teminat altını
+//    (haftalık vaziyet, t'den önceki son Cuma); P = BİST altın USD/ons (TP.ALTINPIYASA.KAP03); bilanço aynı günün fiyatıyla değerleniyor (Eyl–Ara 2026 regresyonu; 11.12.2026 kullanıcı onayı)
 //  Tahmin_t = (NRsh_t − NRsh_{t−1}) − Altın fiyat etkisi_t
 const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128'};
 const WEEKLY=new Set(['wa','wz','wb','wt']);
@@ -165,7 +165,7 @@ function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=sort
     if(l==null||!u||A==null||S==null||p==null)continue;base.push({d,nr:(a-l)/(u*1000),sw:A-S,p})}
   const out=[];for(let i=2;i<base.length;i++){const r=base[i],w=before(wa,r.d);if(w==null)continue;
     const q=(data.wa.get(w)-(data.wz.get(w)||0)-(data.wb.get(w)||0)-(data.wt.get(w)||0))/1e6;
-    const dsh=(r.nr-r.sw)-(base[i-1].nr-base[i-1].sw),pe=q*OZ*(base[i-1].p-base[i-2].p)/1e6;
+    const dsh=(r.nr-r.sw)-(base[i-1].nr-base[i-1].sw),pe=q*OZ*(r.p-base[i-1].p)/1e6;
     out.push({d:r.d,e:dsh-pe,dsh,pe,q,dnr:r.nr-base[i-1].nr,dsw:r.sw-base[i-1].sw})}return out}
 // Haftalık görünüm (kullanıcı isteği 11.12.2026): günlük tahminlerin hafta (Pzt–Cuma) toplamı, Cuma etiketli; seçili aralığın dışındaki günler toplama girmez
 function weekly(v){const m=new Map();for(const r of v){const dt=new Date(r.d),fri=r.d+((5-dt.getUTCDay()+7)%7)*864e5;let w=m.get(fri);
