@@ -16,6 +16,7 @@ PAGES = {
     "menkul": ("artifact_loader_menkul.js", "https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L"),
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
+    "hmb": (None, "https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk"),  # yer tutucu (11.12.2026)
     "enerji": ("artifact_loader_enerji.js", "https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7"),
     "konut": ("artifact_loader_konut.js", "https://claude.ai/artifact/2CZ1TqCDpouSYbiM2SoNCK"),
     "doviz-tahmin": ("artifact_loader_dovizahmin.js", "https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP"),

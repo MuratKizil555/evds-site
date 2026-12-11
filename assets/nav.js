@@ -26,6 +26,7 @@
     { id: 'kamu-mevduat', title: 'Mevduat', href: '../kamu-mevduat/', sub: true },
     { id: 'enerji', title: 'Enerji', href: '../enerji/' },
     { id: 'konut', title: 'Konut', href: '../konut/' },
+    { id: 'hmb', title: 'HMB', href: '../hmb/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
