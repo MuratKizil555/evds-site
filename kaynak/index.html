@@ -114,8 +114,9 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Net rezerv değişimi ve kaynakları</h1>
-    <nav class="vtabs" aria-label="Rezerv görünümleri"><a href="../rezerv/">Brüt ve net rezerv</a><a href="../kaynak/" aria-current="page">Rezerv kaynakları</a></nav>
+    <nav class="vtabs" aria-label="Rezerv görünümleri"><a href="../rezerv/">Brüt rezerv</a><a href="../kaynak/" aria-current="page">Rezerv kaynakları</a></nav>
     <div style="display:flex;flex-wrap:wrap;gap:0 24px">
+  <div class="mode" id="vw" role="group" aria-label="Görünüm"><button data-v="c" aria-pressed="true">Net rezerv değişimi</button><button data-v="s" aria-pressed="false">Net rezerv</button></div>
   <div class="mode" id="freq" role="group" aria-label="Sıklık"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="w" aria-pressed="false">Haftalık</button></div>
   <div class="mode" id="swp" role="group" aria-label="Swap"><button data-s="0" aria-pressed="true">Swap dahil</button><button data-s="1" aria-pressed="false">Swap hariç</button></div>
   </div>
@@ -132,7 +133,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="w">1W</button><button data-y="m">1M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--up)"></i>Net rezerv artışı</span><span><i style="background:var(--red)"></i>Net rezerv azalışı</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span></div>
+  <div class="legend" id="lgd"><span><i style="background:var(--up)"></i>Net rezerv artışı</span><span><i style="background:var(--red)"></i>Net rezerv azalışı</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span></div>
   <div class="chartwrap"><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Net rezerv stoku çubuk grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
@@ -151,7 +152,7 @@ const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'nu
 const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let freq='d',swx=false,range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
+let freq='d',swx=false,vw='c',range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
@@ -185,20 +186,20 @@ function render(){const all=rows();
   const P=all[all.length-2];$('d2').textContent=P?df.format(new Date(P.od??P.d))+' → '+df.format(new Date(L.od??L.d)):'';
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to+6*864e5);rA=view[0];rB=view[view.length-1];draw(view);renderPie();
-  $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+  $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar net rezerv':`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 // Çubuk = net rezervin önceki güne/haftaya göre değişimi (kullanıcı isteği 04.12.2026); ilk gün referanstır, çubuğu çizilmez; x ekseni yalnızca veri olan günler/haftalar
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?34:48,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  const cv=r=>r===v[0]?null:r.dn;const vals=v.map(cv).filter(x=>x!=null);let ymax=Math.max(0,...vals),ymin=Math.min(0,...vals);const sp=(ymax-ymin)||1000;ymax+=sp*.08;if(ymin<0)ymin-=sp*.08;
+  const cv=r=>vw==='s'?r.n:(r===v[0]?null:r.dn);const vals=v.map(cv).filter(x=>x!=null);let ymax=Math.max(0,...vals),ymin=Math.min(0,...vals);const sp=(ymax-ymin)||1000;ymax+=sp*.08;if(ymin<0)ymin-=sp*.08;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:6)*1000;let g='';
   const fl=x=>{const r=(Math.round(x/10)/100)||0;return r.toLocaleString('tr-TR',{maximumFractionDigits:2})};
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${fl(x)}</text>`;
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
-  const bw=Math.min(18,Math.max(1,w/n*.75)),pc=css('--up'),nc=css('--red');
+  const bw=Math.min(18,Math.max(1,w/n*.75)),pc=css(vw==='s'?'--fx':'--up'),nc=css('--red');
   for(const r of v){const c=cv(r);if(c==null)continue;const y1=Y(Math.max(0,c)),y2=Y(Math.min(0,c));g+=`<rect x="${X(r.d)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${c<0?nc:pc}"/>`}
   const sr=selOff?null:v.find(r=>r.d===sel&&cv(r)!=null);if(sr){const c=cv(sr),y1=Y(Math.max(0,c)),y2=Y(Math.min(0,c));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${y2-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
@@ -206,7 +207,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>Net rezerv${swx?' (swap hariç)':''}: ${lv(b.n)} mr $${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${mLab(b.fm)} tablosu)</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>`+(vw==='s'?`Net rezerv${swx?' (swap hariç)':''}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: ${b===v[0]||b.dn==null?'—':sv(b.dn)} mr $`:`Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>Net rezerv${swx?' (swap hariç)':''}: ${lv(b.n)} mr $`)+`${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${mLab(b.fm)} tablosu)</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPie();draw(cur)})}
 function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;const U=freq==='d'?['Günlük','gün','güne','günü']:['Haftalık','hafta','haftaya','haftayı'];
@@ -234,6 +235,8 @@ for(const b of document.querySelectorAll('#presets button'))b.addEventListener('
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
+function lgd(){$('lgd').innerHTML=vw==='s'?`<span><i style="background:var(--fx)"></i>Net rezerv (pozitif)</span><span><i style="background:var(--red)"></i>Net rezerv (negatif)</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`:`<span><i style="background:var(--up)"></i>Net rezerv artışı</span><span><i style="background:var(--red)"></i>Net rezerv azalışı</span><span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Sıfır çizgisi</span>`}
+for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x===b));lgd();tip.style.display='none';render()});
 for(const b of document.querySelectorAll('#swp button'))b.addEventListener('click',()=>{swx=b.dataset.s==='1';for(const x of document.querySelectorAll('#swp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
