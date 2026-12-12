@@ -111,7 +111,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1>Döviz kuru</h1>
   <p class="sub" id="sub">USD/TRY · TCMB döviz alış kuru · iş günü</p>
-  <div class="mode" id="mode" role="group" aria-label="Grafik" style="gap:14px;align-items:flex-start"><div class="mcol"><button data-c="usd" data-m="k" aria-pressed="true">USD</button><button data-c="usd" data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div><div class="mcol"><button data-c="eur" data-m="k" aria-pressed="false">EUR</button><button data-c="eur" data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div><div class="mcol"><button data-c="sep" data-m="k" aria-pressed="false">Sepet kur</button><button data-c="sep" data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div></div>
+  <div class="mode" id="mode" role="group" aria-label="Grafik" style="flex-direction:column;align-items:flex-start;gap:6px"><div style="display:flex;gap:6px"><button data-c="usd" aria-pressed="true">USD</button><button data-c="eur" aria-pressed="false">EUR</button><button data-c="sep" aria-pressed="false">Sepet kur</button></div><button id="ann" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div>
   <div class="tiles">
     <div class="tile"><b id="k1l">USD/TRY</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Önceki iş gününe göre fark</b><div class="big" id="k2">—</div><div class="pct" id="k2p"></div><div class="date" id="d2"></div></div>
@@ -414,9 +414,12 @@ function render(){$('k1l').textContent=TL[ccy];$('h1').textContent=LAB[ccy];$('h
   cur=view;if(show2)draw2(view);else draw1(view);
   $('rng').textContent=view.length?'Kaynak: EVDS':'Seçili aralıkta veri yok.'}
 const ro=new ResizeObserver(()=>{if(show2)draw2(cur);else draw1(cur)});ro.observe($('s1'));ro.observe($('s2'));
-for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{show2=b.dataset.m==='a';const nc=b.dataset.c;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));$('w1').hidden=show2;$('w2').hidden=!show2;
+// Para seçimi (USD / EUR / Sepet kur) ve tek "Yıllıklandırılmış değişim" seçeneği (kullanıcı isteği 13.12.2026): seçenek seçili paraya uygulanır, tekrar tıklayınca kur grafiğine döner
+function redraw(){$('w1').hidden=show2;$('w2').hidden=!show2;$('ann').setAttribute('aria-pressed',String(show2));requestAnimationFrame(()=>{if(show2)draw2(cur);else draw1(cur)})}
+for(const b of document.querySelectorAll('#mode button[data-c]'))b.addEventListener('click',()=>{const nc=b.dataset.c;for(const x of document.querySelectorAll('#mode button[data-c]'))x.setAttribute('aria-pressed',String(x===b));
   if(nc!==ccy){ccy=nc;$('from').min=$('to').min=iso(CMIN(ccy));if(preset)setPreset(preset);else{if(range.from!=null&&range.from<CMIN(ccy)){range.from=CMIN(ccy);$('from').value=iso(range.from)}ensure(range.from);render()}}
-  requestAnimationFrame(()=>{if(show2)draw2(cur);else draw1(cur)})});
+  redraw()});
+$('ann').addEventListener('click',()=>{show2=!show2;redraw()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(CMIN(ccy));else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
