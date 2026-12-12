@@ -111,7 +111,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1>Döviz kuru</h1>
   <p class="sub" id="sub">USD/TRY · TCMB döviz alış kuru · iş günü</p>
-  <div class="mode" id="mode" role="group" aria-label="Grafik" style="display:inline-flex;flex-direction:column;align-items:center;gap:0"><div style="display:flex;gap:6px"><button data-c="usd" aria-pressed="true">USD</button><button data-c="eur" aria-pressed="false">EUR</button><button data-c="sep" aria-pressed="false">Sepet kur</button></div><svg id="mlink" width="0" height="18" style="display:block" aria-hidden="true"></svg><button id="ann" aria-pressed="false" class="subopt" style="margin-left:0">Yıllıklandırılmış değişim</button></div>
+  <div class="mode" id="mode" role="group" aria-label="Grafik" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:0"><div style="display:flex;gap:6px"><button data-c="usd" aria-pressed="true">USD</button><button data-c="eur" aria-pressed="false">EUR</button><button data-c="sep" aria-pressed="false">Sepet kur</button></div><svg id="mlink" width="0" height="18" style="display:block" aria-hidden="true"></svg><button id="ann" aria-pressed="false" class="subopt" style="margin-left:0">Yıllıklandırılmış değişim</button></div>
   <div class="tiles">
     <div class="tile"><b id="k1l">USD/TRY</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Önceki iş gününe göre fark</b><div class="big" id="k2">—</div><div class="pct" id="k2p"></div><div class="date" id="d2"></div></div>
@@ -232,7 +232,7 @@ $('ann').addEventListener('click',()=>{show2=!show2;redraw()});
 // Üç para düğmesinden tek seçeneğe inen kısa oklar (kullanıcı isteği 13.12.2026)
 function mlink(){const sv=$('mlink'),row=sv.previousElementSibling,rw=row.getBoundingClientRect().width;if(!rw)return;sv.setAttribute('width',rw);const r0=sv.getBoundingClientRect();const ink=css('--ink'),y1=7,y2=17;
   const cs=[...document.querySelectorAll('#mode button[data-c]')].map(b=>{const r=b.getBoundingClientRect();return r.left+r.width/2-r0.left});
-  const mid=r0.width/2;let g=cs.map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${y1}"/>`).join('');
+  const eb=document.querySelector('#mode button[data-c="eur"]').getBoundingClientRect(),mid=eb.left+eb.width/2-r0.left,an=$('ann');an.style.marginLeft=Math.max(0,mid-an.getBoundingClientRect().width/2)+'px';let g=cs.map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${y1}"/>`).join('');
   g+=`<line x1="${Math.min(...cs)}" y1="${y1}" x2="${Math.max(...cs)}" y2="${y1}"/><line x1="${mid}" y1="${y1}" x2="${mid}" y2="${y2-1}"/><path d="M${mid-3.5} ${y2-4.5}L${mid} ${y2}L${mid+3.5} ${y2-4.5}" fill="none"/>`;
   sv.innerHTML=`<g stroke="${ink}" stroke-width="1.2" fill="none" stroke-linecap="round">${g}</g>`}
 mlink();new ResizeObserver(mlink).observe($('mode'));
