@@ -119,7 +119,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="tabs" id="tab" role="group" aria-label="Veri"><button data-t="d" aria-pressed="true">TCMB swap stokları · EVDS günlük</button><button data-t="m" aria-pressed="false">Bankaların para swapları · BDDK aylık</button><button data-t="w" aria-pressed="false">Bilanço dışı YP pozisyonu · BDDK haftalık</button><button data-t="c" aria-pressed="false">Carry trade swap stoku · tahmini haftalık</button></div>
   <div class="opts">
     <div class="mode" id="dv" role="group" aria-label="Görünüm" data-tab="d"><button data-v="s" aria-pressed="true">Stok</button><button data-v="c" aria-pressed="false">Günlük değişim</button></div>
-    <div class="mode" id="grp" role="group" aria-label="Banka grubu" data-tab="m"><button data-v="s" aria-pressed="true">Sektör</button><button data-v="k" aria-pressed="false">Kamu</button><button data-v="y" aria-pressed="false">Yerli özel</button><button data-v="f" aria-pressed="false">Yabancı</button></div>
+    <div class="mode" id="grp" role="group" aria-label="Banka grubu" data-tab="m"><button data-v="s" aria-pressed="true">Toplam</button><button data-v="k" aria-pressed="false">Kamu</button><button data-v="y" aria-pressed="false">Yerli özel</button><button data-v="f" aria-pressed="false">Yabancı</button></div>
     <div class="mode" id="leg" role="group" aria-label="Bacak" data-tab="m"><button data-v="t" aria-pressed="true">TL bacağı</button><button data-v="y" aria-pressed="false">Döviz bacağı</button></div>
     <div class="mode" id="wv" role="group" aria-label="Görünüm" data-tab="w"><button data-v="s" aria-pressed="true">Stok</button><button data-v="c" aria-pressed="false">Haftalık değişim</button></div>
     <div class="mode" id="cv" role="group" aria-label="Görünüm" data-tab="c"><button data-v="s" aria-pressed="true">Stok</button><button data-v="c" aria-pressed="false">Haftalık değişim</button></div>
@@ -167,7 +167,7 @@ let BD=null;
 const MINS={d:Date.UTC(2021,0,4),m:Date.UTC(2002,11,1),w:Date.UTC(2014,0,3),c:Date.UTC(2021,0,8)};
 const DEF={d:'ytd',m:'5',w:'3',c:'1'};
 let MIN=MINS.d;
-const GRP={s:'Sektör',k:'Kamu bankaları',y:'Yerli özel bankalar',f:'Yabancı bankalar'};
+const GRP={s:'Toplam',k:'Kamu bankaları',y:'Yerli özel bankalar',f:'Yabancı bankalar'};
 const nf1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const nf2=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
@@ -207,13 +207,13 @@ const chg=()=>(tab==='d'&&dv==='c')||(tab==='w'&&wv==='c')||(tab==='c'&&cv==='c'
 const per=()=>tab==='d'?'önceki iş gününe':tab==='m'?'önceki aya':'önceki haftaya';
 function texts(){
   if(tab==='d')return{t1:'TCMB net swap stoku (alım − satım yönlü)',t2:'Önceki iş gününe göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Net swap stokunda artış</span><span><i style="background:var(--red)"></i>Azalış</span>':'<span><i style="background:var(--sa)"></i>Alım yönlü stok (TCMB döviz aldı, vadede verecek)</span><span><i style="background:var(--ss)"></i>Satım yönlü stok (aşağı)</span>',
-    src:'Kaynak: EVDS › Merkez Bankası Bilanço ve Piyasa Verileri › TCMB Taraflı Swap İşlemleri (bie_swaptektarf): TP.SWAPTEKTAR.TOTALSTOKALIMYONLU, TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU · iş günü · milyon $ → milyar $. Bu toplam stoklar bir bacağı altın olan swapları da içerir (ayrıntı: Swap › Altın; Aralık 2026 itibarıyla satım yönlü stokun tamamı altın karşılığı TL swaplarıdır). Yabancı merkez bankalarıyla swaplar: Uluslararası Rezervler ve Döviz Likiditesi tablosu, −2.2.1 (TP.DOVVARNC.K15) − alım yönlü stok (ay sonu).'};
+    src:'Kaynak: EVDS'};
   if(tab==='m'){const L=leg==='t'?'TL bacağı (TP)':'döviz bacağı (YP)';return{t1:GRP[grp]+' · net para swapı, '+(leg==='t'?'TL':'döviz')+' bacağı (alım − satım)',t2:'Önceki aya göre değişim',lg:chg()?'':`<span><i style="background:var(--sa)"></i>Swap para alım · ${L}</span><span><i style="background:var(--ss)"></i>Swap para satım · ${L} (aşağı)</span>`,
-    src:'Kaynak: BDDK Aylık Bülten › Bilanço Dışı İşlemler › Taahhütler › Türev Finansal Araçlar › Para Swapları: 32 Swap para alım, 33 Swap para satım · TP = TL bacağı, YP = döviz bacağı · '+GRP[grp]+' · ay sonu · milyon $ → milyar $. Banka grupları sahiplik grubudur (kamu + yerli özel + yabancı = sektör; 2005–2013 arasında birkaç ayda TMSF bankaları nedeniyle tam tutmaz).'}}
+    src:'Kaynak: BDDK'}}
   if(tab==='c')return{t1:'Carry trade swap stoku (tahmini)',t2:'Önceki haftaya göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Giriş</span><span><i style="background:var(--red)"></i>Çıkış</span>':'<span><i style="background:var(--cy)"></i>Carry trade swap stoku = BDYPP + TCMB satım yönlü swap − TCMB alım yönlü swap</span>',
-    src:'Kaynak: BDDK Haftalık Bülten › Yabancı Para Pozisyonu › 4 Bilanço dışı YP pozisyonu (Cuma) + EVDS › TCMB Taraflı Swap İşlemleri: TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU − TP.SWAPTEKTAR.TOTALSTOKALIMYONLU (aynı Cuma ya da önceki son iş günü) · milyon $ → milyar $. Bankaların TCMB ile yaptığı swaplar ayıklanır; kalan, yurt dışı ve yurt içi karşı taraflarla yapılan swap ve vadeli işlemlerin net pozisyonudur (yalnızca yabancı payı haftalık ayrışmaz). Ay sonu karşılaştırması (bilgi kutusu ve sağ kutu): BDDK Aylık Bülten › Tablo 14 Bilanço Dışı İşlemler › Sektör, TL bacağı (TP): (30 Vadeli döviz satım + 33 Swap para satım) − (29 Vadeli döviz alım + 32 Swap para alım) + TCMB satım yönlü − alım yönlü swap stoku (ay sonu).'};
+    src:'Kaynak: BDDK, EVDS'};
   return{t1:'Bilanço dışı yabancı para pozisyonu',t2:'Önceki haftaya göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Artış</span><span><i style="background:var(--red)"></i>Azalış</span>':'<span><i style="background:var(--bp)"></i>Bilanço dışı YP pozisyonu (varlıklar − yükümlülükler)</span>',
-    src:'Kaynak: BDDK Haftalık Bülten › Yabancı Para Pozisyonu › 4 Bilanço Dışı Yabancı Para Pozisyonu (5 Bilanço dışı varlıklar − 6 Bilanço dışı yükümlülükler) · sektör, yurt içi ve yurt dışı şubeler · haftalık · milyon $ → milyar $. Bankaların türev (swap, vadeli) işlemlerden gelen net döviz alacağıdır.'}}
+    src:'Kaynak: BDDK'}}
 function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+' · milyar $';$('t2').textContent=T.t2;$('lg').innerHTML=T.lg;$('src').textContent=T.src;
   $('net2').style.display=two()&&all.length?'':'none';
   if(!all.length){$('k1').textContent='—';$('svg2').innerHTML='';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
