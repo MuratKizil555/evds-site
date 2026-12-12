@@ -281,15 +281,21 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};ensure(range.from);render()}
+const UK='evds.swap.aralik';let uc=null;try{uc=JSON.parse(localStorage.getItem(UK)||'null')}catch(e){}
+function ucSave(o){uc=o;try{localStorage.setItem(UK,JSON.stringify(o))}catch(e){}}
+function applyRange(f,t){preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};$('from').value=iso(range.from);$('to').value=iso(range.to);ensure(range.from);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{ucSave({p:b.dataset.y});setPreset(b.dataset.y)});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;ucSave({f:Math.min(f,t),t:Math.max(f,t)});preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 function group(id,fn){for(const b of document.querySelectorAll('#'+id+' button'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',String(x===b));fn(b.dataset.v);sel=null;tip.style.display='none';render()})}
 group('dv',v=>dv=v);group('grp',v=>grp=v);group('leg',v=>leg=v);group('wv',v=>wv=v);group('cv',v=>cv=v);
 function setTab(t){tab=t;MIN=MINS[t];for(const b of document.querySelectorAll('#tab button'))b.setAttribute('aria-pressed',String(b.dataset.t===t));
   for(const g of document.querySelectorAll('.opts .mode'))g.style.display=g.dataset.tab===t?'':'none';
   for(const b of document.querySelectorAll('#presets button'))b.style.display=b.dataset.tabs.includes(t)?'':'none';
-  $('from').min=iso(MIN);$('to').min=iso(MIN);tip.style.display='none';setPreset(DEF[t])}
+  $('from').min=iso(MIN);$('to').min=iso(MIN);tip.style.display='none';
+  // Tarih aralığı sekmeler (ve Swap sayfaları) arasında korunur (kullanıcı isteği 12.12.2026); sekmede o düğme yoksa sekmenin varsayılanı
+  const ok=y=>{const b=document.querySelector(`#presets button[data-y="${y}"]`);return b&&b.dataset.tabs.includes(t)};
+  if(uc&&uc.p&&ok(uc.p))setPreset(uc.p);else if(uc&&uc.f!=null&&!(t==='m'&&uc.t-uc.f<62*864e5))applyRange(uc.f,uc.t);else setPreset(DEF[t])}
 for(const b of document.querySelectorAll('#tab button'))b.addEventListener('click',()=>setTab(b.dataset.t));
 for(const g of document.querySelectorAll('.opts .mode'))g.style.display=g.dataset.tab==='d'?'':'none';
 for(const b of document.querySelectorAll('#presets button'))b.style.display=b.dataset.tabs.includes('d')?'':'none';
