@@ -52,6 +52,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ftl{font-size:14px;font-weight:700;margin:14px 0 2px}
 .chartwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
 .pie{border-top:5px solid var(--gold);padding-top:10px;font-size:14px}
 .pie h3{font-size:17px;margin:0 0 2px;font-weight:700}.pie .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
@@ -137,7 +138,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="lg"></div>
-  <div class="chartwrap"><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Döviz swapları grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>—</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Döviz swapları grafiği"></svg><div class="tip" id="tip"></div></div><div id="net2" style="display:none"><div class="ftl">Net swap stoku (alım − satım) · milyar $</div><div class="fig" id="fig2" style="min-height:280px"><svg id="svg2" role="img" aria-label="TCMB net swap stoku"></svg><div class="tip" id="tip2"></div></div></div></div><aside class="pie" id="pie" aria-live="polite"><h3>—</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="src" id="src"></p>
   <p class="status" id="status"></p>
@@ -214,8 +215,8 @@ function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+' · milya
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
   $('rng').textContent=view.length>1?`${DL(rA.d)} – ${DL(rB.d)}`:'Seçili aralıkta veri yok.'}
-const svg=$('svg'),tip=$('tip');
-function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
+const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let P1=null,P2=null;const two=()=>tab==='d'&&!chg();
+function draw(view){cur=view;$('net2').style.display=two()?'':'none';const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';svg2.innerHTML='';return}
   const narrow=W<520,m={l:narrow?40:54,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b,C=chg();
   const n=Math.max(v.length,tab==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   let hi=0,lo=0;for(const r of v){if(C){if(r.c!=null){hi=Math.max(hi,r.c);lo=Math.min(lo,r.c)}}else if(tab==='w'||tab==='c'){hi=Math.max(hi,r.net);lo=Math.min(lo,r.net)}else{hi=Math.max(hi,r.a,r.net);lo=Math.min(lo,-r.s,r.net)}}
@@ -237,8 +238,32 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipHTML(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
-  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  const show=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipHTML(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'};
+  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};P1={show:d=>{const b=v.find(q=>q.d===d);b?show(b):hide()},hide};
+  hov.addEventListener('mousemove',e=>{const b=near(e);show(b);if(two()&&P2)P2.show(b.d)});
+  hov.addEventListener('mouseleave',()=>{hide();if(P2)P2.hide()});
+  hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)});
+  if(two())draw2(v,n,m.l,m.r)}
+// Net swap stoku · sıfıra göre simetrik eksen (kullanıcı isteği 12.12.2026)
+function draw2(v,n,ml,mr){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H)return;const narrow=W<520,m={l:ml,r:mr,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  let M=0;for(const r of v)M=Math.max(M,Math.abs(r.net));if(!M)M=1;const st=niceStep(2*M,narrow?4:6);M=Math.ceil(M*1.04/st)*st;
+  const Y=x=>m.t+(M-x)/(2*M)*h,dec=st<1?(st<.1?2:1):0;let g='';
+  for(let x=-M;x<=M+1e-9;x+=st){const xx=Math.abs(x)<1e-9?0:x;g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xx)}" y2="${Y(xx)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xx)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${xx.toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec}).replace('-','−')}</text>`}
+  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>3?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
+  const lab=spanY>3?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
+  let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
+  const bw=Math.min(18,Math.max(1,w/n*.75)),ca=css('--sa'),cs=css('--ss');
+  for(const r of v){const y1=Y(Math.max(0,r.net)),y2=Y(Math.min(0,r.net));g+=`<rect x="${X(r.d)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${r.net>=0?ca:cs}"/>`}
+  const sr=sel==null?null:v.find(r=>r.d===sel);if(sr)g+=`<rect x="${X(sr.d)-bw/2-3}" y="${m.t}" width="${bw+6}" height="${h}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
+  svg2.innerHTML=g;const hov=svg2.querySelector('#hov'),hx=svg2.querySelector('#hx');
+  const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  const show=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip2.innerHTML=`<b>${DL(b.d)}</b><br>Net swap stoku: <b>${F(b.net)}</b> mr $<br>Önceki iş gününe göre: <b class="${cls(b.c)}">${FS(b.c)}</b>`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'};
+  const hide=()=>{tip2.style.display='none';hx.setAttribute('visibility','hidden')};P2={show:d=>{const b=v.find(q=>q.d===d);b?show(b):hide()},hide};
+  hov.addEventListener('mousemove',e=>{const b=near(e);show(b);if(P1)P1.show(b.d)});
+  hov.addEventListener('mouseleave',()=>{hide();if(P1)P1.hide()});
   hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function tipHTML(b){let s=`<b>${DL(b.d)}</b>`;
   if(tab==='w')return s+`<br>Bilanço dışı YP pozisyonu: <b>${F(b.net)}</b> mr $<br>${per()[0].toUpperCase()+per().slice(1)} göre: ${FS(b.c)}<br><span style="color:var(--mut)">Varlıklar ${F(b.va)} · Yükümlülükler ${F(b.vl)}</span>`;
@@ -252,7 +277,7 @@ function renderPanel(){const el=$('pie'),all=rows();if(!all.length){el.innerHTML
   let t='<tr><th></th><th>Başlangıç</th><th>Son</th><th>Değişim</th></tr>';for(const [l,k] of it){const dd=B[k]-A[k];t+=`<tr${k==='net'?' class="sum"':''}><td>${l}</td><td>${F(A[k])}</td><td>${F(B[k])}</td><td class="${cls(tab==='c'&&k==='a'?-dd:dd)}">${FS(dd)}</td></tr>`}
   let extra='';if(tab==='d'){const y=ymb(B.d);extra=y?`<div style="margin-top:10px;font-size:13px">Yabancı merkez bankalarıyla swaplar: <b>${nf2.format(y.v)} mr $</b><br><span class="g">${mf.format(new Date(y.m))} sonu · Uluslararası Rezervler ve Döviz Likiditesi tablosu (aylık)</span></div>`:''}
   el.innerHTML=`<h3>${title}</h3><div class="dt">${DL(A.d)} → ${DL(B.d)}</div><div class="side" style="margin:8px 0 6px"><table>${t}</table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>${extra}`}
-const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
+const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);ro.observe(svg2);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
