@@ -48,7 +48,7 @@ input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid 
 .presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.mode{display:flex;gap:6px;margin-top:14px}.mode button.subopt{font-size:13px;min-height:32px;padding:0 12px;margin-left:18px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mode{display:flex;gap:6px;margin-top:14px}.mode .mcol{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.mode button.subopt{font-size:13px;min-height:32px;padding:0 12px;margin-left:18px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -110,10 +110,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Döviz kuru</h1>
-  <p class="sub">USD/TRY · TCMB döviz alış kuru · iş günü</p>
-  <div class="mode" id="mode" role="group" aria-label="Grafik" style="flex-direction:column;align-items:flex-start;gap:6px"><button data-m="k" aria-pressed="true">USD</button><button data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div>
+  <p class="sub" id="sub">USD/TRY · TCMB döviz alış kuru · iş günü</p>
+  <div class="mode" id="mode" role="group" aria-label="Grafik" style="gap:14px;align-items:flex-start"><div class="mcol"><button data-c="usd" data-m="k" aria-pressed="true">USD</button><button data-c="usd" data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div><div class="mcol"><button data-c="sep" data-m="k" aria-pressed="false">Sepet kur</button><button data-c="sep" data-m="a" aria-pressed="false" class="subopt">↳ Yıllıklandırılmış değişim</button></div></div>
   <div class="tiles">
-    <div class="tile"><b>USD/TRY</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="k1l">USD/TRY</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Önceki iş gününe göre fark</b><div class="big" id="k2">—</div><div class="pct" id="k2p"></div><div class="date" id="d2"></div></div>
   </div>
 </header>
@@ -127,7 +127,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     <div class="rbox" id="rbox" aria-live="polite"><b id="rbd">Seçili aralıkta fark</b><div class="v" id="rbv">—</div><div class="p" id="rbp"></div></div>
   </div>
   <div id="w1">
-  <h2 class="ch">USD/TRY</h2>
+  <h2 class="ch" id="h1">USD/TRY</h2>
   <div class="fig" id="f1" style="min-height:360px"><svg id="s1" role="img" aria-label="Günlük USD/TRY kuru"></svg><div class="tip" id="t1"></div></div>
   </div>
   <div id="w2" hidden>
@@ -337,8 +337,11 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={usd:'TP.DK.USD.A.YTL'};
-const data={usd:new Map()};
+const S={usd:'TP.DK.USD.A.YTL',eur:'TP.DK.EUR.A.YTL'};
+const data={usd:new Map(),eur:new Map()};
+// Sepet kur (kullanıcı onayı 12.12.2026): (USD/TRY + EUR/TRY) / 2, aynı günün TCMB döviz alış kurları; biri eksikse o gün boş
+let ccy='usd';const SEPMIN=Date.UTC(1999,0,4);const LAB={usd:'USD/TRY',sep:'Sepet kur (0,5 USD + 0,5 EUR)'};
+function kser(){if(ccy==='usd')return data.usd;const m=new Map();for(const [d,u] of data.usd){const e=data.eur.get(d);if(e!=null)m.set(d,(u+e)/2)}return m}
 const MIN=Date.UTC(1987,11,1);
 const kf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4});
 const pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -352,8 +355,8 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 // Yıllıklandırılmış değişim (%): basit = r × 365 / g; bileşik = ((1 + r)^(365 / g) − 1); r dönem değişimi, g aradaki takvim günü
 const WIN={w:{lab:'1 haftalık',back:t=>t-7*864e5},m:{lab:'1 aylık',back:t=>{const d=new Date(t);d.setUTCMonth(d.getUTCMonth()-1);return d.getTime()}},q:{lab:'3 aylık',back:t=>{const d=new Date(t);d.setUTCMonth(d.getUTCMonth()-3);return d.getTime()}}};
 let win='q',meth='s';
-function rows(){const ds=[...data.usd.keys()].sort((a,b)=>a-b);const out=[];let p=null;
-  for(const d of ds){const k=data.usd.get(d);let c=null,b=null;if(p){c=(k/p.k-1)*100;b=(k-p.k)*1e4}out.push({d,k,c,b,pd:p?p.d:null,a:null,w:null,wd:null});p={d,k}}
+function rows(){const K=kser();const ds=[...K.keys()].sort((a,b)=>a-b);const out=[];let p=null;
+  for(const d of ds){const k=K.get(d);let c=null,b=null;if(p){c=(k/p.k-1)*100;b=(k-p.k)*1e4}out.push({d,k,c,b,pd:p?p.d:null,a:null,w:null,wd:null});p={d,k}}
   const back=WIN[win].back;let j=0;for(let i=0;i<out.length;i++){const t=back(out[i].d);while(j+1<i&&out[j+1].d<=t)j++;if(out[j].d<=t&&j<i){const q=out[j],g=(out[i].d-q.d)/864e5;out[i].w=(out[i].k/q.k-1)*100;out[i].wd=q.d;out[i].a=meth==='c'?(Math.pow(out[i].k/q.k,365/g)-1)*100:out[i].w*365/g}}
   return out}
 const sa=v=>(v>0?'+':v<0?'−':'')+'%'+pf.format(Math.abs(v));
@@ -373,7 +376,7 @@ function xscale(view,w,ml){const n=Math.max(view.length,22);const idx=new Map(vi
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 
 
-function tipHTML(r){return `<b>${df.format(new Date(r.d))}</b><br>USD/TRY: <b>${kf.format(r.k)}</b>`+(r.c!=null?`<br>Önceki güne göre: <b>${sb(r.b)}</b> (${sc(r.c)})`:'')+(r.w!=null?`<br>${WIN[win].lab} değişim: ${sc(r.w)}<br>Yıllıklandırılmış (${meth==='c'?'bileşik':'basit'}): <b>${sa(r.a)}</b>`:'')}
+function tipHTML(r){return `<b>${df.format(new Date(r.d))}</b><br>${ccy==='usd'?'USD/TRY':'Sepet kur'}: <b>${kf.format(r.k)}</b>${ccy==='sep'&&data.usd.has(r.d)&&data.eur.has(r.d)?`<br><span style="color:var(--mut)">USD ${kf.format(data.usd.get(r.d))} · EUR ${kf.format(data.eur.get(r.d))}</span>`:''}`+(r.c!=null?`<br>Önceki güne göre: <b>${sb(r.b)}</b> (${sc(r.c)})`:'')+(r.w!=null?`<br>${WIN[win].lab} değişim: ${sc(r.w)}<br>Yıllıklandırılmış (${meth==='c'?'bileşik':'basit'}): <b>${sa(r.a)}</b>`:'')}
 function hover(svg,tipId,view,X,W){const tip=$(tipId),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
   hov.addEventListener('mousemove',e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=view[0],bd=1e9;for(const q of view){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}const bx=X(b.d);
     hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipHTML(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
@@ -402,7 +405,8 @@ function draw2(view){const svg=$('s2');const {W,H,narrow,m}=frame(svg);if(!W||!H
   g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
   svg.innerHTML=g;hover(svg,'t2',v,X,W)}
 // Aralık farkı: bps = (K_son − K_ilk) × 10.000; % = (K_son / K_ilk − 1) × 100; K_ilk başlangıç tarihindeki ya da öncesindeki son iş günü kuru
-function render(){const all=rows();if(!all.length)return;const L=all[all.length-1];
+function render(){$('k1l').textContent=ccy==='usd'?'USD/TRY':'Sepet kur';$('h1').textContent=LAB[ccy];$('sub').textContent=(ccy==='usd'?'USD/TRY':'Sepet kur = (USD/TRY + EUR/TRY) ÷ 2')+' · TCMB döviz alış kuru · iş günü';
+  const all=rows();if(!all.length)return;const L=all[all.length-1];
   $('k1').textContent=kf.format(L.k);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
   $('k2').textContent=L.b!=null?sb(L.b):'—';$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('k2p').textContent=L.c!=null?sc(L.c)+(L.a!=null?' · '+WIN[win].lab+' yıllıklandırılmış ('+(meth==='c'?'bileşik':'basit')+') '+sa(L.a):''):'';$('d2').textContent=L.pd!=null?df.format(new Date(L.pd))+' → '+df.format(new Date(L.d)):'';
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
@@ -410,10 +414,12 @@ function render(){const all=rows();if(!all.length)return;const L=all[all.length-
   cur=view;if(show2)draw2(view);else draw1(view);
   $('rng').textContent=view.length?'Kaynak: EVDS':'Seçili aralıkta veri yok.'}
 const ro=new ResizeObserver(()=>{if(show2)draw2(cur);else draw1(cur)});ro.observe($('s1'));ro.observe($('s2'));
-for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{show2=b.dataset.m==='a';for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));$('w1').hidden=show2;$('w2').hidden=!show2;requestAnimationFrame(()=>{if(show2)draw2(cur);else draw1(cur)})});
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{show2=b.dataset.m==='a';const nc=b.dataset.c;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));$('w1').hidden=show2;$('w2').hidden=!show2;
+  if(nc!==ccy){ccy=nc;$('from').min=$('to').min=iso(ccy==='sep'?SEPMIN:MIN);if(preset)setPreset(preset);else{if(ccy==='sep'&&range.from!=null&&range.from<SEPMIN){range.from=SEPMIN;$('from').value=iso(SEPMIN)}ensure(range.from);render()}}
+  requestAnimationFrame(()=>{if(show2)draw2(cur);else draw1(cur)})});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y==='all')d.setTime(ccy==='sep'?SEPMIN:MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   const f=d.getTime();range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
@@ -427,9 +433,10 @@ function status(t,err){const s=$('status');s.textContent=t;s.className='status'+
 function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
 function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))x.forEach(y=>strs(y,o));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strs(y,o));return o}
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
-function watch(s,e){const tag=iso(s);pending.add(tag);
-  mcp.watchTool(SERVER,TOOL,{series_code:S.usd,start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
-    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data.usd.set(d,v);pending.delete(tag);
+function watch(s,e){for(const key of ['usd','eur']){if(key==='eur'&&e<Date.UTC(1999,0,1))continue;watchOne(key,s,e)}}
+function watchOne(key,s,e){const tag=key+iso(s);pending.add(tag);
+  mcp.watchTool(SERVER,TOOL,{series_code:S[key],start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[key].set(d,v);pending.delete(tag);
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
       if(range.to==null){if(rows().length)setPreset(preset??'ytd')}else render()}
     else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}

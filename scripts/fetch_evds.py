@@ -199,10 +199,14 @@ def main():
     with open(OUT_ALTIN, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
                    "series": {k: pairs(v) for k, v in altin.items()}}, f, separators=(",", ":"))
-    # Kur: USD/TRY günlük (TCMB döviz alış); yıllıklandırma sayfada hesaplanır
+    # Kur: USD/TRY ve EUR/TRY günlük (TCMB döviz alış); sepet kur = (USD + EUR) / 2 ve yıllıklandırma sayfada hesaplanır
+    eur = series("TP.DK.EUR.A.YTL", dt.date(1999, 1, 1), end)
+    if not eur:
+        raise RuntimeError("kur eur boş geldi")
     with open(OUT_KUR, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
-                   "series": {"usd": pairs(raw_daily["usd"])}}, f, separators=(",", ":"))
+                   "series": {"usd": pairs(raw_daily["usd"]), "eur": pairs(eur)}}, f, separators=(",", ":"))
+    print(f"kur eur: {len(eur)} gözlem, son {max(eur)}")
     print(f"kur usd: {len(raw_daily['usd'])} gözlem, son {max(raw_daily['usd'])}")
     kay = {k: {d: v for d, v in raw_daily[k].items() if KAYNAK_START <= d <= today} for k in ("A02", "A10", "usd")}
     for k, code in KAYNAK_EXTRA.items():
