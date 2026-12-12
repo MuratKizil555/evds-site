@@ -138,7 +138,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     </div>
   </div>
   <div class="legend" id="lg"></div>
-  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Döviz swapları grafiği"></svg><div class="tip" id="tip"></div></div><div id="net2" style="display:none"><div class="ftl">Net swap stoku (alım − satım) · milyar $</div><div class="fig" id="fig2" style="min-height:280px"><svg id="svg2" role="img" aria-label="TCMB net swap stoku"></svg><div class="tip" id="tip2"></div></div></div></div><aside class="pie" id="pie" aria-live="polite"><h3>—</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Döviz swapları grafiği"></svg><div class="tip" id="tip"></div></div><div id="net2" style="display:none"><div class="ftl" id="ft2">Net swap stoku (alım − satım) · milyar $</div><div class="fig" id="fig2" style="min-height:280px"><svg id="svg2" role="img" aria-label="TCMB net swap stoku"></svg><div class="tip" id="tip2"></div></div></div></div><aside class="pie" id="pie" aria-live="polite"><h3>—</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="src" id="src"></p>
   <p class="status" id="status"></p>
@@ -202,21 +202,22 @@ const per=()=>tab==='d'?'önceki iş gününe':tab==='m'?'önceki aya':'önceki 
 function texts(){
   if(tab==='d')return{t1:'TCMB net swap stoku (alım − satım yönlü)',t2:'Önceki iş gününe göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Net swap stokunda artış</span><span><i style="background:var(--red)"></i>Azalış</span>':'<span><i style="background:var(--sa)"></i>Alım yönlü stok (TCMB döviz aldı, vadede verecek)</span><span><i style="background:var(--ss)"></i>Satım yönlü stok (aşağı)</span>',
     src:'Kaynak: EVDS › Merkez Bankası Bilanço ve Piyasa Verileri › TCMB Taraflı Swap İşlemleri (bie_swaptektarf): TP.SWAPTEKTAR.TOTALSTOKALIMYONLU, TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU · iş günü · milyon $ → milyar $. Bu toplam stoklar bir bacağı altın olan swapları da içerir (ayrıntı: Swap › Altın; Aralık 2026 itibarıyla satım yönlü stokun tamamı altın karşılığı TL swaplarıdır). Yabancı merkez bankalarıyla swaplar: Uluslararası Rezervler ve Döviz Likiditesi tablosu, −2.2.1 (TP.DOVVARNC.K15) − alım yönlü stok (ay sonu).'};
-  if(tab==='m'){const L=leg==='t'?'TL bacağı (TP)':'döviz bacağı (YP)';return{t1:GRP[grp]+' · net para swapı, '+(leg==='t'?'TL':'döviz')+' bacağı (alım − satım)',t2:'Önceki aya göre değişim',lg:chg()?'':`<span><i style="background:var(--sa)"></i>Swap para alım · ${L}</span><span><i style="background:var(--ss)"></i>Swap para satım · ${L} (aşağı)</span><span><i style="background:var(--ink);height:3px"></i>Net (alım − satım)</span>`,
+  if(tab==='m'){const L=leg==='t'?'TL bacağı (TP)':'döviz bacağı (YP)';return{t1:GRP[grp]+' · net para swapı, '+(leg==='t'?'TL':'döviz')+' bacağı (alım − satım)',t2:'Önceki aya göre değişim',lg:chg()?'':`<span><i style="background:var(--sa)"></i>Swap para alım · ${L}</span><span><i style="background:var(--ss)"></i>Swap para satım · ${L} (aşağı)</span>`,
     src:'Kaynak: BDDK Aylık Bülten › Bilanço Dışı İşlemler › Taahhütler › Türev Finansal Araçlar › Para Swapları: 32 Swap para alım, 33 Swap para satım · TP = TL bacağı, YP = döviz bacağı · '+GRP[grp]+' · ay sonu · milyon $ → milyar $. Banka grupları sahiplik grubudur (kamu + yerli özel + yabancı = sektör; 2005–2013 arasında birkaç ayda TMSF bankaları nedeniyle tam tutmaz).'}}
   if(tab==='c')return{t1:'Carry trade swap stoku (tahmini)',t2:'Önceki haftaya göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Giriş</span><span><i style="background:var(--red)"></i>Çıkış</span>':'<span><i style="background:var(--cy)"></i>Carry trade swap stoku = BDYPP + TCMB satım yönlü swap − TCMB alım yönlü swap</span>',
     src:'Kaynak: BDDK Haftalık Bülten › Yabancı Para Pozisyonu › 4 Bilanço dışı YP pozisyonu (Cuma) + EVDS › TCMB Taraflı Swap İşlemleri: TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU − TP.SWAPTEKTAR.TOTALSTOKALIMYONLU (aynı Cuma ya da önceki son iş günü) · milyon $ → milyar $. Bankaların TCMB ile yaptığı swaplar ayıklanır; kalan, yurt dışı ve yurt içi karşı taraflarla yapılan swap ve vadeli işlemlerin net pozisyonudur (yalnızca yabancı payı haftalık ayrışmaz).'};
   return{t1:'Bilanço dışı yabancı para pozisyonu',t2:'Önceki haftaya göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Artış</span><span><i style="background:var(--red)"></i>Azalış</span>':'<span><i style="background:var(--bp)"></i>Bilanço dışı YP pozisyonu (varlıklar − yükümlülükler)</span>',
     src:'Kaynak: BDDK Haftalık Bülten › Yabancı Para Pozisyonu › 4 Bilanço Dışı Yabancı Para Pozisyonu (5 Bilanço dışı varlıklar − 6 Bilanço dışı yükümlülükler) · sektör, yurt içi ve yurt dışı şubeler · haftalık · milyon $ → milyar $. Bankaların türev (swap, vadeli) işlemlerden gelen net döviz alacağıdır.'}}
 function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+' · milyar $';$('t2').textContent=T.t2;$('lg').innerHTML=T.lg;$('src').textContent=T.src;
-  if(!all.length){$('k1').textContent='—';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
+  $('net2').style.display=two()&&all.length?'':'none';
+  if(!all.length){$('k1').textContent='—';$('svg2').innerHTML='';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
   const L=all[all.length-1],P=all[all.length-2];$('k1').textContent=F(L.net);$('d1').textContent='Son veri: '+DL(L.d);
   $('k2').textContent=FS(L.c);$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('d2').textContent=P?DL(P.d)+' → '+DL(L.d):'';
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
   $('rng').textContent=view.length>1?`${DL(rA.d)} – ${DL(rB.d)}`:'Seçili aralıkta veri yok.'}
-const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let P1=null,P2=null;const two=()=>tab==='d'&&!chg();
-function draw(view){cur=view;$('net2').style.display=two()?'':'none';const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';svg2.innerHTML='';return}
+const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let P1=null,P2=null;const two=()=>(tab==='d'||tab==='m')&&!chg();
+function draw(view){cur=view;$('net2').style.display=two()?'':'none';$('ft2').textContent=tab==='m'?'Net para swapı (alım − satım) · milyar $':'Net swap stoku (alım − satım) · milyar $';const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';svg2.innerHTML='';return}
   const narrow=W<520,m={l:narrow?40:54,r:12,t:22,b:28},w=W-m.l-m.r,h=H-m.t-m.b,C=chg();
   const n=Math.max(v.length,tab==='m'?12:22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   let hi=0,lo=0;for(const r of v){if(C){if(r.c!=null){hi=Math.max(hi,r.c);lo=Math.min(lo,r.c)}}else if(tab==='w'||tab==='c'){hi=Math.max(hi,r.net);lo=Math.min(lo,r.net)}else{hi=Math.max(hi,r.a,r.net);lo=Math.min(lo,-r.s,r.net)}}
@@ -232,7 +233,7 @@ function draw(view){cur=view;$('net2').style.display=two()?'':'none';const W=svg
   if(C){const cu=css('--up'),cr=css('--red');for(const r of v)if(r.c!=null)g+=bar(X(r.d),r.c,r.c>=0?cu:cr)}
   else if(tab==='w'||tab==='c'){const c=css(tab==='w'?'--bp':'--cy');for(const r of v)g+=bar(X(r.d),r.net,c)}
   else{const ca=css('--sa'),cs=css('--ss');for(const r of v){const x=X(r.d);g+=bar(x,r.a,ca)+bar(x,-r.s,cs)}
-    let pth='';v.forEach((r,i)=>{pth+=(i?'L':'M')+X(r.d).toFixed(1)+' '+Y(r.net).toFixed(1)});if(tab!=='d')g+=`<path d="${pth}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;if(tab!=='d'&&v.length<60)for(const r of v)g+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="2.5" fill="${css('--ink')}"/>`}
+    let pth='';v.forEach((r,i)=>{pth+=(i?'L':'M')+X(r.d).toFixed(1)+' '+Y(r.net).toFixed(1)});if(false)g+=`<path d="${pth}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;if(false&&v.length<60)for(const r of v)g+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="2.5" fill="${css('--ink')}"/>`}
   const sr=sel==null?null:v.find(r=>r.d===sel);if(sr){g+=`<rect x="${X(sr.d)-bw/2-3}" y="${m.t}" width="${bw+6}" height="${h}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${y0}" y2="${y0}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
@@ -253,13 +254,13 @@ function draw2(v,n,ml,mr){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H
   const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>3?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
   const lab=spanY>3?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
-  const bw=Math.min(18,Math.max(1,w/n*.75));
+  const bw=Math.min(tab==='m'?22:18,Math.max(1,w/n*.75));
   {let pth='';v.forEach((r,i)=>{pth+=(i?'L':'M')+X(r.d).toFixed(1)+' '+Y(r.net).toFixed(1)});g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/><path d="${pth}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;if(v.length<60)for(const r of v)g+=`<circle cx="${X(r.d)}" cy="${Y(r.net)}" r="2.5" fill="${css('--ink')}"/>`}
   const sr=sel==null?null:v.find(r=>r.d===sel);if(sr)g+=`<rect x="${X(sr.d)-bw/2-3}" y="${m.t}" width="${bw+6}" height="${h}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
   svg2.innerHTML=g;const hov=svg2.querySelector('#hov'),hx=svg2.querySelector('#hx');
   const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  const show=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip2.innerHTML=`<b>${DL(b.d)}</b><br>Net swap stoku: <b>${F(b.net)}</b> mr $<br>Önceki iş gününe göre: <b class="${cls(b.c)}">${FS(b.c)}</b>`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'};
+  const show=b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip2.innerHTML=`<b>${DL(b.d)}</b><br>${tab==='m'?'Net para swapı':'Net swap stoku'}: <b>${F(b.net)}</b> mr $<br>${per()[0].toUpperCase()+per().slice(1)} göre: <b class="${cls(b.c)}">${FS(b.c)}</b>`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'};
   const hide=()=>{tip2.style.display='none';hx.setAttribute('visibility','hidden')};P2={show:d=>{const b=v.find(q=>q.d===d);b?show(b):hide()},hide};
   hov.addEventListener('mousemove',e=>{const b=near(e);show(b);if(P1)P1.show(b.d)});
   hov.addEventListener('mouseleave',()=>{hide();if(P1)P1.hide()});
