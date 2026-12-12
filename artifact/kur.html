@@ -340,7 +340,7 @@ const $=id=>document.getElementById(id);
 const S={usd:'TP.DK.USD.A.YTL',eur:'TP.DK.EUR.A.YTL'};
 const data={usd:new Map(),eur:new Map()};
 // Sepet kur (kullanıcı onayı 12.12.2026): (USD/TRY + EUR/TRY) / 2, aynı günün TCMB döviz alış kurları; biri eksikse o gün boş
-let ccy='usd';const SEPMIN=Date.UTC(1999,0,4);const LAB={usd:'USD/TRY',sep:'Sepet kur (0,5 USD + 0,5 EUR)'};
+let ccy='usd';const SEPMIN=Date.UTC(1999,0,4);const LAB={usd:'USD/TRY',sep:''};
 function kser(){if(ccy==='usd')return data.usd;const m=new Map();for(const [d,u] of data.usd){const e=data.eur.get(d);if(e!=null)m.set(d,(u+e)/2)}return m}
 const MIN=Date.UTC(1987,11,1);
 const kf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4});
@@ -405,7 +405,7 @@ function draw2(view){const svg=$('s2');const {W,H,narrow,m}=frame(svg);if(!W||!H
   g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
   svg.innerHTML=g;hover(svg,'t2',v,X,W)}
 // Aralık farkı: bps = (K_son − K_ilk) × 10.000; % = (K_son / K_ilk − 1) × 100; K_ilk başlangıç tarihindeki ya da öncesindeki son iş günü kuru
-function render(){$('k1l').textContent=ccy==='usd'?'USD/TRY':'Sepet kur';$('h1').textContent=LAB[ccy];$('sub').textContent=(ccy==='usd'?'USD/TRY':'Sepet kur = (USD/TRY + EUR/TRY) ÷ 2')+' · TCMB döviz alış kuru · iş günü';
+function render(){$('k1l').textContent=ccy==='usd'?'USD/TRY':'Sepet kur';$('h1').textContent=LAB[ccy];$('h1').hidden=!LAB[ccy];$('sub').textContent=(ccy==='usd'?'USD/TRY':'Sepet kur = (USD/TRY + EUR/TRY) ÷ 2')+' · TCMB döviz alış kuru · iş günü';
   const all=rows();if(!all.length)return;const L=all[all.length-1];
   $('k1').textContent=kf.format(L.k);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
   $('k2').textContent=L.b!=null?sb(L.b):'—';$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('k2p').textContent=L.c!=null?sc(L.c)+(L.a!=null?' · '+WIN[win].lab+' yıllıklandırılmış ('+(meth==='c'?'bileşik':'basit')+') '+sa(L.a):''):'';$('d2').textContent=L.pd!=null?df.format(new Date(L.pd))+' → '+df.format(new Date(L.d)):'';
