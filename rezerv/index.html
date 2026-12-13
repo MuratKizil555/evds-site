@@ -243,11 +243,13 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   if(!den)pie=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${css('--line')}" stroke-width="${R-ri}"/>`;
   else for(const [n,v,k] of parts){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
   pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Brüt</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sign(dT)}${mr(Math.abs(dT))}</text>`;
-  const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sign(v)}${mr(Math.abs(v))}</td></tr>`;
+  // altın miktar değişimi ton karşılığı: Q = altın rezervi (mn $) ÷ ons fiyatı = mn ons; 1 mn ons × 31,1035 = ton (kullanıcı isteği 13.12.2026)
+  const dTon=(B.g/PB-A.g/PA)*31.1035,tf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sign(v)}${mr(Math.abs(v))}${n==='Altın miktar değişimi'?` <span style="font-weight:400">(${sign(dTon)}${tf.format(Math.abs(dTon))} ton)</span>`:''}</td></tr>`;
   const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Brüt rezerv değişimi</td><td class="${dT>0?'up':dT<0?'dn':'fl'}">${sign(dT)}${mr(Math.abs(dT))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
   const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}),uf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
   el.innerHTML=head+`<div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Brüt rezerv değişiminin altın fiyat etkisi, altın miktar değişimi ve döviz değişimine ayrışması">${pie}</svg>${side}</div>
-  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Altın fiyatı ($/ons)</td><td>${uf.format(PA)}</td><td>${uf.format(PB)}</td></tr><tr><td>Altın miktarı (mn ons)</td><td>${of.format(A.g/PA)}</td><td>${of.format(B.g/PB)}</td></tr></table>
+  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Altın fiyatı ($/ons)</td><td>${uf.format(PA)}</td><td>${uf.format(PB)}</td></tr><tr><td>Altın miktarı (mn ons)</td><td>${of.format(A.g/PA)}</td><td>${of.format(B.g/PB)}</td></tr><tr><td>Altın miktarı (ton)</td><td>${tf.format(A.g/PA*31.1035)}</td><td>${tf.format(B.g/PB*31.1035)}</td></tr></table>
   <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Miktar değişimi: net satış/alım, altın swapları, altın zorunlu karşılıklar vb.</p>`;
 }
 function smooth(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');const n=p.length,dx=[],m=[],t=[];
