@@ -412,8 +412,10 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   if(y!=='all'&&y!=='ytd')d.setUTCDate(d.getUTCDate()+1); // dönem başı günü dahil değil: 1W = son 7 takvim günü (04.12–10.12)
   const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;if(range.from===Math.min(f,t)&&range.to===Math.max(f,t)&&preset==null)return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Tarih yazılırken bazı tarayıcılar/görünümler 'change' olayını geç ya da hiç göndermiyor (13.12.2026: artifact'te sağ tablo güncellenmedi) → 'input' ve odak kaybı da dinlenir; yazım sırasındaki ara yıllar (0002, 0020…) yok sayılır
+let inT=null;for(const id of ['from','to']){$(id).addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(onInput,300)});$(id).addEventListener('blur',onInput)}
 for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;$('svg').setAttribute('aria-label',(freq==='w'?'Haftalık':'Günlük')+' tahmini TCMB döviz alım-satımı');render()});
 // Claude artifact sürümünün veri yükleyicisi: görüntüleyenin TCMB EVDS bağlantısından canlı.
 // İş günü serileri (A02, A10, USD/TL, swap stokları, BİST altın) 2 yıllık parçalarla; önce son 2 yıl, eski tarih seçilince 2021'e kadar.
