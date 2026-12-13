@@ -24,6 +24,7 @@ PAGES = {
     "swap-doviz": ("artifact_loader_swapdoviz.js", "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),
     "swap-altin": ("artifact_loader_swapaltin.js", "https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L"),
     "swap-bist": ("artifact_loader_swapbist.js", "https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ"),
+    "sfi": ("artifact_loader_sfi.js", "https://claude.ai/artifact/W2hXg74tFFkvVWP8bkGt3B"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
     "likidite": ("artifact_loader_likidite.js", "https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"),
     "net-fonlama": ("artifact_loader_netfonlama.js", "https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A"),

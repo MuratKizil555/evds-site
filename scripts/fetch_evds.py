@@ -386,6 +386,13 @@ def main():
     with open(OUT_NETF, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in nf.items()}}, f, separators=(",", ":"))
 
+    # Sistemin fonlama ihtiyacı (sfi/, kullanıcı onayı 13.12.2026): SFİ = net API fonlaması + (alım yönlü − satım yönlü swap stoku) × USD/TL
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "sfi.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
+                   "series": {"n": pairs({d: v for d, v in nf["n"].items() if d >= SWAP_START}),
+                              "swA": pairs(kay["swA"]), "swS": pairs(kay["swS"]),
+                              "usd": pairs({d: v for d, v in kay["usd"].items() if d >= SWAP_START})}}, f, separators=(",", ":"))
+
     # BIST gecelik repo (27.12.2018'den)
     br = {k: series(c, dt.date(2018, 12, 1), today) for k, c in BISTREPO.items()}
     for k, v in br.items():
