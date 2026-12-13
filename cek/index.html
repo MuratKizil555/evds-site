@@ -202,7 +202,7 @@ function render(){const all=rows();if(!all.length)return;const L=all[all.length-
   // Kutular (kullanıcı isteği 13.12.2026): kullanıcı tarih seçtiyse seçili aylardaki toplam, seçmediyse son ay
   const from=range.from??(L.d-3*365*864e5),to=range.to??L.d;const view=all.filter(r=>r.d>=from&&r.d<=to);
   let K=kv(L),T=tv(L),R=rv(L),dl='Son veri: '+lm,pre='';
-  if(usr&&view.length){K=0;T=0;for(const r of view){K+=kv(r)||0;T+=tv(r)||0}R=T?K/T*100:null;pre='Seçili dönem · ';
+  if(usr&&view.length){K=0;T=0;for(const r of view){K+=kv(r)||0;T+=tv(r)||0}R=T?K/T*100:null;
     const mm=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});dl=mm.format(new Date(view[0].d))+' – '+mm.format(new Date(view[view.length-1].d))+' · '+view.length+' ay'}
   $('l1').textContent=pre+'Karşılıksız çek '+(A?'adedi':'tutarı');$('k1').innerHTML='';$('k1').append(fmtV(K)+' ');const s1=document.createElement('small');s1.textContent=unit();$('k1').append(s1);
   $('l2').textContent=pre+'Toplam ibraz edilen çek '+(A?'adedi':'tutarı');$('k2').innerHTML='';$('k2').append(fmtV(T)+' ');const s2=document.createElement('small');s2.textContent=unit();$('k2').append(s2);
