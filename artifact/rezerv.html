@@ -62,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .side .g{color:var(--mut);font-weight:400}.side tr.sum td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
 @media(max-width:420px){.pierow{flex-direction:column;align-items:flex-start}}
 .pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.det h4{font-size:13px;margin:12px 0 2px;font-weight:700}.det table{font-size:13px;width:100%}.det td{border:0;padding:3px 0}.det td:last-child{text-align:right;white-space:nowrap;padding-left:8px}.det tr.sum td{border-top:1.5px solid var(--ink);font-weight:700}
 .pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
 @media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
@@ -417,6 +418,45 @@ function draw(view){
 function priceAt(d){let lo=0,hi=pxArr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(pxArr[m][0]<=d){ans=pxArr[m];lo=m+1}else hi=m-1}return ans&&d-ans[0]<=6*864e5?ans[1]:null}
 function pe_(a,b,P0,P1){return a.g/P0*(P1-P0)}
 function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const lg=a1-a0>Math.PI?1:0;const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(ri,a1),[x3,y3]=p(ri,a0);return `M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${ri},${ri} 0 ${lg} 0 ${x3},${y3}Z`}
+// ── Ayrıştırma (kullanıcı onayı 13.12.2026 "evet önerini uygula"): seçili dönemde altın tonajı ve döviz değişiminin kaynakları
+// Altın (ton, haftalık vaziyet A11 = TP.BL0021): ΔA11 = Δbankalara ait (ZK + altın mevduatı + teminat) − Δyurt içi swap (g16) − Δyurt dışı swap + satış/alım
+// Döviz (milyon $, TP.AB.C2): TL swapları + yurt dışı altın swapı karşılığı döviz + tahmini alım/satım + bankaların döviz mevduatı (altın hariç) + kamu döviz mevduatı + dış yükümlülükler + diğer
+const DS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',g6:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',k44:'TP.DOVVARNC.K44'};
+const DW=new Set(['wa','wz','wb','wt']),DM=new Set(['k44']),DMIN=Date.UTC(2021,0,4),TOZ=31.1035;
+const det={};for(const k in DS)det[k]=new Map();let detVer=0,detCache={},detEnsure=()=>{};
+const UR={w:new Map(),m:new Map()};function loadUR(j){if(!j)return;for(const [d,o] of Object.entries(j.w||{}))UR.w.set(Date.parse(d+'T00:00:00Z'),o);for(const [d,o] of Object.entries(j.m||{}))UR.m.set(Date.parse(d+'T00:00:00Z'),o)}
+function dArr(k){if(detCache.v!==detVer)detCache={v:detVer};return detCache[k]||(detCache[k]=[...det[k].entries()].sort((a,b)=>a[0]-b[0]))}
+function dAt(k,d,tol){const a=dArr(k);let lo=0,hi=a.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(a[m][0]<=d){ans=a[m];lo=m+1}else hi=m-1}return ans&&(tol==null||d-ans[0]<=tol*864e5)?ans[1]:null}
+// Haftalık (Cuma) kalemler
+function detAt(d){const a=dAt('wa',d,6),P=priceAt(d);if(a==null||!P)return null;
+  const z=dAt('wz',d,6)||0,b=dAt('wb',d,6)||0,t=dAt('wt',d,6)||0,G=k=>dAt(k,d,6)||0,g16=G('g16'),g18=G('g18');
+  const r={P,a:a/1e6,bank:(z+b+t)/1e6,dom:g16/P*TOZ,abu:null};
+  // Yurt dışı altın swapı (mn $) = Uluslararası Rezervler tablosu II.3.f − g16 − g18: haftalık tablo varsa o hafta; Cuma ayın son iş günüyse aylık tablo (K44)
+  const u=UR.w.get(d);let f=u&&u.f!=null?u.f:null;
+  if(f==null&&new Date(d+3*864e5).getUTCMonth()!==new Date(d).getUTCMonth()){const t0=new Date(d),me=Date.UTC(t0.getUTCFullYear(),t0.getUTCMonth()+1,0),um=UR.m.get(me);f=um&&um.f!=null?um.f:det.k44.get(Date.UTC(t0.getUTCFullYear(),t0.getUTCMonth(),1))??null}
+  if(f!=null){let x=f-g16-g18;if(Math.abs(x)<Math.max(300,.15*Math.abs(g16+g18)))x=0;r.abu=x;r.ab=x/P*TOZ}
+  const k=dAt('usd',d,6);if(k){const v=x=>{const y=dAt(x,d,6);return y==null?null:y/k/1000};r.A11=v('A11');r.A13=v('A13');r.A14=v('A14')}
+  const sA=dAt('swA',d,6),sS=dAt('swS',d,6);if(sA!=null&&sS!=null)r.swF=(sA-G('g6')-G('g14')-g18)-(sS-g16);
+  r.bankUsd=r.bank/TOZ*P;return r}
+// Tahmini döviz alım/satım (Döviz alım-satım tahmini sayfasının onaylı formülü), (A, B] günlerinin toplamı, milyon $
+function tahminSum(A,B){const a2=dArr('A02');let p=null,s=0,n=0;
+  for(const [d,v] of a2){if(d<=A-10*864e5)continue;if(d>B)break;const l=det.A10.get(d),u=dAt('usd',d),sa=dAt('swA',d),ss=dAt('swS',d),P=priceAt(d);if(l==null||!u||sa==null||ss==null||!P)continue;
+    const r={d,x:(v-l)/(u*1000)-(sa-ss),P};
+    if(p&&d>A){const w=dAt('wa',d-864e5,13);if(w==null)return null;const q=(w-(dAt('wz',d-864e5,13)||0)-(dAt('wb',d-864e5,13)||0)-(dAt('wt',d-864e5,13)||0))/1e6;s+=(r.x-p.x)-q*32150.75*(r.P-p.P)/1e6;n++}p=r}
+  return n?s:null}
+function detBlock(A,B){if(A.d<DMIN)return '';detEnsure(A.d);const a=detAt(A.d),b=detAt(B.d);
+  if(!a||!b)return `<p class="hint">Ayrıştırma verileri yükleniyor…</p>`;
+  const t1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),T=v=>v==null?'—':sign(v)+t1.format(Math.abs(v));
+  const row=(n,v,f,sum)=>`<tr${sum?' class="sum"':''}><td>${n}</td><td class="${v==null?'fl':v>0?'up':v<0?'dn':'fl'}">${v==null?'bilinmiyor':f(v)}</td></tr>`;
+  const M=v=>sign(v)+mr(Math.abs(v));
+  const dA=b.a-a.a,dBank=b.bank-a.bank,dDom=-(b.dom-a.dom),dAb=a.ab!=null&&b.ab!=null?-(b.ab-a.ab):null,sat=dA-dBank-dDom-(dAb??0);
+  let g=`<h4>Altın · ton</h4><table>`+row('Bankalara ait altın (ZK, mevduat, teminat)',dBank,T)+row('Yurt içi swapla bankalara verilen',dDom,T)+row('Yurt dışı swapla verilen',dAb,T)+
+    row(dAb==null?'Satış / alım + yurt dışı swap':'Satış (−) / alım (+)',sat,T)+row('Fiziki altın değişimi',dA,T,1)+`</table>`;
+  const dF=B.f-A.f,tl=a.swF!=null&&b.swF!=null?b.swF-a.swF:null,yd=a.abu!=null&&b.abu!=null?b.abu-a.abu:null,ts=tahminSum(A.d,B.d);
+  const bk=a.A14!=null&&b.A14!=null?(b.A14-b.bankUsd)-(a.A14-a.bankUsd):null,km=a.A13!=null&&b.A13!=null?b.A13-a.A13:null,dy=a.A11!=null&&b.A11!=null?b.A11-a.A11:null;
+  const known=[tl,yd,ts,bk,km,dy].filter(v=>v!=null).reduce((s,v)=>s+v,0);
+  g+=`<h4>Döviz · milyar $</h4><table>`+row('TL karşılığı döviz swapları',tl,M)+row('Yurt dışı altın swapı karşılığı',yd,M)+row('Tahmini döviz alım (+) / satım (−)',ts,M)+row('Bankaların döviz mevduatı (altın hariç)',bk,M)+row('Kamu döviz mevduatı',km,M)+row('Dış yükümlülükler',dy,M)+row(yd==null?'Diğer (yurt dışı altın swapı dahil)':'Diğer (kalan fark)',dF-known,M)+row('Döviz değişimi',dF,M,1)+`</table>`;
+  return `<div class="det">${g}</div>`}
 function renderPie(){if(mode==='net'){renderNetPie();return}
   const el=$('pie'),all=series();if(!all.length)return;
   let A,B,title;
@@ -429,6 +469,9 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   for(let k=ia+1;k<=ib;k++){const P0=priceAt(all[k-1].d),P1=priceAt(all[k].d);if(P0==null||P1==null){miss=true;break}const Q0=all[k-1].g/P0,Q1=all[k].g/P1;pe+=Q0*(P1-P0);qe+=(Q1-Q0)*P1}
   if(ib<=ia){el.innerHTML=head+`<p class="hint">Karşılaştırılacak hafta yok.</p>`;return}
   if(miss){el.innerHTML=head+`<p class="hint">${pxArr.length?'Bu dönemin bir kısmı için altın fiyatı yok. Fiyat verisi Temmuz 2018\'de başlıyor.':'Altın fiyatı yükleniyor…'}</p>`;return}
+  // Miktar değişimi fiziki altın tonajından (haftalık vaziyet A11, TP.BL0021) zincirleme: Σ ΔQ_k·P_k; fiyat etkisi = altın rezervi değişimi − miktar (kullanıcı onayı 13.12.2026)
+  let okA=A.d>=DMIN,qa=0;for(let k=ia+1;okA&&k<=ib;k++){const T0=dAt('wa',all[k-1].d,6),T1=dAt('wa',all[k].d,6),P1=priceAt(all[k].d);if(T0==null||T1==null||!P1){okA=false;break}qa+=(T1-T0)/1e6/TOZ*P1}
+  if(okA){qe=qa;pe=(B.g-A.g)-qa}
   const PA=priceAt(A.d),PB=priceAt(B.d),dT=(B.g+B.f)-(A.g+A.f),fx=B.f-A.f;
   const parts=[['Altın fiyat etkisi',pe,css('--gold')],['Altın miktar değişimi',qe,css('--red')],['Döviz değişimi',fx,css('--fx')]];
   const den=parts.reduce((s,p)=>s+Math.abs(p[1]),0);const R=86,ri=52,c=90;let pie='',ang=0;
@@ -436,11 +479,11 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   else for(const [n,v,k] of parts){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
   pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Brüt</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sign(dT)}${mr(Math.abs(dT))}</text>`;
   // altın miktar değişimi ton karşılığı: Q = altın rezervi (mn $) ÷ ons fiyatı = mn ons; 1 mn ons × 31,1035 = ton (kullanıcı isteği 13.12.2026)
-  const dTon=(B.g/PB-A.g/PA)*31.1035,tf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const dTon=okA?(dAt('wa',B.d,6)-dAt('wa',A.d,6))/1e6:(B.g/PB-A.g/PA)*31.1035,tf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
   const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sign(v)}${mr(Math.abs(v))}${n==='Altın miktar değişimi'?` <span style="font-weight:400">(${sign(dTon)}${tf.format(Math.abs(dTon))} ton)</span>`:''}</td></tr>`;
   const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Brüt rezerv değişimi</td><td class="${dT>0?'up':dT<0?'dn':'fl'}">${sign(dT)}${mr(Math.abs(dT))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
   const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}),uf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
-  el.innerHTML=head+`<div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Brüt rezerv değişiminin altın fiyat etkisi, altın miktar değişimi ve döviz değişimine ayrışması">${pie}</svg>${side}</div>
+  el.innerHTML=head+`<div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Brüt rezerv değişiminin altın fiyat etkisi, altın miktar değişimi ve döviz değişimine ayrışması">${pie}</svg>${side}</div>${detBlock(A,B)}
   <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'}</p>`;
 }
 function smooth(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');const n=p.length,dx=[],m=[],t=[];
@@ -561,12 +604,26 @@ function ensure(from){
   if(!mcp||loadedFrom==null)return;
   while(loadedFrom>from&&loadedFrom>MIN.getTime()){const e=new Date(loadedFrom-864e5);const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-15);const st=s<MIN?MIN:s;for(const k in ALL)watch(k,st,e);loadedFrom=st.getTime()}
 }
+// Ayrıştırma verileri (13.12.2026): analitik bilanço ve swap stokları iş günü 2 yıllık parçalarla 2021'e; vaziyet altın kalemleri ve K44 tek istekte;
+// TCMB haftalık uluslararası rezervler tablosu yayın anında gömülür (build_artifact.py)
+loadUR({"kaynak": "TCMB Uluslararası Rezervler ve Döviz Likiditesi haftalık tablosu (CI çıktısı urdl.json, 13.12.2026)", "w": {"2026-11-06": {"e": 0.0, "e1": 0.0, "e2": 0.0, "e3": 0.0, "f": 3678.0, "f1": 3678.0, "f2": 0.0, "f3": 0.0, "au": 104041.0, "oz": 25.560613853746364}, "2026-11-13": {"e": 0.0, "e1": 0.0, "e2": 0.0, "e3": 0.0, "f": 3748.0, "f1": 3748.0, "f2": 0.0, "f3": 0.0, "au": 99700.0, "oz": 25.576224958605945}, "2026-11-20": {"e": 0.0, "e1": 0.0, "e2": 0.0, "e3": 0.0, "f": 3934.0, "f1": 3934.0, "f2": 0.0, "f3": 0.0, "au": 91596.0, "oz": 25.557996945681353}, "2026-11-27": {"e": -7094.0, "e1": 0.0, "e2": -7094.0, "e3": 0.0, "f": 8940.0, "f1": 1716.0, "f2": 7224.0, "f3": 0.0, "au": 86332.0, "oz": 23.51016300416352}, "2026-12-04": {"au": 85796.0, "oz": 23.538635266127603, "e": -7094.0, "e1": 0.0, "e2": -7094.0, "e3": 0.0, "f": 8666.0, "f1": 1496.0, "f2": 7170.0, "f3": 0.0}}, "m": {"2026-10-31": {"e": 0.0, "e1": 0.0, "e2": 0.0, "e3": 0.0, "f": 2821.0, "f1": 2821.0, "f2": 0.0, "f3": 0.0, "au": 102017.0, "oz": 25.625}, "2026-11-30": {"au": 85907.0, "oz": 23.487, "e": -7094.0, "e1": 0.0, "e2": -7094.0, "e3": 0.0, "f": 8490.0, "f1": 1295.0, "f2": 7195.0, "f3": 0.0}}});
+function pdD(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return Date.UTC(+m[1],+m[2]-1,+m[3]);m=/^(\d{4})-(\d{1,2})$/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,1):null}
+function rowsD(p){const r=[];for(const s of strings(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdD(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
+let detFrom=null;
+function dWatch(k,s,e){const tag='d'+k+iso(s);pending.add(tag);
+  mcp.watchTool(SERVER,TOOL,{series_code:DS[k],start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsD(ev.result&&ev.result.payload))det[k].set(d,v);detVer++;pending.delete(tag);if(!pending.size)status('Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));renderPie()}
+    else if(ev.type==='error'){pending.delete(tag)}})}
+detEnsure=function(from){if(!mcp||detFrom==null)return;while(detFrom>from&&detFrom>DMIN){const e=new Date(detFrom-864e5);const s=new Date(detFrom);s.setUTCFullYear(s.getUTCFullYear()-2);const st=s.getTime()<DMIN?new Date(DMIN):s;for(const k in DS)if(!DW.has(k)&&!DM.has(k))dWatch(k,st,e);detFrom=st.getTime()}};
+function detStart(){const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-2);for(const k in DS)if(!DW.has(k)&&!DM.has(k))dWatch(k,s,today);detFrom=s.getTime();
+  for(const k of DW)dWatch(k,new Date(Date.UTC(2020,11,1)),today);dWatch('k44',new Date(Date.UTC(2020,0,1)),today)}
 (async()=>{
   status('EVDS bağlantısı kuruluyor…');
   try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor; Claude içinde açıp TCMB bağlantısına izin verin.',true);return}
   const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-15);
   for(const k in ALL)watch(k,s,today);loadedFrom=s.getTime();
+  detStart();
   for(let y=2018;y<=today.getUTCFullYear();y+=3){const a=new Date(Date.UTC(y,6,1)),b=new Date(Date.UTC(y+3,5,30));watchPx(a,b>today?today:b)}
 })();
 }
