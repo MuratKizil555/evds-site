@@ -204,7 +204,8 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - Seriler (bie_btocek, aylık, 2008'den): TP.BTO1 toplam ibraz edilen çek adedi, TP.BTO2 toplam ibraz edilen çek tutarı (bin TL), TP.BTO3 karşılıksız çek adedi, TP.BTO4 karşılıksız çek tutarı (bin TL). Tutarlar milyar TL gösterilir (÷10⁶), nominal.
 - **Adet / Tutar** düğmeleri tüm sayfayı değiştirir. Üstte üç kutu: karşılıksız, toplam ibraz, karşılıksız oranı (son ay).
 - Tek grafik: karşılıksız çek (adet ya da tutar) açık altın/kum rengi çubuklar (--bar), sol eksen sıfırdan + karşılıksız oranı (karşılıksız ÷ toplam ibraz × 100) koyu petrol yeşili düz çizgi (--rate), sağ eksen. Formül sayfada gösterilmez (kullanıcı isteği).
-- Tarih: ay seçici + YTD · 1Y · 3Y · 5Y · 10Y · Tümü; varsayılan 3Y. Grafik altında "Kaynak: EVDS".
+- Tarih: ay seçici + **3M · 6M** (kullanıcı isteği 13.12.2026; son 3/6 ay dahil) · YTD · 1Y · 3Y · 5Y · 10Y · Tümü; varsayılan 3Y. Grafik altında "Kaynak: EVDS".
+- **Kutular (kullanıcı isteği 13.12.2026):** kullanıcı tarih seçtiyse (hazır düğme, ay kutuları, tekerlek/sürükleme — usr bayrağı) üç kutu seçili aylardaki toplamı gösterir: "Seçili dönem · Karşılıksız çek …" = Σ karşılıksız, "Toplam ibraz edilen …" = Σ ibraz, oran $$\frac{\sum \text{Karşılıksız}}{\sum \text{İbraz}} \times 100$$ (toplamların oranı); altında "Eylül 2026 – Kasım 2026 · 3 ay". Seçim yoksa (açılış) son ay. Test: 3M Eyl–Kas 2026 adet 78.990 / 2.854.105 = %2,77.
 
 ### Altın bölümü — sayfa özellikleri
 - Seri: TP.GOLDIMPRT.V1 (BİST altın ithalatı, kg, aylık, Temmuz 1995'ten). Fiyat: TP.ALTINPIYASA.KAP03 (BİST USD/ons, Temmuz 2018'den), kur: TP.DK.USD.A.YTL; ikisi de aylık ortalama (site: günlük verinin aylık ortalaması; artifact: EVDS frequency 5 + avg).
