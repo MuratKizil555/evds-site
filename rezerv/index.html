@@ -249,8 +249,7 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   const side=`<div class="side"><table>${parts.map(p=>li(...p)).join('')}<tr class="sum"><td>Brüt rezerv değişimi</td><td class="${dT>0?'up':dT<0?'dn':'fl'}">${sign(dT)}${mr(Math.abs(dT))}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
   const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}),uf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
   el.innerHTML=head+`<div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Brüt rezerv değişiminin altın fiyat etkisi, altın miktar değişimi ve döviz değişimine ayrışması">${pie}</svg>${side}</div>
-  <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Altın fiyatı ($/ons)</td><td>${uf.format(PA)}</td><td>${uf.format(PB)}</td></tr><tr><td>Altın miktarı (mn ons)</td><td>${of.format(A.g/PA)}</td><td>${of.format(B.g/PB)}</td></tr><tr><td>Altın miktarı (ton)</td><td>${tf.format(A.g/PA*31.1035)}</td><td>${tf.format(B.g/PB*31.1035)}</td></tr></table>
-  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'} Miktar değişimi: net satış/alım, altın swapları, altın zorunlu karşılıklar vb.</p>`;
+  <p class="hint">${selOff?'Bir haftaya tıklayarak o haftayı görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.'}</p>`;
 }
 function smooth(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');const n=p.length,dx=[],m=[],t=[];
   for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/(dx[i]||1)}
