@@ -402,6 +402,7 @@ for(const b of document.querySelectorAll('#mode button'))b.addEventListener('cli
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(/^\d+$/.test(y))d.setUTCMonth(d.getUTCMonth()+1); // 1Y = son 12 ay dahil (13.12.2026 standart)
   const f=d.getTime();range={from:f,to:end};$('from').value=ym(f);$('to').value=ym(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const P=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v);return m?Date.UTC(+m[1],+m[2]-1,1):NaN};const f=P($('from').value),t=P($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}

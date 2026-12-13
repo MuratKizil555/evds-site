@@ -178,7 +178,7 @@ function render(){if(mode==='net'){renderNet();return}
   $('last').textContent='Son veri: '+df.format(new Date(L.d))+' (Cuma)';
   if($('chips'))$('chips').innerHTML=W.map(([k,lab,r])=>{const c=chg(L.t,r&&r.t);return `<div class="chip"><b>${lab}</b><div class="v ${cls(c)}">${fmtA(c)}</div><div class="p ${cls(c)}">${fmtP(c)}</div></div>`}).join('');
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;
-  const a0=refAt(all,from)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
+  const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
   rA=a0;rB=view[view.length-1];draw(view);renderPie();
   const a=a0,b=view[view.length-1];
   $('rng').textContent=view.length>=1&&a?`Grafik ve değişim: ${df.format(new Date(a.d))} – ${df.format(new Date(b.d))} · ilk çubuk başlangıç (referans) haftasıdır`:'Seçili aralıkta veri yok.';
@@ -304,6 +304,7 @@ const ro=new ResizeObserver(()=>mode==='net'?drawNet(cur):draw(cur));ro.observe(
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=curSeries();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN.getTime());else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='m3')d.setUTCMonth(d.getUTCMonth()-3);else if(y==='m6')d.setUTCMonth(d.getUTCMonth()-6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil: 1W = son 7 takvim günü; açılış stoku başlangıçtan önceki son gözlem (BPM6, 13.12.2026)
   const f=d.getTime();selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(new Date(f));$('to').value=iso(new Date(end));ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{setPreset(b.dataset.y);rSave()});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render();rSave()}
@@ -338,7 +339,7 @@ function renderNet(){
   $('tot').firstChild.nodeValue=(L.n<0?'−':'')+mr(Math.abs(L.n))+' ';
   $('last').textContent='Son veri: '+df.format(new Date(L.d))+' (Cuma)';
   const from=range.from??(L.d-365*864e5),to=range.to??L.d;
-  const a0=refAt(all,from)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
+  const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);
   rA=a0;rB=view[view.length-1];drawNet(view);renderNetPie();
   $('rng').textContent=view.length&&a0?`Grafik ve değişim: ${df.format(new Date(a0.d))} – ${df.format(new Date(rB.d))} · ilk çubuk başlangıç (referans) haftasıdır`:'Seçili aralıkta veri yok.';
 }

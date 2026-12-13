@@ -237,6 +237,15 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - **URDL Actions'ta çalışıyor (13.12.2026 doğrulandı):** yayındaki data/urdl.json 04.12.2026 haftasını ve Kasım ay sonunu içeriyor (04.12: II.3.f 8.666, yurt dışı swap ≈ 60,6 t); seed bununla güncellendi.
 - **Net görünüm:** haftalık net rezerv çubukları (pozitif koyu mavi, negatif kırmızı), sıfır çizgisi her zaman görünür. Tooltip yalnızca net rezerv. Panel: Dış varlıklardaki değişim + Döviz yükümlülüklerindeki değişim (−) = Net rezerv değişimi.
 
+### Tarih aralığı standardı (tüm pano; kullanıcı onayı 13.12.2026 "önerilerini literatüre uygunsa uygula")
+Literatür (IMF BPM6 stok-akım uzlaştırması): dönem içi değişim = kapanış stoku − açılış stoku; açılış = önceki dönemin kapanışı; dönemin ilk günündeki akım dahildir. Pano kuralı:
+1. Seçilen aralığın iki ucu dahil (başlangıç günü sayılır).
+2. Stok serilerinde değişim = bitiş günü ya da öncesindeki son gözlem − **başlangıç gününden önceki** son gözlem. Kodda `refAt(all,from-864e5)` (önceden `refAt(all,from)` başlangıç gününü açılış sayıyordu). Sayfalar: rezerv (brüt+net görünüm), kaynak, kamu-mevduat, kur (bps kutusu), mevduat, menkul (stok), sfi, swap-altin (2 yer), swap-bist, swap-doviz, yurtici-mevduat (stok). Seviye sayfaları faiz-mevduat ve likidite eskisi gibi.
+3. Akım serilerinde iki uç arası toplam (filtreler zaten d ≥ başlangıç ve d ≤ bitiş).
+4. Hazır düğmeler son N gün dahil: günlük/haftalık sayfalarda setPreset'te `if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1)` (1W = son 7 takvim günü; enerji/kart'taki −6/−13 → −7/−14 yapıldı); aylık sayfalarda (cek, odemeler-dengesi, odemeler-ayrintili, hmb, yurtdisi-borclanma) yıl düğmelerine +1 ay (1Y = son 12 ay; altin ve konut zaten öyleydi); doviz-tahmin zaten uyumluydu. YTD = 1 Ocak'tan (açılış önceki yılın son gözlemi).
+- Haftalık stok verisinde (Brüt rezerv) açılış bir önceki Cuma olur: "27.11–04.12" → 20.11 → 04.12 (iki hafta); tahmini döviz alım-satımı da 21.11–04.12'yi toplar (−12,68; Döviz alım-satım sayfasında 21.11–04.12 ile aynı). 1W düğmesi 28.11–04.12 = 27.11 → 04.12 (+0,92). Günlük sayfada 27.11–04.12 = −4,88 (27.11 dahil).
+- Test (13.12.2026, gerçek veriyle): rezerv 27.11–04.12 açılış 20.11; 28.11–04.12 ve 1W açılış 27.11, +0,92 = Döviz alım-satım 28.11–04.12; Net rezerv günlük 27.11–04.12 açılış 26.11. 24 artifact yeniden yayınlandı.
+
 ### Onaylanmış formüller
 - Haftalık altın miktarı: $$Q_t = \frac{\text{Altın rezervi}_t}{\text{Altın fiyatı}_t}$$ (TP.AB.C1 ÷ TP.ALTINPIYASA.KAP03, Cuma veya önceki son kapanış; fiyat Temmuz 2018'de başlar).
 - Fiyat etkisi = Σ Q_{k−1}(P_k − P_{k−1}); miktar değişimi = Σ (Q_k − Q_{k−1})P_k — haftalık hesaplanıp toplanır (zincirleme). "Miktar değişimi" net satış/alım, altın swapları, altın zorunlu karşılıkları vb. kapsar; "rezerv satışı" denmez.
