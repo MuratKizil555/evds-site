@@ -250,7 +250,7 @@ function rState(){return {p:preset||null,f:$('from').value,t:$('to').value}}
 function rSave(){try{localStorage.setItem(RK,JSON.stringify(rState()))}catch(e){}}
 function rLoad(){let s=null;try{const h=new URLSearchParams(location.hash.slice(1)).get('r');if(h)s=JSON.parse(h)}catch(e){}
   if(!s)try{s=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}return s}
-function rStart(){const s=rLoad();if(s)usr=true;
+function rStart(){const s=rLoad();
   if(s&&s.p&&document.querySelector('#presets button[data-y="'+s.p+'"]')){setPreset(s.p);return}
   if(s&&s.f&&s.t&&!isNaN(Date.parse(s.f))&&!isNaN(Date.parse(s.t))){$('from').value=s.f;$('to').value=s.t;onInput();return}
   setPreset('ytd')}

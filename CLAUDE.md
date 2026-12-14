@@ -248,6 +248,10 @@ Literatür (IMF BPM6 stok-akım uzlaştırması): dönem içi değişim = kapan�
 - Haftalık stok verisinde (Brüt rezerv) açılış bir önceki Cuma olur: "27.11–04.12" → 20.11 → 04.12 (iki hafta); tahmini döviz alım-satımı da 21.11–04.12'yi toplar (−12,68; Döviz alım-satım sayfasında 21.11–04.12 ile aynı). 1W düğmesi 28.11–04.12 = 27.11 → 04.12 (+0,92). Günlük sayfada 27.11–04.12 = −4,88 (27.11 dahil).
 - Test (13.12.2026, gerçek veriyle): rezerv 27.11–04.12 açılış 20.11; 28.11–04.12 ve 1W açılış 27.11, +0,92 = Döviz alım-satım 28.11–04.12; Net rezerv günlük 27.11–04.12 açılış 26.11. 24 artifact yeniden yayınlandı.
 
+### Orta kutular varsayılanı (kullanıcı isteği 14.12.2026: "her sayfada orta bölümde son veriler default olarak gelsin")
+- Kural: tarih seçilmediyse orta kutular son veriyi gösterir; kullanıcı hazır düğmeye basar, tarih yazar ya da tekerlek/sürükleme yaparsa (usr bayrağı) seçili dönemi gösterir. Saklı aralığın geri yüklenmesi (localStorage) seçim sayılmaz.
+- Değişen sayfalar: **Döviz alım-satım tahmini** (2. kutu varsayılan: günlükte "Son hafta toplamı" = son verinin haftası Pzt–Cuma, haftalıkta "Önceki hafta tahmini"; seçimde "Seçili dönem toplamı"), **Altın swapları › Satış ve swap** ("Satılan/Alınan altın · son hafta" = son iki haftanın farkı; seçimde "· seçili dönem"), **Net rezerv** (rStart artık usr'yi açmıyor). Çek zaten böyleydi. Diğer sayfaların kutuları zaten son veriyi gösteriyor.
+
 ### Onaylanmış formüller
 - Haftalık altın miktarı: $$Q_t = \frac{\text{Altın rezervi}_t}{\text{Altın fiyatı}_t}$$ (TP.AB.C1 ÷ TP.ALTINPIYASA.KAP03, Cuma veya önceki son kapanış; fiyat Temmuz 2018'de başlar).
 - Fiyat etkisi = Σ Q_{k−1}(P_k − P_{k−1}); miktar değişimi = Σ (Q_k − Q_{k−1})P_k — haftalık hesaplanıp toplanır (zincirleme). "Miktar değişimi" net satış/alım, altın swapları, altın zorunlu karşılıkları vb. kapsar; "rezerv satışı" denmez.

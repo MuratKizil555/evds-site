@@ -363,7 +363,7 @@ const nf1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFraction
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let tab='d',view='s',unit='t',range={from:null,to:null},preset='ytd',cur=[],sel=null,rA=null,rB=null;
+let tab='d',view='s',unit='t',range={from:null,to:null},preset='ytd',cur=[],sel=null,rA=null,rB=null,usr=false;
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const sgn=v=>v>0?'+':v<0?'−':'';
 const F=v=>v==null?'—':nf1.format(v).replace('-','−');const FS=v=>v==null?'—':sgn(v)+nf1.format(Math.abs(v));
@@ -472,12 +472,14 @@ function renderX(){const all=rows();$('view').style.display='none';$('unit').sty
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';panelX();return}
   const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const v=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=v[0];rB=v[v.length-1];
-  const sale=rA&&rB&&rA.E!=null&&rB.E!=null&&rA.d!==rB.d?rB.E-rA.E:null;
-  $('t1').textContent=sale>0?'Alınan altın · seçili dönem':'Satılan altın · seçili dönem';
+  // Orta kutular (kullanıcı isteği 14.12.2026): tarih seçilmediyse son hafta; seçildiyse seçili dönem
+  const kA=usr?rA:all[all.length-2],kB=usr?rB:L,per=usr?'seçili dönem':'son hafta';
+  const sale=kA&&kB&&kA.E!=null&&kB.E!=null&&kA.d!==kB.d?kB.E-kA.E:null;
+  $('t1').textContent=(sale>0?'Alınan altın · ':'Satılan altın · ')+per;
   $('k1').innerHTML=sale==null?'—':nf1.format(Math.abs(sale))+'<small>ton</small>';$('k1').className='big '+(sale>0?'up':sale<0?'dn':'');
-  $('d1').textContent=rA&&rB?df.format(new Date(rA.d))+' → '+df.format(new Date(rB.d))+(sale==null?' · bu aralıkta satış ve swap ayrılamıyor':''):'';
-  $('k2').innerHTML=rB&&rB.sw!=null?nf1.format(rB.sw)+'<small>ton</small>':'—';$('k2').className='big';
-  $('d2').textContent=rB?df.format(new Date(rB.d)):'';
+  $('d1').textContent=kA&&kB?df.format(new Date(kA.d))+' → '+df.format(new Date(kB.d))+(sale==null?' · bu aralıkta satış ve swap ayrılamıyor':''):'';
+  $('k2').innerHTML=kB&&kB.sw!=null?nf1.format(kB.sw)+'<small>ton</small>':'—';$('k2').className='big';
+  $('d2').textContent=kB?df.format(new Date(kB.d)):'';
   $('ft1').textContent='Haftalık · TCMB’nin sattığı ve swapladığı altın (ton)';
   draw(v);panelX();$('rng').textContent=v.length>1?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))}`:'Seçili aralıkta veri yok.'}
 // haftalık değerler: satış/alım = ΔE ; swap = −Δ(yurt içi + yurt dışı swapla verilen altın) ; ayrılamadı = Δ(A11 − bankalara ait)
@@ -530,8 +532,8 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
 const UK='evds.swap.aralik';let uc=null;try{uc=JSON.parse(localStorage.getItem(UK)||'null')}catch(e){}
 function ucSave(o){uc=o;try{localStorage.setItem(UK,JSON.stringify(o))}catch(e){}}
 function applyRange(f,t){preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};$('from').value=iso(range.from);$('to').value=iso(range.to);ensure(range.from);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{ucSave({p:b.dataset.y});setPreset(b.dataset.y)});
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;ucSave({f:Math.min(f,t),t:Math.max(f,t)});preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};ensure(range.from);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;ucSave({p:b.dataset.y});setPreset(b.dataset.y)});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;ucSave({f:Math.min(f,t),t:Math.max(f,t)});preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 function group(id,fn){for(const b of document.querySelectorAll('#'+id+' button'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',String(x===b));fn(b.dataset.v);sel=null;tip.style.display='none';render()})}
 group('view',v=>view=v);group('unit',v=>unit=v);
