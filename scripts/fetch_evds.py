@@ -393,6 +393,16 @@ def main():
                               "swA": pairs(kay["swA"]), "swS": pairs(kay["swS"]),
                               "usd": pairs({d: v for d, v in kay["usd"].items() if d >= SWAP_START})}}, f, separators=(",", ":"))
 
+    # Serbest mevduat (serbest-mevduat/, kullanıcı isteği 14.12.2026): analitik bilanço P.2Ab Bankalar Mevduatı = P.2Aba Zorunlu karşılıklar bloke + P.2Abb Serbest mevduat (bin TL, iş günü)
+    sm = {k: series(c, dt.date(2011, 1, 1), today) for k, c in {"t": "TP.AB.A18", "z": "TP.AB.A19", "s": "TP.AB.A20"}.items()}
+    d = max(set(sm["t"]) & set(sm["z"]) & set(sm["s"]))
+    fS = sm["t"][d] - sm["z"][d] - sm["s"][d]
+    print(f"serbest mevduat: {len(sm['t'])} gün, son {d}: A18 {sm['t'][d]} = A19 {sm['z'][d]} + A20 {sm['s'][d]} (fark {fS:.0f})")
+    if abs(fS) > 1:
+        raise RuntimeError(f"bankalar mevduatı denkliği tutmuyor: {d} fark {fS}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "serbestmevduat.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in sm.items()}}, f, separators=(",", ":"))
+
     # BIST gecelik repo (27.12.2018'den)
     br = {k: series(c, dt.date(2018, 12, 1), today) for k, c in BISTREPO.items()}
     for k, v in br.items():
