@@ -360,7 +360,7 @@ function rows(){const T=TABS[tab],need=[...new Set([...T.parts.map(p=>p[0]),tab=
   for(const [d] of [...data.e.entries()].sort((a,b)=>a[0]-b[0])){if(d<MIN||d>today.getTime())continue;const r={d};let ok=true;
     for(const k in NS){const v=data[k].get(d);r[k]=v==null?null:v/1000}for(const k of need)if(r[k]==null){ok=false;break}
     if(!ok)continue;r.v=T.tot(r);out.push(r)}return out}
-function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')+(tab==='mbp'?'<span><i style="background:repeating-linear-gradient(135deg,var(--ap) 0 2px,var(--bg) 2px 5px);outline:1px solid var(--ap)"></i>Açık piyasa işlemleri eksiyken (toplamdan düşülen)</span>':'')}
+function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')+(tab==='mbp'?'<span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>MB parası</span>':'')}
 function render(){const all=rows(),T=TABS[tab];legend();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],P=all[all.length-2];
@@ -372,12 +372,17 @@ function render(){const all=rows(),T=TABS[tab];legend();
   $('t2b').textContent=uA?'Seçili dönemde değişim':'Önceki iş gününe göre değişim';const dv=A?B.v-A.v:null;
   $('k2').textContent=sv(dv);$('k2').className='big '+(dv>0?'up':dv<0?'dn':'');$('d2').textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d)):'';
   $('rng').textContent=view.length?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+function smooth(P){const n=P.length;if(!n)return '';if(n===1)return `M${P[0][0]},${P[0][1]}`;if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
+  const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
 const svg=$('svg'),tip=$('tip');
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
   const T=TABS[tab],narrow=W<520,m={l:narrow?40:56,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   const pos=r=>T.parts.reduce((s,[k])=>s+Math.max(0,r[k]),0),neg=r=>T.parts.reduce((s,[k])=>s+Math.min(0,r[k]),0);
-  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),r.v))),ymin=Math.min(0,...v.map(r=>r.v));
+  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),r.v))),ymin=Math.min(0,...v.map(r=>Math.min(neg(r),r.v)));
   if(ymax===ymin)ymax=1000;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:7)*1000;let g='';
   const fl=x=>((Math.round(x/1000))||0).toLocaleString('tr-TR');
@@ -386,12 +391,13 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
   const bw=Math.min(18,Math.max(1,w/n*.75)),cols=T.parts.map(p=>css(p[2]));
-  // Eksi kalem (ör. APİ) sıfırın altına inmez: artı kalemler yığılır, eksi kalem yığının tepesinden taralı bant olarak düşülür → düz kısım = toplam (14.12.2026 kullanıcı isteği)
-  g+=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${css('--bg')}"/><rect width="2" height="5" fill="${css('--ap')}"/></pattern></defs>`;
-  for(const r of v){let up=0;const negs=[];T.parts.forEach(([k],i)=>{const val=r[k];if(!val)return;if(val<0){negs.push([val,i]);return}
-      g+=`<rect x="${X(r.d)-bw/2}" y="${Y(up+val)}" width="${bw}" height="${Math.max(.5,Y(up)-Y(up+val))}" fill="${cols[i]}"/>`;up+=val});
-    for(const [val] of negs){const y0=Y(up),y1=Y(Math.max(0,up+val));g+=`<rect x="${X(r.d)-bw/2}" y="${y0}" width="${bw}" height="${Math.max(.5,y1-y0)}" fill="url(#hatch)"/>`;up+=val}}
-  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),sr.v)),y1=Y(Math.min(0,sr.v));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  // Artı kalemler sıfırın üstüne, eksi kalem (APİ) sıfırın altına yığılır; MB parasında toplam yumuşak siyah çizgi (kullanıcı isteği 14.12.2026)
+  for(const r of v){let up=0,dn=0;T.parts.forEach(([k],i)=>{const val=r[k];if(!val)return;let y0,y1;if(val>0){y0=Y(up+val);y1=Y(up);up+=val}else{y0=Y(dn);y1=Y(dn+val);dn+=val}
+      g+=`<rect x="${X(r.d)-bw/2}" y="${y0}" width="${bw}" height="${Math.max(.5,y1-y0)}" fill="${cols[i]}"/>`})}
+  if(tab==='mbp'){const pts=v.map(r=>[X(r.d),Y(r.v)]);const dd=smooth(pts);
+    g+=`<path d="${dd}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round"/><path d="${dd}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;
+    if(v.length<=60)for(const [x,y] of pts)g+=`<circle cx="${x}" cy="${y}" r="2.5" fill="${css('--ink')}"/>`}
+  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),sr.v)),y1=Y(Math.min(neg(sr),sr.v));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
