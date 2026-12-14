@@ -400,15 +400,16 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
 function pick(d){if(sel===d&&!selOff){selOff=true;sel=null}else{sel=d;selOff=false}renderPanel();draw(cur)}
+const pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});const pc=(x,t)=>x==null||!t?'—':(x<0?'−':'')+'%'+pf.format(Math.abs(x/t*100));
 function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)return;let A,B,title;
   if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);B=all[i];A=i>0?all[i-1]:null;title='Seçili gün'}
   else{A=rA;B=rB;title='Seçili dönem'}
   if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
   const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
   el.innerHTML=`<h3>${T.ad} · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
-  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
-  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
-  `<tr class="sum"><td>${T.ad}</td><td>${lv(B.v)}</td>${ch(A?A.v:0,B.v)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`}
+  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td><td class="g">Pay</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
+  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td><td class="g">${pc(B[k],B.v)}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
+  `<tr class="sum"><td>${T.ad}</td><td>${lv(B.v)}</td><td class="g">%100</td>${ch(A?A.v:0,B.v)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;
   if(preset)setPreset(preset);else render()});
