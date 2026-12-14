@@ -403,6 +403,22 @@ def main():
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "serbestmevduat.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in sm.items()}}, f, separators=(",", ":"))
 
+    # Para (para/, kullanıcı isteği 14.12.2026): para tabanı, rezerv para, MB parası — analitik bilanço (bin TL, iş günü, 2011'den)
+    PARA = {"e": "TP.AB.A17", "b": "TP.AB.A18", "z": "TP.AB.A19", "s": "TP.AB.A20", "fh": "TP.AB.A21", "bd": "TP.AB.A22",
+            "rp": "TP.AB.A16", "api": "TP.AB.A24", "km": "TP.AB.A25", "mbp": "TP.AB.A15"}
+    pa = {k: series(c, dt.date(2011, 1, 1), today) for k, c in PARA.items()}
+    d = max(set.intersection(*[set(v) for v in pa.values()]))
+    g = {k: pa[k][d] for k in pa}
+    chk = {"A16 = A17 + A18 + A21 + A22": g["rp"] - g["e"] - g["b"] - g["fh"] - g["bd"],
+           "A15 = A16 + A24 + A25": g["mbp"] - g["rp"] - g["api"] - g["km"],
+           "A18 = A19 + A20": g["b"] - g["z"] - g["s"]}
+    print(f"para: son {d}: " + "; ".join(f"{k} fark {v:.0f}" for k, v in chk.items()))
+    for k, v in chk.items():
+        if abs(v) > 3:
+            raise RuntimeError(f"para denkliği tutmuyor: {d} {k} fark {v}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "para.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in pa.items()}}, f, separators=(",", ":"))
+
     # BIST gecelik repo (27.12.2018'den)
     br = {k: series(c, dt.date(2018, 12, 1), today) for k, c in BISTREPO.items()}
     for k, v in br.items():

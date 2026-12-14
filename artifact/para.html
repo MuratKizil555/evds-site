@@ -104,16 +104,33 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+:root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
+:root{--f1:light-dark(#2b6a9e,#6aa8d8);--zk:light-dark(#9a8f80,#b8ae9f);--em:light-dark(#1f5f6e,#5fb0c2);--fh:light-dark(#7a5ca8,#b49ad8);--bd:light-dark(#cc5500,#f08a3c);--rp:light-dark(#1f5f6e,#5fb0c2);--ap:light-dark(#e39a3b,#f0b765);--km:light-dark(#8a4b2b,#d9905f);--bm:light-dark(#2b6a9e,#6aa8d8)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Para</h1>
-  <p class="sub">Para istatistikleri</p>
+  <div class="mode" id="tabs" role="group" aria-label="Büyüklük"><button data-t="pt" aria-pressed="true">Para tabanı</button><button data-t="rp" aria-pressed="false">Rezerv para</button><button data-t="mbp" aria-pressed="false">MB parası</button></div>
+  <div class="tiles">
+    <div class="tile"><b id="t1b">Para tabanı (milyar TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t2b">Önceki iş gününe göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+  </div>
 </header>
 <section class="band" style="padding-top:8px">
-  <p class="note2" style="font-size:15px">Bu bölüm hazırlanıyor.</p>
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from" min="2011-01-03"></label>
+    <label>Bitiş<input type="date" id="to" min="2011-01-03"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="w">1W</button><button data-y="w2">2W</button><button data-y="m">1M</button><button data-y="m3">3M</button><button data-y="m6">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Para büyüklüğü bileşenleri grafiği"></svg><div class="tip" id="tip"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ink)"><h3>Para tabanı</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
 </section>
 </div></div>
 <script>
@@ -257,6 +274,172 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+</script>
+<script>
+// EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
+//  • kesikli dikey + yatay imleç, sol eksende imlecin hizasındaki değer etiketi
+//  • fare tekerleği: imlecin altındaki tarih sabit kalacak şekilde yakınlaştır / uzaklaştır
+//  • basılı tutup sürükleme: aralığı yatayda kaydır (sürüklemeden tıklama sayfanın kendi tıklamasıdır)
+// Sayfaların ortak yapısına dayanır: #from/#to tarih kutuları (change → onInput), grafikteki görünmez
+// üst katman (rect #hov / .hov) ve sayfanın kendi dikey imleç çizgisi (line #hx / .hx). Kendi imleci olan
+// sayfalar (#ch) hariç tutulur.
+(function(){
+  const st=document.createElement('style');
+  st.textContent='svg line#hx,svg line.hx{stroke:var(--mut);stroke-width:1px;stroke-dasharray:3 3}svg rect#hov,svg rect.hov{cursor:crosshair!important}';
+  document.head.appendChild(st);
+  const NS='http://www.w3.org/2000/svg',DAY=864e5;
+  const isOv=el=>el&&el.tagName==='rect'&&(el.id==='hov'||el.classList.contains('hov'))&&!el.ownerSVGElement.querySelector('#ch');
+  const num=s=>{s=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/[^0-9,.\-]/g,'');if(!/\d/.test(s))return NaN;return parseFloat(s.replace(/\./g,'').replace(',','.'))};
+  const geo=ov=>({x:+ov.getAttribute('x'),y:+ov.getAttribute('y'),w:+ov.getAttribute('width'),h:+ov.getAttribute('height')});
+  // Sol eksen ölçeği: eksen etiketlerinden (text-anchor=end, çizim alanının solunda) doğrusal ölçek çıkarılır
+  function scale(svg,g){const t=[];for(const e of svg.querySelectorAll('text[text-anchor="end"]')){const x=+e.getAttribute('x');if(!(x<=g.x))continue;const v=num(e.textContent),y=+e.getAttribute('y');if(isFinite(v)&&isFinite(y))t.push([y-4,v,e.textContent])}
+    if(t.length<2)return null;t.sort((a,b)=>a[0]-b[0]);const a=t[0],b=t[t.length-1];if(a[0]===b[0]||a[1]===b[1])return null;
+    const dec=Math.max(...t.map(q=>{const m=/,(\d+)/.exec(q[2]);return m?m[1].length:0}));return {f:py=>a[1]+(py-a[0])*(b[1]-a[1])/(b[0]-a[0]),dec:Math.min(dec+1,3),pct:/%/.test(a[2])}}
+  function cross(svg){let c=svg.querySelector('g.ckx');if(c)return c;c=document.createElementNS(NS,'g');c.setAttribute('class','ckx');c.setAttribute('pointer-events','none');
+    c.innerHTML='<line class="cky" stroke-width="1" stroke-dasharray="3 3"/><rect class="ckb" x="0" height="16" rx="2"/><text class="ckt" text-anchor="end" font-size="11"></text>';svg.appendChild(c);return c}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function move(ov,e){const svg=ov.ownerSVGElement,g=geo(ov),r=svg.getBoundingClientRect(),py=e.clientY-r.top;const c=cross(svg);
+    if(py<g.y||py>g.y+g.h){c.setAttribute('visibility','hidden');return}c.setAttribute('visibility','visible');
+    const l=c.querySelector('.cky'),b=c.querySelector('.ckb'),t=c.querySelector('.ckt');l.setAttribute('x1',g.x);l.setAttribute('x2',g.x+g.w);l.setAttribute('y1',py);l.setAttribute('y2',py);l.setAttribute('stroke',css('--mut'));
+    const s=scale(svg,g);if(!s||g.x<20){b.setAttribute('visibility','hidden');t.textContent='';return}
+    b.setAttribute('visibility','visible');b.setAttribute('width',g.x-2);b.setAttribute('y',py-8);b.setAttribute('fill',css('--ink'));
+    t.setAttribute('x',g.x-6);t.setAttribute('y',py+4);t.setAttribute('fill',css('--bg'));t.textContent=s.f(py).toLocaleString('tr-TR',{minimumFractionDigits:s.dec,maximumFractionDigits:s.dec})+(s.pct?'%':'')}
+  function hide(svg){const c=svg&&svg.querySelector('g.ckx');if(c)c.setAttribute('visibility','hidden')}
+  // Tarih kutuları: date (YYYY-MM-DD) ya da month (YYYY-MM)
+  const F=()=>document.getElementById('from'),T=()=>document.getElementById('to');
+  const rd=(el,end)=>{const v=el.value;if(!v)return NaN;if(el.type==='month'){const [y,m]=v.split('-').map(Number);return end?Date.UTC(y,m,1)-DAY:Date.UTC(y,m-1,1)}return Date.parse(v+'T00:00:00Z')};
+  const wr=(el,t)=>{const d=new Date(t).toISOString();el.value=el.type==='month'?d.slice(0,7):d.slice(0,10)};
+  function cur(){const f=F(),t=T();if(!f||!t)return null;const a=rd(f),b=rd(t,true);if(isNaN(a)||isNaN(b))return null;
+    const lo=f.min?rd({value:f.min,type:f.type}):-Infinity;const now=new Date();const hi=Math.max(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),b);
+    return {a,b,lo,hi,month:f.type==='month'}}
+  function apply(a,b,R){const span=b-a;if(a<R.lo){a=R.lo;b=Math.min(a+span,R.hi)}if(b>R.hi){b=R.hi;a=Math.max(b-span,R.lo)}
+    const f=F(),t=T();const fa=f.value,tb=t.value;wr(f,a);wr(t,b);if(f.value!==fa||t.value!==tb)f.dispatchEvent(new Event('change'))}
+  const frac=(ov,cx)=>{const g=geo(ov),r=ov.ownerSVGElement.getBoundingClientRect();return Math.min(1,Math.max(0,(cx-r.left-g.x)/g.w))};
+  let raf=0;
+  document.addEventListener('wheel',e=>{const ov=e.target;if(!isOv(ov))return;const R=cur();if(!R)return;e.preventDefault();if(raf)return;
+    const k=e.deltaY>0?1.25:0.8,span=R.b-R.a,minS=R.month?150*DAY:20*DAY;let ns=Math.max(minS,span*k);ns=Math.min(ns,R.hi-R.lo);if(Math.abs(ns-span)<DAY)return;
+    const f=frac(ov,e.clientX),anc=R.a+f*span;raf=requestAnimationFrame(()=>{raf=0;apply(anc-f*ns,anc-f*ns+ns,R)})},{passive:false});
+  let drag=null,justDragged=false;
+  document.addEventListener('mousedown',e=>{if(e.button!==0||!isOv(e.target))return;const R=cur();if(!R)return;e.preventDefault();drag={x:e.clientX,R,w:geo(e.target).w,moved:false,svg:e.target.ownerSVGElement}});
+  window.addEventListener('mousemove',e=>{if(isOv(e.target))move(e.target,e);else if(!drag){const s=e.target&&e.target.closest&&e.target.closest('svg');if(!s||!s.querySelector('g.ckx'))document.querySelectorAll('g.ckx').forEach(c=>c.setAttribute('visibility','hidden'))}
+    if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved||raf)return;
+    const R=drag.R,sh=-dx/drag.w*(R.b-R.a);raf=requestAnimationFrame(()=>{raf=0;if(drag)apply(R.a+sh,R.b+sh,R)})});
+  window.addEventListener('mouseup',()=>{if(!drag)return;justDragged=drag.moved;drag=null;if(justDragged)setTimeout(()=>justDragged=false,0)});
+  document.addEventListener('click',e=>{if(justDragged&&isOv(e.target)){e.stopPropagation();e.preventDefault();justDragged=false}},true);
+  document.addEventListener('mouseout',e=>{if(isOv(e.target)&&!(e.relatedTarget&&isOv(e.relatedTarget)))hide(e.target.ownerSVGElement)});
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Para (kullanıcı isteği 14.12.2026: "para tabanı, rezerv para ve MB parası şeklinde 3 buton oluştur ve doldur"); analitik bilanço (bie_abanlbil, bin TL, iş günü)
+// Para tabanı = Emisyon (A17) + Bankalar mevduatı (A18 = A19 zorunlu karşılıklar + A20 serbest mevduat) — TCMB, Bilanço ve Analitik Bilanço (2016) s. 45, kullanım esası
+// Rezerv para (A16) = Emisyon (A17) + Bankalar mevduatı (A18) + Fon hesapları (A21) + Banka dışı kesim mevduatı (A22)
+// MB parası (A15) = Rezerv para (A16) + Açık piyasa işlemleri (A24) + Kamu mevduatı (A25)
+const NS={e:'TP.AB.A17',b:'TP.AB.A18',z:'TP.AB.A19',s:'TP.AB.A20',fh:'TP.AB.A21',bd:'TP.AB.A22',rp:'TP.AB.A16',api:'TP.AB.A24',km:'TP.AB.A25',mbp:'TP.AB.A15'};
+const data={};for(const k in NS)data[k]=new Map();
+const TABS={
+  pt:{ad:'Para tabanı',tot:r=>r.e+r.z+r.s,parts:[['e','Emisyon','--em'],['z','Zorunlu karşılıklar (bloke)','--zk'],['s','Serbest mevduat','--f1']]},
+  rp:{ad:'Rezerv para',tot:r=>r.rp,parts:[['e','Emisyon','--em'],['b','Bankalar mevduatı','--bm'],['fh','Fon hesapları','--fh'],['bd','Banka dışı kesim mevduatı','--bd']]},
+  mbp:{ad:'MB parası',tot:r=>r.mbp,parts:[['rp','Rezerv para','--rp'],['api','Açık piyasa işlemleri','--ap'],['km','Kamu mevduatı','--km']]}};
+let tab='pt';
+const MIN=Date.UTC(2011,0,3);
+const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
+const cl=v=>v>0?'up':v<0?'dn':'fl';
+const iso=d=>new Date(d).toISOString().slice(0,10);
+const today=new Date();today.setUTCHours(0,0,0,0);
+let range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null,usr=false;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
+// milyon TL (bin TL ÷ 1000); satır yalnızca seçili sekmenin bütün kalemleri varsa alınır
+function rows(){const T=TABS[tab],need=[...new Set([...T.parts.map(p=>p[0]),tab==='rp'?'rp':tab==='mbp'?'mbp':'e'])],out=[];
+  for(const [d] of [...data.e.entries()].sort((a,b)=>a[0]-b[0])){if(d<MIN||d>today.getTime())continue;const r={d};let ok=true;
+    for(const k in NS){const v=data[k].get(d);r[k]=v==null?null:v/1000}for(const k of need)if(r[k]==null){ok=false;break}
+    if(!ok)continue;r.v=T.tot(r);out.push(r)}return out}
+function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')+(tab==='mbp'?'<span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>MB parası</span>':'')}
+function render(){const all=rows(),T=TABS[tab];legend();
+  if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
+  const L=all[all.length-1],P=all[all.length-2];
+  const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
+  // Orta kutular: tarih seçilmediyse son iş günü ve önceki iş gününe göre değişim; seçildiyse seçili dönem (pano standardı)
+  const uA=usr&&rA&&rB&&rA.d!==rB.d,A=uA?rA:P,B=uA?rB:L;
+  $('t1b').textContent=T.ad+(uA?' · seçili dönem sonu (milyar TL)':' (milyar TL)');$('k1').textContent=lv(B.v);$('d1').textContent=(uA?'':'Son veri: ')+df.format(new Date(B.d));
+  $('t2b').textContent=uA?'Seçili dönemde değişim':'Önceki iş gününe göre değişim';const dv=A?B.v-A.v:null;
+  $('k2').textContent=sv(dv);$('k2').className='big '+(dv>0?'up':dv<0?'dn':'');$('d2').textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d)):'';
+  $('rng').textContent=view.length?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+const svg=$('svg'),tip=$('tip');
+function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
+  const T=TABS[tab],narrow=W<520,m={l:narrow?40:56,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const n=Math.max(v.length,22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  const pos=r=>T.parts.reduce((s,[k])=>s+Math.max(0,r[k]),0),neg=r=>T.parts.reduce((s,[k])=>s+Math.min(0,r[k]),0);
+  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),r.v))),ymin=Math.min(0,...v.map(r=>Math.min(neg(r),r.v)));
+  if(ymax===ymin)ymax=1000;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
+  const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:7)*1000;let g='';
+  const fl=x=>((Math.round(x/1000))||0).toLocaleString('tr-TR');
+  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${fl(x)}</text>`;
+  const spanY=(v[v.length-1].d-v[0].d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>Math.floor((d.getTime()/864e5+3)/7));
+  const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
+  let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
+  const bw=Math.min(18,Math.max(1,w/n*.75)),cols=T.parts.map(p=>css(p[2]));
+  for(const r of v){let up=0,dn=0;T.parts.forEach(([k],i)=>{const val=r[k];if(!val)return;let y0,y1;if(val>0){y0=Y(up+val);y1=Y(up);up+=val}else{y0=Y(dn);y1=Y(dn+val);dn+=val}
+      g+=`<rect x="${X(r.d)-bw/2}" y="${y0}" width="${bw}" height="${Math.max(.5,y1-y0)}" fill="${cols[i]}"/>`})}
+  if(tab==='mbp'){const tw=Math.max(bw+2,3);for(const r of v)g+=`<rect x="${X(r.d)-tw/2}" y="${Y(r.v)-1}" width="${tw}" height="2" fill="${css('--ink')}"/>`}
+  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),sr.v)),y1=Y(Math.min(neg(sr),sr.v));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> mr TL`+T.parts.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])}`).join('');
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
+function pick(d){if(sel===d&&!selOff){selOff=true;sel=null}else{sel=d;selOff=false}renderPanel();draw(cur)}
+function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)return;let A,B,title;
+  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);B=all[i];A=i>0?all[i-1]:null;title='Seçili gün'}
+  else{A=rA;B=rB;title='Seçili dönem'}
+  if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
+  const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
+  el.innerHTML=`<h3>${T.ad} · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
+  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
+  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
+  `<tr class="sum"><td>${T.ad}</td><td>${lv(B.v)}</td>${ch(A?A.v:0,B.v)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`}
+const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;
+  if(preset)setPreset(preset);else render()});
+function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
+  const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='m3')d.setUTCMonth(d.getUTCMonth()-3);else if(y==='m6')d.setUTCMonth(d.getUTCMonth()-6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
+  const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
+// Para: TP.AB.A15–A25 (analitik bilanço, bin TL; para tabanı, rezerv para, MB parası): önce son 2 yıl, eski tarih seçilince 2 yıllık parçalarla 2011'e kadar.
+const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null,loadedFrom=null;const pending=new Set();
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
+function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))x.forEach(y=>strs(y,o));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strs(y,o));return o}
+function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
+let first=true;
+function watch(k,s,e){const tag=k+s;pending.add(tag);
+  mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(tag);
+      status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+      if(first&&!pending.size){first=false;setPreset(preset??'ytd')}else if(!first)render()}
+    else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}
+function chunk(s,e){for(const k in NS)watch(k,s,e)}
+function ensure(from){if(!mcp||loadedFrom==null)return;while(loadedFrom>from&&loadedFrom>MIN){const e=loadedFrom-864e5;const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-2);const st=Math.max(s.getTime(),MIN);chunk(st,e);loadedFrom=st}}
+(async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
+  if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
+  const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-2);loadedFrom=today.getTime()+864e5;ensure(s.getTime())})();
+}
 </script>
 </body>
 </html>
