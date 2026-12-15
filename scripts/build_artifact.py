@@ -30,6 +30,7 @@ PAGES = {
     "sfi": ("artifact_loader_sfi.js", "https://claude.ai/artifact/W2hXg74tFFkvVWP8bkGt3B"),
     "bist-repo": ("artifact_loader_bistrepo.js", "https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2"),
     "likidite": ("artifact_loader_likidite.js", "https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"),
+    "likidite-kopru": ("artifact_loader_likiditekopru.js", "https://claude.ai/artifact/Eb9jCQppsQw915hFzXRz6S"),  # 15.12.2026
     "net-fonlama": ("artifact_loader_netfonlama.js", "https://claude.ai/artifact/EZP7Bjs2fgNVz1rfTGep2A"),
     "cek": ("artifact_loader_cek.js", "https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y"),
     "altin": ("artifact_loader_altin.js", "https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS"),

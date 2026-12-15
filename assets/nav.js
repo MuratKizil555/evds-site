@@ -7,7 +7,7 @@
     { id: 'swap-doviz', title: 'Döviz', href: '../swap-doviz/', sub: true },
     { id: 'swap-altin', title: 'Altın', href: '../swap-altin/', sub: true },
     { id: 'swap-bist', title: 'BIST Swap Piyasası', href: '../swap-bist/', sub: true },
-    { id: 'likidite', title: 'Likidite', href: '../likidite/', also: ['net-fonlama'] },
+    { id: 'likidite', title: 'Likidite', href: '../likidite/', also: ['net-fonlama', 'likidite-kopru'] },
     { id: 'serbest-mevduat', title: 'Serbest mevduat', href: '../serbest-mevduat/', sub: true },
     { id: 'sfi', title: 'SFİ', href: '../sfi/', sub: true },
     { id: 'bist-repo', title: 'BIST Repo', href: '../bist-repo/', sub: true },
