@@ -237,7 +237,9 @@ def main():
     # Kamu döviz mevduatı (analitik bilanço P.1ba, TP.AB.A13, bin TL) ve USD/TL — kamu-mevduat sayfası
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "kamumevduat.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
-                   "series": {"A13": pairs(kay["A13"]), "usd": pairs(kay["usd"])}}, f, separators=(",", ":"))
+                   "series": {"A13": pairs(kay["A13"]), "usd": pairs(kay["usd"]),
+                              # TL düğmesi (15.12.2026): P.2Bb Kamu Mevduatı TP.AB.A25 (bin TL, iş günü; ~%99,9 Hazine)
+                              "A25": pairs(series("TP.AB.A25", dt.date(2015, 1, 1), today))}}, f, separators=(",", ":"))
     # BIST swap piyasası stoku (milyon $, iş günü)
     sb = series("TP.SWAPTEKTAR.BISWAPSTOKUSDTUTAR", SWAP_START, today)
     if not sb:

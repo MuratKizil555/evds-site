@@ -1,5 +1,5 @@
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
-// Kamu döviz mevduatı (TP.AB.A13) ve USD/TL: önce son 2 yıl, eski tarih seçilince 2 yıllık parçalarla 2015'e kadar.
+// Kamu döviz mevduatı (TP.AB.A13), USD/TL ve kamu TL mevduatı (TP.AB.A25): önce son 2 yıl, eski tarih seçilince 2 yıllık parçalarla 2015'e kadar.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null,loadedFrom=null;const pending=new Set();
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
