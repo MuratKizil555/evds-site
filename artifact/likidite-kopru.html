@@ -343,7 +343,7 @@ function renderTable(view){const el=$('kt');if(!view.length){el.innerHTML='<tbod
   const s=sumUp(view),A=view[0],B=view[view.length-1],noFx=view.some(r=>r.fx==null);
   const td=v=>`<td class="${cl(v)}">${v==null?'—':sv(v)}</td>`;
   let h='<thead><tr><th>Tarih</th>'+PARTS.map(([k,n,c])=>`<th><i style="background:var(${c})"></i>${n}${k==='dg'&&noFx?' (döviz dahil)':''}</th>`).join('')+'<th class="tot">Toplam</th><th>Net fonlama</th></tr></thead><tbody>';
-  h+=`<tr class="sum"><td>Seçili dönem · ${view.length} iş günü</td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g">${dm(A.d0)} ${lv(A.nf0)} → ${dm(B.d)} ${lv(B.nf)}</td></tr>`;
+  h+=`<tr class="sum"><td>Seçili dönem · ${view.length} iş günü</td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g">${lv(A.nf0)} → ${lv(B.nf)}</td></tr>`;
   for(let i=view.length-1;i>=0;i--){const r=view[i];h+=`<tr><td>${df.format(new Date(r.d))}</td>`+PARTS.map(([k])=>td(r[k])).join('')+`<td class="tot ${cl(r.tot)}">${sv(r.tot)}</td><td class="g">${lv(r.nf)}</td></tr>`}
   el.innerHTML=h+'</tbody>'}
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
