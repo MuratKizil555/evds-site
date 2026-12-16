@@ -135,7 +135,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 <section class="band" style="padding-top:8px">
   <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · adet</h2>
   <div class="ctrl" style="padding:0 0 6px"><div class="presets" id="gran"><button data-g="m" aria-pressed="true">Aylık</button><button data-g="y" aria-pressed="false">Yıllık</button></div><div class="presets" id="pre"><button data-p="2" aria-pressed="true">2Y</button><button data-p="3" aria-pressed="false">3Y</button><button data-p="5" aria-pressed="false">5Y</button><button data-p="all" aria-pressed="false">Tümü</button></div></div>
-  <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar (tescil)</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
+  <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
   <div class="fig2" id="fig"><svg id="svg" role="img" aria-label="Aylık traktör üretimi, iç pazar ve ihracat çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <p class="src" id="src"></p>
 </section>
@@ -150,7 +150,7 @@ const nf=new Intl.NumberFormat('tr-TR'),pf=new Intl.NumberFormat('tr-TR',{minimu
 const pc=(a,b)=>a!=null&&b?(a/b-1)*100:null;
 const pct=v=>v==null?'—':(v>0?'+':v<0?'−':'')+pf.format(Math.abs(v))+'%';
 const cl=v=>v==null?'na':v>0?'up':v<0?'dn':'fl';
-const G=[['uretim','Üretim'],['pazar','İç pazar (tescil)'],['ihracat','İhracat']];
+const G=[['uretim','Üretim'],['pazar','İç pazar'],['ihracat','İhracat']];
 const YRS=Object.keys(D.uretim).sort();
 const arr=(k,y)=>D[k][y]||Array(12).fill(null);
 const lastM=(k,y)=>{let i=-1;arr(k,y).forEach((v,j)=>{if(v!=null)i=j});return i};
