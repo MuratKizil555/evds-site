@@ -508,6 +508,17 @@ def main():
     print(f"tarımsal girdi: son {d}, genel {tg['g378650484'][d]}, boş seri {[k for k, v in tg.items() if not v]}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "tarim.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in tg.items()}}, fo, separators=(",", ":"))
+    # Carry trade stoku bileşenleri (swap-doviz sayfası, kullanıcı onayı 16.12.2026):
+    # uz TP.TLUZVADDOV.S3 TCMB+VİOP TL uzlaşmalı vadeli döviz satış stoku (iş günü, milyon $); fva/fvy TP.FDVY47/50 firmaların türev
+    # varlık/yükümlülükleri (aylık, milyon $); di/rp/os TP.MKNETHAR.M2/M3/M6 yurt dışı yerleşiklerin DİBS, ters repo, ÖST stoku (Cuma, milyon $)
+    cr = {"uz": series("TP.TLUZVADDOV.S3", dt.date(2021, 1, 1), today)}
+    for k, c in (("fva", "TP.FDVY47"), ("fvy", "TP.FDVY50"), ("di", "TP.MKNETHAR.M2"), ("rp", "TP.MKNETHAR.M3"), ("os", "TP.MKNETHAR.M6")):
+        cr[k] = series(c, dt.date(2020, 1, 1), today, chunk_years=15)
+        if not cr[k]:
+            raise RuntimeError(f"carry {c} boş geldi")
+    print("carry: " + ", ".join(f"{k} son {max(v)}={v[max(v)]}" for k, v in cr.items() if v))
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "carry.json"), "w", encoding="utf-8") as fo:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in cr.items()}}, fo, separators=(",", ":"))
 
 if __name__ == "__main__":
     main()

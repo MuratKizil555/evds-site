@@ -20,4 +20,7 @@ function watch(k,s,e,extra){const tag=k+s;pending.add(tag);
   if(!mcp){status('TCMB verileri sizin EVDS bağlantınızla çekilir; bağlantı bu görünümde kullanılamıyor. BDDK sekmeleri çalışır.'+bddkNote(),true);setTab('m');return}
   // İş günü swap stokları: EVDS ~1000 gözlem sınırı → 2 yıllık parçalar (2021'den)
   const t=today.getTime();let s=MINS.d;while(s<=t){const e=Math.min(Date.UTC(new Date(s).getUTCFullYear()+2,0,1)-864e5,t);watch('swA',s,e);watch('swS',s,e);s=e+864e5}
-  watch('rk',MINS.d,t);watch('swAm',MINS.d,t,{frequency:'5',aggregation:'last'})})();
+  watch('rk',MINS.d,t);watch('swAm',MINS.d,t,{frequency:'5',aggregation:'last'});
+  // Carry trade (16.12.2026): TCMB TL uzlaşmalı vadeli satış stoku (iş günü, 2 yıllık parçalar), firmaların türevleri (aylık), yabancıların DİBS/ters repo/ÖST (haftalık)
+  s=MINS.d;while(s<=t){const e=Math.min(Date.UTC(new Date(s).getUTCFullYear()+2,0,1)-864e5,t);watch('uz',s,e);s=e+864e5}
+  const s0=Date.UTC(2020,0,1);for(const k of ['fva','fvy','di','rp','os'])watch(k,s0,t)})();
