@@ -119,6 +119,8 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .fig2{position:relative;height:380px;margin-top:6px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig2 .tip{display:none}
 :root{--su:light-dark(#1f5f6e,#4fa3b5);--sp:light-dark(#c28a2c,#d9a64a);--sx:light-dark(#b5532f,#e07a55)}
+.cmp{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--mut)}.cmp label{display:flex;align-items:center;gap:10px}
+.cmp select{font:600 16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
 .src{font-size:13px;color:var(--mut);margin-top:14px;line-height:1.6}
 </style>
 </head>
@@ -127,13 +129,15 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 <header class="band">
   <h1>Traktör</h1>
   <p class="sub">Üretim, iç pazar, ihracat · aylık · adet</p>
+  <div class="cmp"><label>Karşılaştır <select id="ya"></select></label><span>ile</span><label><select id="yb"></select></label></div>
   <div class="tiles" id="tiles"></div>
 </header>
 <section class="band" style="padding-top:8px">
   <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · adet</h2>
+  <div class="ctrl" style="padding:0 0 6px"><div class="presets" id="gran"><button data-g="m" aria-pressed="true">Aylık</button><button data-g="y" aria-pressed="false">Yıllık</button></div><div class="presets" id="pre"><button data-p="2" aria-pressed="true">2Y</button><button data-p="3" aria-pressed="false">3Y</button><button data-p="5" aria-pressed="false">5Y</button><button data-p="all" aria-pressed="false">Tümü</button></div></div>
   <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar (tescil)</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
   <div class="fig2" id="fig"><svg id="svg" role="img" aria-label="Aylık traktör üretimi, iç pazar ve ihracat çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
-  <h2 class="ch" style="margin-top:28px">2025 ve 2026 karşılaştırması</h2>
+  <h2 class="ch" style="margin-top:28px" id="tth"></h2>
   <div class="scroll"><table class="tr" id="tr"></table></div>
   <p class="src" id="src"></p>
 </section>
@@ -142,57 +146,76 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 <script>
 {
 const $=id=>document.getElementById(id);
-const D=/*OSD-JSON*/{"kaynak": "OSD Otomotiv Sektörü Aylık Değerlendirme Raporu 11/2026 (14.12.2026) ve 12/2025; üretim EVDS TP.UR.S31 ile birebir", "guncel": "2026-12-14", "uretim": {"2025": [2624, 2733, 2822, 2743, 2821, 2144, 2651, 1305, 1880, 1867, 1498, 1369], "2026": [1617, 1802, 1741, 1938, 1299, 1817, 1908, 1155, 2148, 1792, 1981, null]}, "pazar": {"2025": [2579, 3967, 3901, 4105, 4362, 4645, 1927, 1945, 2661, 3036, 3212, 4161], "2026": [1176, 1438, 1662, 2370, 1822, 2218, 2181, 1884, 2141, null, null, null]}, "ihracat": {"2025": [739, 913, 877, 893, 876, 971, 1221, 728, 1118, 1004, 1037, 884], "2026": [700, 1030, 1105, 1231, 1083, 1504, 1139, 453, 1136, 941, 778, null]}, "ihracat_usd": {"2025_1_11": 455114077.05, "2026_1_11": 575412710.79, "2025": 514192351.52, "2024": 528384002.8}};
+const D=/*OSD-JSON*/{"kaynak": "OSD Otomotiv Sektörü Aylık Değerlendirme Raporları (Aralık 2018–Aralık 2025 ve Kasım 2026); üretim EVDS TP.UR.S31 ile birebir", "guncel": "2026-12-14", "uretim": {"2017": [3620, 3868, 4806, 4062, 4216, 4523, 4876, 3853, 4910, 5182, 5280, 4645], "2018": [4564, 4508, 5122, 4188, 4229, 3238, 3419, 1563, 1845, 1768, 1802, 1440], "2019": [1061, 1635, 2048, 2192, 2046, 1588, 2042, 1198, 2668, 2656, 2768, 1997], "2020": [2515, 2750, 2188, 997, 1900, 3172, 3313, 2968, 4133, 4575, 4609, 4983], "2021": [4414, 4900, 5761, 4597, 4400, 5676, 3502, 3041, 4919, 4610, 5056, 4627], "2022": [3594, 4314, 4768, 4038, 3486, 4480, 2630, 2812, 4786, 4810, 5221, 4602], "2023": [4893, 5042, 5972, 4690, 5143, 4311, 5015, 3222, 5177, 4944, 4816, 4345], "2024": [4254, 4771, 4830, 3669, 5020, 3948, 3576, 2072, 3769, 3702, 3445, 2582], "2025": [2624, 2733, 2822, 2743, 2821, 2144, 2651, 1305, 1880, 1867, 1498, 1369], "2026": [1617, 1802, 1741, 1938, 1299, 1817, 1908, 1155, 2148, 1792, 1981, null]}, "pazar": {"2017": [3974, 4964, 6773, 6780, 7057, 5356, 5003, 4396, 6064, 7734, 7457, 7351], "2018": [4362, 4179, 5925, 5216, 4584, 3146, 3654, 2587, 3541, 3698, 3578, 3886], "2019": [1311, 1401, 2143, 2126, 2229, 1538, 2039, 1579, 2284, 2828, 3037, 3782], "2020": [2425, 2778, 3771, 2606, 3244, 4173, 3727, 3974, 4928, 5466, 5831, 6221], "2021": [4411, 5395, 6845, 5581, 4200, 5571, 3846, 3093, 6100, 5351, 6901, 6776], "2022": [3152, 3636, 4988, 5408, 5873, 6520, 3985, 4740, 6265, 6542, 7514, 8319], "2023": [5533, 5569, 7959, 6433, 8511, 6269, 6221, 5072, 5943, 5897, 6219, 8275], "2024": [3577, 6152, 7115, 4567, 6470, 4491, 5390, 4225, 4969, 4889, 5223, 6478], "2025": [2579, 3967, 3901, 4105, 4362, 4645, 1927, 1945, 2661, 3036, 3212, 4161], "2026": [1176, 1438, 1662, 2370, 1822, 2218, 2181, 1884, 2141, null, null, null]}, "ihracat": {"2017": [null, null, null, null, null, null, null, null, null, null, null, null], "2018": [802, 941, 1155, 1108, 1410, 1170, 1416, 1218, 1604, 1498, 1578, 1223], "2019": [1111, 1145, 1516, 1207, 1551, 1382, 1689, 869, 1941, 1495, 987, 951], "2020": [1468, 1181, 994, 384, 680, 1421, 1322, 926, 1144, 1430, 1451, 1094], "2021": [1235, 1080, 1311, 1356, 1231, 1687, 1282, 867, 1924, 1564, 1780, 1721], "2022": [1371, 1751, 1572, 1362, 1234, 1616, 1207, 1430, 1788, 1841, 1841, 1141], "2023": [1718, 1698, 1813, 1681, 1680, 1605, 1677, 1216, 1374, 1186, 717, 387], "2024": [1604, 1543, 1415, 1215, 1512, 1043, 1200, 718, 929, 681, 552, 576], "2025": [739, 913, 877, 893, 876, 971, 1221, 728, 1118, 1004, 1037, 884], "2026": [700, 1030, 1105, 1231, 1083, 1504, 1139, 453, 1136, 941, 778, null]}, "ihracat_usd": {"2025_1_11": 455114077.05, "2026_1_11": 575412710.79, "2025": 514192351.52, "2024": 528384002.8}, "ihracat_usd_yil": {"2016": 337498834, "2017": 320811145, "2018": 422354687, "2019": 478139033, "2020": 414719108, "2021": 519721679, "2022": 577633524, "2023": 593864582, "2024": 528384003, "2025": 514192352}};
 const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const nf=new Intl.NumberFormat('tr-TR'),pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const pc=(a,b)=>a!=null&&b?(a/b-1)*100:null;
 const pct=v=>v==null?'—':(v>0?'+':v<0?'−':'')+pf.format(Math.abs(v))+'%';
 const cl=v=>v==null?'na':v>0?'up':v<0?'dn':'fl';
 const G=[['uretim','Üretim'],['pazar','İç pazar (tescil)'],['ihracat','İhracat']];
-// son verili ay (her kalem için ayrı) — dönem toplamı yalnız iki yılda da verisi olan aylar
-const last=k=>{const a=D[k]['2026'];let i=-1;a.forEach((v,j)=>{if(v!=null)i=j});return i};
-const sum=(k,y,n)=>D[k][y].slice(0,n+1).reduce((s,v)=>s+(v||0),0);
-// kutular
-const T=$('tiles');
-for(const [k,n] of G){const i=last(k),a=sum(k,'2026',i),b=sum(k,'2025',i),p=pc(a,b);
-  const el=document.createElement('div');el.className='tile';
-  el.innerHTML=`<b>${n}</b><div class="big">${nf.format(a)}</div><div class="date">Ocak–${AY[i]} 2026 · geçen yılın aynı dönemine göre <span class="${cl(p)}">${pct(p)}</span></div>`;T.append(el)}
-{const u=D.ihracat_usd,p=pc(u['2026_1_11'],u['2025_1_11']);const el=document.createElement('div');el.className='tile';
-  el.innerHTML=`<b>İhracat değeri</b><div class="big">${pf.format(u['2026_1_11']/1e6)} <small>milyon $</small></div><div class="date">Ocak–Kasım 2026 · geçen yılın aynı dönemine göre <span class="${cl(p)}">${pct(p)}</span></div>`;T.append(el)}
-// tablo
-let h='<thead><tr><th></th>';for(const [,n] of G)h+=`<th colspan="3" class="g">${n}</th>`;h+='<th class="g">İthalat</th></tr><tr><th>Ay</th>';
-for(let g=0;g<3;g++)h+=`<th class="g">2025</th><th>2026</th><th>Değişim</th>`;h+='<th class="g"></th></tr></thead><tbody>';
-const cell=(v,first)=>`<td class="${first?'g ':''}${v==null?'na':''}">${v==null?'—':nf.format(v)}</td>`;
-for(let m=0;m<12;m++){h+=`<tr><td>${AY[m]}</td>`;for(const [k] of G){const a=D[k]['2026'][m],b=D[k]['2025'][m],p=a==null?null:pc(a,b);
-  h+=cell(b,true)+cell(a,false)+`<td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>'}
-h+='<tr class="sum"><td>Ocak – son ay</td>';for(const [k] of G){const i=last(k),a=sum(k,'2026',i),b=sum(k,'2025',i),p=pc(a,b);
-  h+=`<td class="g">${nf.format(b)}</td><td>${nf.format(a)}</td><td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>';
-h+='<tr><td>Yıl toplamı 2025</td>';for(const [k] of G)h+=`<td class="g">${nf.format(sum(k,'2025',11))}</td><td></td><td></td>`;h+='<td class="g"></td></tr></tbody>';
-$('tr').innerHTML=h;
-
-// grafik: Ocak 2025 → son verili ay, her ay üç çubuk
+const YRS=Object.keys(D.uretim).sort();
+const arr=(k,y)=>D[k][y]||Array(12).fill(null);
+const lastM=(k,y)=>{let i=-1;arr(k,y).forEach((v,j)=>{if(v!=null)i=j});return i};
+const sumN=(k,y,n)=>{const a=arr(k,y).slice(0,n+1);return a.some(v=>v==null)?null:a.reduce((s,v)=>s+v,0)};
+let A=YRS[YRS.length-2],B=YRS[YRS.length-1];
+for(const [id,v] of [['ya',A],['yb',B]]){const el=$(id);el.innerHTML=YRS.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('');}
+$('ya').onchange=e=>{A=e.target.value;render()};$('yb').onchange=e=>{B=e.target.value;render()};
+function render(){
+  // kutular: B yılının son verili ayına kadar, A yılının aynı ayları
+  const T=$('tiles');T.innerHTML='';
+  for(const [k,n] of G){const i=lastM(k,B),el=document.createElement('div');el.className='tile';
+    if(i<0){el.innerHTML=`<b>${n}</b><div class="big">—</div><div class="date">${B} için veri yok</div>`;T.append(el);continue}
+    const a=sumN(k,B,i),b=sumN(k,A,i),p=pc(a,b),per=i===11?`${B} yılı`:`Ocak–${AY[i]} ${B}`;
+    el.innerHTML=`<b>${n}</b><div class="big">${nf.format(a)}</div><div class="date">${per} · ${A} yılının aynı dönemine göre <span class="${cl(p)}">${b==null?'veri yok':pct(p)}</span></div>`;T.append(el)}
+  {let a=null,b=null,per='';const u=D.ihracat_usd,uy=D.ihracat_usd_yil;
+   if(B==='2026'&&A==='2025'){a=u['2026_1_11'];b=u['2025_1_11'];per='Ocak–Kasım 2026'}
+   else if(uy[B]){a=uy[B];b=uy[A];per=`${B} yılı`}
+   if(a!=null){const p=pc(a,b),el=document.createElement('div');el.className='tile';
+    el.innerHTML=`<b>İhracat değeri</b><div class="big">${pf.format(a/1e6)} <small>milyon $</small></div><div class="date">${per} · ${A} yılına göre <span class="${cl(p)}">${b==null?'veri yok':pct(p)}</span></div>`;T.append(el)}}
+  // tablo
+  $('tth').textContent=`${A} ve ${B} karşılaştırması`;
+  let h='<thead><tr><th></th>';for(const [,n] of G)h+=`<th colspan="3" class="g">${n}</th>`;h+='<th class="g">İthalat</th></tr><tr><th>Ay</th>';
+  for(let g=0;g<3;g++)h+=`<th class="g">${A}</th><th>${B}</th><th>Değişim</th>`;h+='<th class="g"></th></tr></thead><tbody>';
+  const cell=(v,first)=>`<td class="${first?'g ':''}${v==null?'na':''}">${v==null?'—':nf.format(v)}</td>`;
+  for(let m=0;m<12;m++){h+=`<tr><td>${AY[m]}</td>`;for(const [k] of G){const b=arr(k,B)[m],a=arr(k,A)[m],p=b==null?null:pc(b,a);
+    h+=cell(a,true)+cell(b,false)+`<td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>'}
+  const full=G.every(([k])=>lastM(k,B)===11);
+  h+=`<tr class="sum"><td>${full?'Yıl toplamı':'Ocak – son ay'}</td>`;for(const [k] of G){const i=lastM(k,B),b=i<0?null:sumN(k,B,i),a=i<0?null:sumN(k,A,i),p=pc(b,a);
+    h+=`<td class="g ${a==null?'na':''}">${a==null?'—':nf.format(a)}</td><td class="${b==null?'na':''}">${b==null?'—':nf.format(b)}</td><td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>';
+  if(!full){h+=`<tr><td>Yıl toplamı ${A}</td>`;for(const [k] of G){const a=sumN(k,A,11);h+=`<td class="g">${a==null?'—':nf.format(a)}</td><td></td><td></td>`}h+='<td class="g"></td></tr>'}
+  $('tr').innerHTML=h+'</tbody>';
+}
+render();
+// grafik
 const CL=['var(--su)','var(--sp)','var(--sx)'];
-const M=[];for(const y of ['2025','2026'])for(let m=0;m<12;m++){const v=G.map(([k])=>D[k][y][m]);if(v.some(x=>x!=null))M.push({y,m,v})}
+let GR='m',PR='2';
+function rowsM(){const ys=PR==='all'?YRS:YRS.slice(-(+PR)),M=[];for(const y of ys)for(let m=0;m<12;m++){const v=G.map(([k])=>arr(k,y)[m]);if(v.some(x=>x!=null))M.push({y,m,v})}return M}
+function rowsY(){const ys=PR==='all'?YRS:YRS.slice(-(+PR));return ys.map(y=>({y,v:G.map(([k])=>{const i=lastM(k,y);return i<0?null:sumN(k,y,i)}),n:G.map(([k])=>lastM(k,y))}))}
 function draw(){const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const L=56,R=8,Tp=12,B=40,pw=W-L-R,ph=H-Tp-B;
+  const M=GR==='m'?rowsM():rowsY();
+  const L=56,R=8,Tp=12,B_=40,pw=W-L-R,ph=H-Tp-B_;
   const mx=Math.max(...M.flatMap(r=>r.v.filter(x=>x!=null)));
-  const st=[250,500,1000,2000].find(x=>mx/x<=6)||1000,top=Math.ceil(mx/st)*st;
-  const y=v=>Tp+ph-v/top*ph,cw=pw/M.length,bw=Math.min(14,(cw-6)/3);
+  const st=[250,500,1000,2000,5000,10000,20000].find(x=>mx/x<=6),top=Math.ceil(mx/st)*st;
+  const y=v=>Tp+ph-v/top*ph,cw=pw/M.length,bw=Math.max(1,Math.min(GR==='m'?14:36,(cw-(cw>8?4:1))/3));
   let o='';for(let v=0;v<=top;v+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf.format(v)}</text>`;
   M.forEach((r,i)=>{const cx=L+cw*i+cw/2;
-    r.v.forEach((v,j)=>{if(v==null)return;const x=cx-1.5*bw+j*bw;o+=`<rect x="${x}" y="${y(v)}" width="${bw-1}" height="${Tp+ph-y(v)}" fill="${CL[j]}"/>`});
-    const ay=AY[r.m].slice(0,3);if(cw>=34||r.m%2===0)o+=`<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${ay}</text>`;
-    if(r.m===0)o+=`<text x="${cx}" y="${H-B+32}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;
-    if(r.m===0&&i>0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+    r.v.forEach((v,j)=>{if(v==null)return;const part=GR==='y'&&r.n[j]<11;const x=cx-1.5*bw+j*bw;o+=`<rect x="${x}" y="${y(v)}" width="${Math.max(1,bw-(bw>3?1:0))}" height="${Tp+ph-y(v)}" fill="${CL[j]}"${part?' opacity=".45"':''}/>`});
+    if(GR==='y')o+=`<text x="${cx}" y="${H-B_+18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;
+    else{if(cw>=26&&(cw>=34||r.m%2===0))o+=`<text x="${cx}" y="${H-B_+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${AY[r.m].slice(0,3)}</text>`;
+      if(r.m===0){o+=`<text x="${cw>=26?cx:L+cw*i+2}" y="${H-B_+(cw>=26?32:18)}" text-anchor="${cw>=26?'middle':'start'}" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;if(i>0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`}}
     o+=`<rect class="hb" data-i="${i}" x="${L+cw*i}" y="${Tp}" width="${cw}" height="${ph}" fill="transparent"/>`});
   o+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
   svg.innerHTML=o;
   svg.querySelectorAll('.hb').forEach(el=>{el.onmousemove=e=>{const r=M[+el.dataset.i],t=$('tip');
-    t.innerHTML=`<b>${AY[r.m]} ${r.y}</b><br>`+G.map(([,n],j)=>`<i style="display:inline-block;width:9px;height:9px;background:${CL[j]};margin-right:5px"></i>${n}: ${r.v[j]==null?'—':nf.format(r.v[j])}`).join('<br>');
+    const ttl=GR==='m'?`${AY[r.m]} ${r.y}`:r.y;
+    t.innerHTML=`<b>${ttl}</b><br>`+G.map(([,n],j)=>`<i style="display:inline-block;width:9px;height:9px;background:${CL[j]};margin-right:5px"></i>${n}: ${r.v[j]==null?'—':nf.format(r.v[j])}${GR==='y'&&r.v[j]!=null&&r.n[j]<11?` <span style="color:var(--mut)">(Ocak–${AY[r.n[j]]})</span>`:''}`).join('<br>');
     t.style.display='block';const fb=$('fig').getBoundingClientRect();let x=e.clientX-fb.left+14;if(x+t.offsetWidth>fb.width)x=e.clientX-fb.left-t.offsetWidth-14;t.style.left=x+'px';t.style.top='10px'};
     el.onmouseleave=()=>{$('tip').style.display='none'}})}
+const press=(box,attr,val)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+$('gran').onclick=e=>{const b=e.target.closest('button');if(!b)return;GR=b.dataset.g;if(GR==='y'&&PR==='2')PR='all';if(GR==='m'&&PR==='all')PR='2';press($('gran'),'g',GR);press($('pre'),'p',PR);draw()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;PR=b.dataset.p;press($('pre'),'p',PR);draw()};
 draw();new ResizeObserver(draw).observe($('fig'));
-$('src').innerHTML='Kaynak: OSD (Otomotiv Sektörü Aylık Değerlendirme Raporu, Kasım 2026); üretim EVDS TP.UR.S31 ile aynı. İç pazar: TÜİK trafik tescilleri (son iki model yılı tarım traktörü), Eylül 2026’ya kadar. İthalat: OSD traktör ithalatı yayımlamıyor.';
+$('src').innerHTML='Kaynak: OSD Otomotiv Sektörü Aylık Değerlendirme Raporları (Aralık 2018 – Kasım 2026); üretim EVDS TP.UR.S31 ile aynı. İç pazar: TÜİK trafik tescilleri (son iki model yılı tarım traktörü), Eylül 2026’ya kadar. İhracat aylık 2018’den. İthalat: OSD traktör ithalatı yayımlamıyor.';
 }
 </script>
 </body>
