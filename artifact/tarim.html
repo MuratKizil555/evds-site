@@ -131,7 +131,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 <header class="band">
   <h1>Tarımsal girdi fiyat endeksi</h1>
   <p class="sub">TÜİK · aylık · 2020=100</p>
-  <div class="mode" id="mode" role="group" aria-label="Gösterim"><button data-m="y" aria-pressed="true">Yıllık değişim</button><button data-m="b" aria-pressed="false">Yılbaşına göre</button><button data-m="a" aria-pressed="false">Aylık değişim</button><button data-m="e" aria-pressed="false">Endeks</button></div>
+  <div class="mode" id="mode" role="group" aria-label="Gösterim"><button data-m="y" aria-pressed="true">Yıllık değişim</button><button data-m="b" aria-pressed="false">Yılbaşına göre</button><button data-m="a" aria-pressed="false">Aylık değişim</button></div>
   <div class="tiles">
     <div class="tile"><b>Yıllık değişim</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Yılbaşına göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -396,7 +396,7 @@ function axisX(view,X,H,narrow){if(!view.length)return '';const yrs=(view[view.l
   const lab=yrs>2?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
   for(const r of view){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(x-lastX>=minGap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lastX=x}last=k}}
   return g}
-function tipHTML(r){return `<b>${mf.format(new Date(r.d))}</b><br>Yıllık: <b>${sgn(r.y)}%</b><br>Yılbaşına göre: ${sgn(r.b)}%<br>Aylık: ${sgn(r.a)}%<br>Endeks: ${r.e!=null?pf.format(r.e):'—'}`}
+function tipHTML(r){return `<b>${mf.format(new Date(r.d))}</b><br>Yıllık: <b>${sgn(r.y)}%</b><br>Yılbaşına göre: ${sgn(r.b)}%<br>Aylık: ${sgn(r.a)}%`}
 function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const narrow=W<520;const m={l:narrow?48:60,r:14,t:14,b:28};
   const v2=view.filter(r=>val(r)!=null);if(!v2.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${css('--mut')}" font-size="14">Bu aralıkta veri yok</text>`;return}
   const w=W-m.l-m.r,h=H-m.t-m.b;const n=Math.max(view.length,12);const idx=new Map(view.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
