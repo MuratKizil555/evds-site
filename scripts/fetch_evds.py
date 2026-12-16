@@ -500,5 +500,14 @@ def main():
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in ks.items()}}, fo, separators=(",", ":"))
 
 
+    # Tarımsal girdi fiyat endeksi (TÜİK, bie_tarimgfe, aylık, 2020=100; genel endeks 2015'ten, alt kalemler 2020'den).
+    tg = {f"g{n}": series(f"TP.TARIMGFE.GK{n}", dt.date(2015, 1, 1), today, chunk_years=40) for n in range(378650484, 378650506)}
+    if not tg["g378650484"]:
+        raise RuntimeError("tarımsal girdi genel endeksi boş geldi")
+    d = max(tg["g378650484"])
+    print(f"tarımsal girdi: son {d}, genel {tg['g378650484'][d]}, boş seri {[k for k, v in tg.items() if not v]}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "tarim.json"), "w", encoding="utf-8") as fo:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in tg.items()}}, fo, separators=(",", ":"))
+
 if __name__ == "__main__":
     main()

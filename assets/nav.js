@@ -31,6 +31,7 @@
     { id: 'konut', title: 'Konut', href: '../konut/' },
     { id: 'hmb', title: 'HMB', href: '../hmb/' },
     { id: 'para', title: 'Para', href: '../para/' },
+    { id: 'tarim', title: 'Tarım', href: '../tarim/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
