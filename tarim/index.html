@@ -136,7 +136,6 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
     <div class="tile"><b>Yıllık değişim</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Yılbaşına göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
     <div class="tile"><b>Aylık değişim</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
-    <div class="tile"><b>Endeks</b><div class="big" id="k4">—</div><div class="date" id="d4"></div></div>
   </div>
 </header>
 
@@ -235,7 +234,7 @@ function table(D){const tb=document.querySelector('#tt tbody');tb.innerHTML='';
   for(const x of TREE)add(x)}
 function render(){const L=lastD();if(L==null)return;const D=pickD??L;const node=NODES[selC];
   const c=chg(node.key,D);const dl=mf.format(new Date(D));
-  tile('k1',c.y,true);tile('k2',c.b,true);tile('k3',c.a,true);tile('k4',c.e,false);for(const k of ['d1','d2','d3','d4'])$(k).textContent=dl;
+  tile('k1',c.y,true);tile('k2',c.b,true);tile('k3',c.a,true);for(const k of ['d1','d2','d3'])$(k).textContent=dl;
   $('h1').textContent=node.n+' · '+MT[mode];
   const all=rows();const from=range.from??addM(L,-35),to=range.to??L;const view=all.filter(r=>r.d>=from&&r.d<=to);cur=view;draw(view);
   $('tdt').textContent=mf.format(new Date(D))+(pickD!=null?' · seçili ay (grafikte tekrar tıklayınca son aya döner)':' · son veri');table(D)}
