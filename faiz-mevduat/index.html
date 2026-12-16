@@ -174,9 +174,11 @@ const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||v.length<1){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?34:46,r:16,t:10,b:36},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=v.length,X=i=>m.l+(n===1?w/2:i/(n-1)*w);
-  const vals=v.flatMap(r=>r.v.filter((x,j)=>isOn(j))).filter(x=>x!=null);if(!vals.length){svg.innerHTML='';return}let lo=0,hi=Math.max(...vals);hi+=hi*.06||1;
-  const Y=x=>m.t+(hi-x)/(hi-lo)*h;const st=niceStep(hi-lo,narrow?4:6);let s='';
-  for(let x=0;x<=hi;x+=st)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*10)/10).toLocaleString('tr-TR')}</text>`;
+  const vals=v.flatMap(r=>r.v.filter((x,j)=>isOn(j))).filter(x=>x!=null);if(!vals.length){svg.innerHTML='';return}// Y ekseni verinin aralığına göre (kullanıcı isteği 16.12.2026; önceden 0'dan başlıyordu): min–max + %8 pay, adıma yuvarlanır
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pd=Math.max((hi-lo)*.08,.5);lo-=pd;hi+=pd;
+  const st=niceStep(hi-lo,narrow?5:8);lo=Math.max(0,Math.floor(lo/st)*st);hi=Math.ceil(hi/st)*st;
+  const Y=x=>m.t+(hi-x)/(hi-lo)*h;let s='';
+  for(let x=lo;x<=hi+1e-9;x+=st)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*10)/10).toLocaleString('tr-TR')}</text>`;
   // x ekseni: gg.aa. biçiminde, eşit aralıklı etiketler; yıl değiştiğinde altında yıl
   const nl=Math.max(2,Math.floor(w/(narrow?58:72)));const stepI=Math.max(1,Math.ceil((n-1)/nl));let py=null;
   for(let i=0;i<n;i+=stepI){const d=new Date(v[i].d),x=X(i);const t=String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.';const y=d.getUTCFullYear();
