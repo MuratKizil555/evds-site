@@ -137,8 +137,6 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <div class="ctrl" style="padding:0 0 6px"><div class="presets" id="gran"><button data-g="m" aria-pressed="true">Aylık</button><button data-g="y" aria-pressed="false">Yıllık</button></div><div class="presets" id="pre"><button data-p="2" aria-pressed="true">2Y</button><button data-p="3" aria-pressed="false">3Y</button><button data-p="5" aria-pressed="false">5Y</button><button data-p="all" aria-pressed="false">Tümü</button></div></div>
   <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar (tescil)</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
   <div class="fig2" id="fig"><svg id="svg" role="img" aria-label="Aylık traktör üretimi, iç pazar ve ihracat çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
-  <h2 class="ch" style="margin-top:28px" id="tth"></h2>
-  <div class="scroll"><table class="tr" id="tr"></table></div>
   <p class="src" id="src"></p>
 </section>
 </div></div>
@@ -315,18 +313,6 @@ function render(){
    else if(uy[B]){a=uy[B];b=uy[A];per=`${B} yılı`}
    if(a!=null){const p=pc(a,b),el=document.createElement('div');el.className='tile';
     el.innerHTML=`<b>İhracat değeri</b><div class="big">${pf.format(a/1e6)} <small>milyon $</small></div><div class="date">${per} · ${A} yılına göre <span class="${cl(p)}">${b==null?'veri yok':pct(p)}</span></div>`;T.append(el)}}
-  // tablo
-  $('tth').textContent=`${A} ve ${B} karşılaştırması`;
-  let h='<thead><tr><th></th>';for(const [,n] of G)h+=`<th colspan="3" class="g">${n}</th>`;h+='<th class="g">İthalat</th></tr><tr><th>Ay</th>';
-  for(let g=0;g<3;g++)h+=`<th class="g">${A}</th><th>${B}</th><th>Değişim</th>`;h+='<th class="g"></th></tr></thead><tbody>';
-  const cell=(v,first)=>`<td class="${first?'g ':''}${v==null?'na':''}">${v==null?'—':nf.format(v)}</td>`;
-  for(let m=0;m<12;m++){h+=`<tr><td>${AY[m]}</td>`;for(const [k] of G){const b=arr(k,B)[m],a=arr(k,A)[m],p=b==null?null:pc(b,a);
-    h+=cell(a,true)+cell(b,false)+`<td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>'}
-  const full=G.every(([k])=>lastM(k,B)===11);
-  h+=`<tr class="sum"><td>${full?'Yıl toplamı':'Ocak – son ay'}</td>`;for(const [k] of G){const i=lastM(k,B),b=i<0?null:sumN(k,B,i),a=i<0?null:sumN(k,A,i),p=pc(b,a);
-    h+=`<td class="g ${a==null?'na':''}">${a==null?'—':nf.format(a)}</td><td class="${b==null?'na':''}">${b==null?'—':nf.format(b)}</td><td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>';
-  if(!full){h+=`<tr><td>Yıl toplamı ${A}</td>`;for(const [k] of G){const a=sumN(k,A,11);h+=`<td class="g">${a==null?'—':nf.format(a)}</td><td></td><td></td>`}h+='<td class="g"></td></tr>'}
-  $('tr').innerHTML=h+'</tbody>';
 }
 render();
 // grafik
@@ -348,7 +334,14 @@ function draw(){const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)re
       if(r.m===0){o+=`<text x="${cw>=26?cx:L+cw*i+2}" y="${H-B_+(cw>=26?32:18)}" text-anchor="${cw>=26?'middle':'start'}" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;if(i>0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`}}
     o+=`<rect class="hb" data-i="${i}" x="${L+cw*i}" y="${Tp}" width="${cw}" height="${ph}" fill="transparent"/>`});
   o+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
+  o+=`<g id="cur" style="display:none;pointer-events:none"><line id="cx" y1="${Tp}" y2="${Tp+ph}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1"/><line id="cy" x1="${L}" x2="${W-R}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1"/><rect id="cyb" x="0" width="${L-4}" height="20" rx="3" fill="var(--ink)"/><text id="cyt" x="${L-8}" text-anchor="end" font-size="12" font-weight="600" fill="var(--bg)"></text></g>`;
   svg.innerHTML=o;
+  const cur=svg.querySelector('#cur');
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),my=e.clientY-r.top;if(my<Tp||my>Tp+ph){cur.style.display='none';return}
+    cur.style.display='';const v=(Tp+ph-my)/ph*top;svg.querySelector('#cy').setAttribute('y1',my);svg.querySelector('#cy').setAttribute('y2',my);
+    svg.querySelector('#cyb').setAttribute('y',my-10);const t=svg.querySelector('#cyt');t.setAttribute('y',my+4);t.textContent=nf.format(Math.round(v));
+    const i=Math.floor((e.clientX-r.left-L)/cw);if(i>=0&&i<M.length){const x=L+cw*i+cw/2;svg.querySelector('#cx').setAttribute('x1',x);svg.querySelector('#cx').setAttribute('x2',x)}};
+  svg.onmouseleave=()=>{cur.style.display='none'};
   svg.querySelectorAll('.hb').forEach(el=>{el.onmousemove=e=>{const r=M[+el.dataset.i],t=$('tip');
     const ttl=GR==='m'?`${AY[r.m]} ${r.y}`:r.y;
     t.innerHTML=`<b>${ttl}</b><br>`+G.map(([,n],j)=>`<i style="display:inline-block;width:9px;height:9px;background:${CL[j]};margin-right:5px"></i>${n}: ${r.v[j]==null?'—':nf.format(r.v[j])}${GR==='y'&&r.v[j]!=null&&r.n[j]<11?` <span style="color:var(--mut)">(Ocak–${AY[r.n[j]]})</span>`:''}`).join('<br>');
