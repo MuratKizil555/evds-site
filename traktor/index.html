@@ -116,6 +116,9 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .tr .g{border-left:2px solid var(--line)}
 .tr tr.sum td{border-top:2px solid var(--ink);font-weight:700;background:var(--soft)}
 .tr td.na{color:var(--mut)}
+.fig2{position:relative;height:380px;margin-top:6px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2 .tip{display:none}
+:root{--su:light-dark(#1f5f6e,#4fa3b5);--sp:light-dark(#c28a2c,#d9a64a);--sx:light-dark(#b5532f,#e07a55)}
 .src{font-size:13px;color:var(--mut);margin-top:14px;line-height:1.6}
 </style>
 </head>
@@ -127,7 +130,10 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <div class="tiles" id="tiles"></div>
 </header>
 <section class="band" style="padding-top:8px">
-  <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · 2025 ve 2026</h2>
+  <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · adet</h2>
+  <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar (tescil)</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
+  <div class="fig2" id="fig"><svg id="svg" role="img" aria-label="Aylık traktör üretimi, iç pazar ve ihracat çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
+  <h2 class="ch" style="margin-top:28px">2025 ve 2026 karşılaştırması</h2>
   <div class="scroll"><table class="tr" id="tr"></table></div>
   <p class="src" id="src"></p>
 </section>
@@ -163,6 +169,29 @@ h+='<tr class="sum"><td>Ocak – son ay</td>';for(const [k] of G){const i=last(k
   h+=`<td class="g">${nf.format(b)}</td><td>${nf.format(a)}</td><td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>';
 h+='<tr><td>Yıl toplamı 2025</td>';for(const [k] of G)h+=`<td class="g">${nf.format(sum(k,'2025',11))}</td><td></td><td></td>`;h+='<td class="g"></td></tr></tbody>';
 $('tr').innerHTML=h;
+
+// grafik: Ocak 2025 → son verili ay, her ay üç çubuk
+const CL=['var(--su)','var(--sp)','var(--sx)'];
+const M=[];for(const y of ['2025','2026'])for(let m=0;m<12;m++){const v=G.map(([k])=>D[k][y][m]);if(v.some(x=>x!=null))M.push({y,m,v})}
+function draw(){const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const L=56,R=8,Tp=12,B=40,pw=W-L-R,ph=H-Tp-B;
+  const mx=Math.max(...M.flatMap(r=>r.v.filter(x=>x!=null)));
+  const st=[250,500,1000,2000].find(x=>mx/x<=6)||1000,top=Math.ceil(mx/st)*st;
+  const y=v=>Tp+ph-v/top*ph,cw=pw/M.length,bw=Math.min(14,(cw-6)/3);
+  let o='';for(let v=0;v<=top;v+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf.format(v)}</text>`;
+  M.forEach((r,i)=>{const cx=L+cw*i+cw/2;
+    r.v.forEach((v,j)=>{if(v==null)return;const x=cx-1.5*bw+j*bw;o+=`<rect x="${x}" y="${y(v)}" width="${bw-1}" height="${Tp+ph-y(v)}" fill="${CL[j]}"/>`});
+    const ay=AY[r.m].slice(0,3);if(cw>=34||r.m%2===0)o+=`<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${ay}</text>`;
+    if(r.m===0)o+=`<text x="${cx}" y="${H-B+32}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;
+    if(r.m===0&&i>0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+    o+=`<rect class="hb" data-i="${i}" x="${L+cw*i}" y="${Tp}" width="${cw}" height="${ph}" fill="transparent"/>`});
+  o+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
+  svg.innerHTML=o;
+  svg.querySelectorAll('.hb').forEach(el=>{el.onmousemove=e=>{const r=M[+el.dataset.i],t=$('tip');
+    t.innerHTML=`<b>${AY[r.m]} ${r.y}</b><br>`+G.map(([,n],j)=>`<i style="display:inline-block;width:9px;height:9px;background:${CL[j]};margin-right:5px"></i>${n}: ${r.v[j]==null?'—':nf.format(r.v[j])}`).join('<br>');
+    t.style.display='block';const fb=$('fig').getBoundingClientRect();let x=e.clientX-fb.left+14;if(x+t.offsetWidth>fb.width)x=e.clientX-fb.left-t.offsetWidth-14;t.style.left=x+'px';t.style.top='10px'};
+    el.onmouseleave=()=>{$('tip').style.display='none'}})}
+draw();new ResizeObserver(draw).observe($('fig'));
 $('src').innerHTML='Kaynak: OSD (Otomotiv Sektörü Aylık Değerlendirme Raporu, Kasım 2026); üretim EVDS TP.UR.S31 ile aynı. İç pazar: TÜİK trafik tescilleri (son iki model yılı tarım traktörü), Eylül 2026’ya kadar. İthalat: OSD traktör ithalatı yayımlamıyor.';
 }
 </script>
