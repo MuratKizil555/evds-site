@@ -113,8 +113,11 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .tt td,.tt th{padding:8px 8px}
 .tt tr.row{cursor:pointer}
 .tt tr.row:hover td{background:var(--soft)}
-.tt tr.sel td{background:var(--soft);font-weight:700}
-.tt tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--ag)}
+/* Seçili satır (kullanıcı isteği 16.12.2026: "seçtiğimiz satır rengi değişsin"): kalem adı kahverengi zemin + beyaz yazı, tüm satır kahverengi çerçeve */
+.tt tr.sel td{font-weight:700;box-shadow:inset 0 2px 0 var(--ag),inset 0 -2px 0 var(--ag)}
+.tt tr.sel td.nm{background:var(--ag);color:#fff}
+.tt tr.sel td:last-child{box-shadow:inset 0 2px 0 var(--ag),inset 0 -2px 0 var(--ag),inset -2px 0 0 var(--ag)}
+.tt tr.sel .tg{border-color:#fff}
 .tt td.nm{white-space:normal;text-align:left}
 .tt .tg{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer;vertical-align:middle}
 .tt .tg[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
