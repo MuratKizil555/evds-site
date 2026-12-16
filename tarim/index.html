@@ -105,7 +105,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
 .math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 
-:root{--ag:light-dark(#8b5a3c,#c4946b)}
+:root{--ag:light-dark(#c28a2c,#d9a64a);--sg:light-dark(#4f7d5c,#7fb08c)}
 .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .tiles .big{font-size:clamp(26px,3vw,40px)}
 .tt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
@@ -113,10 +113,11 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .tt td,.tt th{padding:8px 8px}
 .tt tr.row{cursor:pointer}
 .tt tr.row:hover td{background:var(--soft)}
-/* Seçili satır (kullanıcı isteği 16.12.2026: "seçtiğimiz satır rengi değişsin"): kalem adı kahverengi zemin + beyaz yazı, tüm satır kahverengi çerçeve */
-.tt tr.sel td{font-weight:700;box-shadow:inset 0 2px 0 var(--ag),inset 0 -2px 0 var(--ag)}
-.tt tr.sel td.nm{background:var(--ag);color:#fff}
-.tt tr.sel td:last-child{box-shadow:inset 0 2px 0 var(--ag),inset 0 -2px 0 var(--ag),inset -2px 0 0 var(--ag)}
+/* Seçili satır (kullanıcı isteği 16.12.2026: "gölgeli yeşil"): kalem adı yeşil degrade zemin + beyaz yazı, satır yeşil çerçeve ve hafif gölge */
+.tt tr.sel td{font-weight:700;box-shadow:inset 0 2px 0 var(--sg),inset 0 -2px 0 var(--sg)}
+.tt tr.sel td.nm{background:linear-gradient(90deg,var(--sg),color-mix(in srgb,var(--sg) 70%,#fff));color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.tt tr.sel td:last-child{box-shadow:inset 0 2px 0 var(--sg),inset 0 -2px 0 var(--sg),inset -2px 0 0 var(--sg)}
+.tt tr.sel{filter:drop-shadow(0 2px 4px rgba(40,80,50,.25))}
 .tt tr.sel .tg{border-color:#fff}
 .tt td.nm{white-space:normal;text-align:left}
 .tt .tg{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer;vertical-align:middle}
