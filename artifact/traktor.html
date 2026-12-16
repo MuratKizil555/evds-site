@@ -119,7 +119,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .fig2{position:relative;height:380px;margin-top:6px}.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig2 .tip{display:none}
 :root{--su:light-dark(#1f5f6e,#4fa3b5);--sp:light-dark(#c28a2c,#d9a64a);--sx:light-dark(#b5532f,#e07a55)}
-.cmp{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--mut)}.cmp label{display:flex;align-items:center;gap:10px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cmp{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px;color:var(--mut)}.cmp label{display:flex;align-items:center;gap:10px}
 .cmp select{font:600 16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
 .src{font-size:13px;color:var(--mut);margin-top:14px;line-height:1.6}
 </style>
@@ -129,12 +129,11 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 <header class="band">
   <h1>Traktör</h1>
   <p class="sub">Üretim, iç pazar, ihracat · aylık · adet</p>
-  <div class="cmp"><label>Karşılaştır <select id="ya"></select></label><span>ile</span><label><select id="yb"></select></label></div>
   <div class="tiles" id="tiles"></div>
 </header>
 <section class="band" style="padding-top:8px">
-  <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · adet</h2>
-  <div class="ctrl" style="padding:0 0 6px"><div class="presets" id="gran"><button data-g="m" aria-pressed="true">Aylık</button><button data-g="y" aria-pressed="false">Yıllık</button></div><div class="presets" id="pre"><button data-p="2" aria-pressed="true">2Y</button><button data-p="3" aria-pressed="false">3Y</button><button data-p="5" aria-pressed="false">5Y</button><button data-p="all" aria-pressed="false">Tümü</button></div></div>
+  <div class="chead"><h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · adet</h2><div class="cmp"><label>Karşılaştır <select id="ya"></select></label><span>ile</span><label><select id="yb"></select></label></div></div>
+  <div class="ctrl" style="padding:0 0 6px"><div class="presets" id="gran"><button data-g="m" aria-pressed="true">Aylık</button><button data-g="y" aria-pressed="false">Yıllık</button></div><div class="presets" id="pre"><button data-p="1" aria-pressed="false">1Y</button><button data-p="2" aria-pressed="true">2Y</button><button data-p="3" aria-pressed="false">3Y</button><button data-p="5" aria-pressed="false">5Y</button><button data-p="all" aria-pressed="false">Tümü</button></div></div>
   <div class="legend"><span><i style="background:var(--su)"></i>Üretim</span><span><i style="background:var(--sp)"></i>İç pazar</span><span><i style="background:var(--sx)"></i>İhracat</span></div>
   <div class="fig2" id="fig"><svg id="svg" role="img" aria-label="Aylık traktör üretimi, iç pazar ve ihracat çubuk grafiği"></svg><div class="tip" id="tip"></div></div>
   <p class="src" id="src"></p>
@@ -318,7 +317,7 @@ render();
 // grafik
 const CL=['var(--su)','var(--sp)','var(--sx)'];
 let GR='m',PR='2';
-function rowsM(){const ys=PR==='all'?YRS:YRS.slice(-(+PR)),M=[];for(const y of ys)for(let m=0;m<12;m++){const v=G.map(([k])=>arr(k,y)[m]);if(v.some(x=>x!=null))M.push({y,m,v})}return M}
+function rowsM(){const ys=PR==='all'?YRS:YRS.slice(-(+PR)-(PR==='1'?1:0)),M=[];for(const y of ys)for(let m=0;m<12;m++){const v=G.map(([k])=>arr(k,y)[m]);if(v.some(x=>x!=null))M.push({y,m,v})}return PR==='1'?M.slice(-12):M}
 function rowsY(){const ys=PR==='all'?YRS:YRS.slice(-(+PR));return ys.map(y=>({y,v:G.map(([k])=>{const i=lastM(k,y);return i<0?null:sumN(k,y,i)}),n:G.map(([k])=>lastM(k,y))}))}
 function draw(){const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const M=GR==='m'?rowsM():rowsY();
@@ -331,7 +330,7 @@ function draw(){const svg=$('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)re
     r.v.forEach((v,j)=>{if(v==null)return;const part=GR==='y'&&r.n[j]<11;const x=cx-1.5*bw+j*bw;o+=`<rect x="${x}" y="${y(v)}" width="${Math.max(1,bw-(bw>3?1:0))}" height="${Tp+ph-y(v)}" fill="${CL[j]}"${part?' opacity=".45"':''}/>`});
     if(GR==='y')o+=`<text x="${cx}" y="${H-B_+18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;
     else{if(cw>=26&&(cw>=34||r.m%2===0))o+=`<text x="${cx}" y="${H-B_+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${AY[r.m].slice(0,3)}</text>`;
-      if(r.m===0){o+=`<text x="${cw>=26?cx:L+cw*i+2}" y="${H-B_+(cw>=26?32:18)}" text-anchor="${cw>=26?'middle':'start'}" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;if(i>0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`}}
+      if(r.m===0||i===0){o+=`<text x="${cw>=26?cx:L+cw*i+2}" y="${H-B_+(cw>=26?32:18)}" text-anchor="${cw>=26?'middle':'start'}" font-size="12" font-weight="700" fill="var(--ink)">${r.y}</text>`;if(i>0&&r.m===0)o+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${Tp}" y2="${Tp+ph}" stroke="var(--mut)" stroke-dasharray="3 3"/>`}}
     o+=`<rect class="hb" data-i="${i}" x="${L+cw*i}" y="${Tp}" width="${cw}" height="${ph}" fill="transparent"/>`});
   o+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
   o+=`<g id="cur" style="display:none;pointer-events:none"><line id="cx" y1="${Tp}" y2="${Tp+ph}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1"/><line id="cy" x1="${L}" x2="${W-R}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1"/><rect id="cyb" x="0" width="${L-4}" height="20" rx="3" fill="var(--ink)"/><text id="cyt" x="${L-8}" text-anchor="end" font-size="12" font-weight="600" fill="var(--bg)"></text></g>`;
