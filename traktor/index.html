@@ -164,11 +164,6 @@ function render(){
     if(i<0){el.innerHTML=`<b>${n}</b><div class="big">—</div><div class="date">${B} için veri yok</div>`;T.append(el);continue}
     const a=sumN(k,B,i),b=sumN(k,A,i),p=pc(a,b),per=i===11?`${B} yılı`:`Ocak–${AY[i]} ${B}`;
     el.innerHTML=`<b>${n}</b><div class="big">${nf.format(a)}</div><div class="date">${per} · ${A} yılının aynı dönemine göre <span class="${cl(p)}">${b==null?'veri yok':pct(p)}</span></div>`;T.append(el)}
-  {let a=null,b=null,per='';const u=D.ihracat_usd,uy=D.ihracat_usd_yil;
-   if(B==='2026'&&A==='2025'){a=u['2026_1_11'];b=u['2025_1_11'];per='Ocak–Kasım 2026'}
-   else if(uy[B]){a=uy[B];b=uy[A];per=`${B} yılı`}
-   if(a!=null){const p=pc(a,b),el=document.createElement('div');el.className='tile';
-    el.innerHTML=`<b>İhracat değeri</b><div class="big">${pf.format(a/1e6)} <small>milyon $</small></div><div class="date">${per} · ${A} yılına göre <span class="${cl(p)}">${b==null?'veri yok':pct(p)}</span></div>`;T.append(el)}}
 }
 render();
 // grafik
