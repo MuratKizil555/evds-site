@@ -420,16 +420,16 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
 function tile(id,v,pct){const el=$(id);el.className='big';el.textContent=pct?(v==null?'—':sgn(v)+'%'):(v==null?'—':pf.format(v))}
 // Seçili dönem değişimi (kullanıcı isteği 16.12.2026): bitiş ayı / başlangıçtan önceki ay (pano standardı: açılış = önceki dönemin kapanışı)
 function per(key){const m=data[key];const L=lastD();const E=Math.min(range.to??L,L),S=addM(range.from??addM(L,-35),-1);const x=m.get(E),o=m.get(S);return x!=null&&o?(x/o-1)*100:null}
-// Isı haritası (Excel 3 renkli ölçek): her sütunda en düşük yeşil, orta değer (medyan) sarı, en yüksek kırmızı
-const HC=[[99,190,123],[255,235,132],[248,105,107]];
-function heat(v,mx){if(v==null)return '';const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));let c;
-  if(v<=mx.md)c=mix(HC[0],HC[1],mx.md>mx.lo?(v-mx.lo)/(mx.md-mx.lo):1);else c=mix(HC[1],HC[2],mx.hi>mx.md?(v-mx.md)/(mx.hi-mx.md):1);
-  return `background:rgb(${c});color:#111`}
+// Isı haritası (Excel tipi, kullanıcı isteği 16.12.2026 "tonlar yakın, daha anlaşılır yap"): sıra yüzdeliğine göre 5 belirgin ton — en düşük koyu yeşil … en yüksek koyu kırmızı
+const HC=[[26,152,80],[145,207,96],[254,224,139],[252,141,89],[215,48,39]];
+function heat(v,mx){if(v==null)return '';const a=mx.a,n=a.length;let r=0;while(r<n&&a[r]<v)r++;let r2=r;while(r2<n&&a[r2]===v)r2++;
+  const t=n>1?((r+r2-1)/2)/(n-1):.5;const x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;const c=HC[i].map((u,k)=>Math.round(u+(HC[i+1][k]-u)*f));
+  return `background:rgb(${c});color:${t<.12||t>.88?'#fff':'#111'};font-weight:600`}
 function table(D){const tb=document.querySelector('#tt tbody');tb.innerHTML='';
   const L=lastD(),E=Math.min(range.to??L,L),S=range.from??addM(L,-35);
   $('thp').textContent=new Intl.DateTimeFormat('tr-TR',{month:'short',year:'numeric',timeZone:'UTC'}).formatRange(new Date(S),new Date(E));
   const V={};for(const x of Object.values(NODES)){const c=chg(x.key,D);V[x.c]=[c.e,per(x.key),c.b,c.y]}
-  const MX=[1,2,3].map(i=>{const a=Object.values(V).map(r=>r[i]).filter(v=>v!=null).sort((x,y)=>x-y);const q=a.length;return {lo:a[0],hi:a[q-1],md:q%2?a[(q-1)/2]:(a[q/2-1]+a[q/2])/2}});
+  const MX=[1,2,3].map(i=>({a:Object.values(V).map(r=>r[i]).filter(v=>v!=null).sort((x,y)=>x-y)}));
   const add=(x)=>{const vs=V[x.c];const tr=document.createElement('tr');tr.className='row l'+x.lv+(x.c===selC?' sel':'');
     const td=document.createElement('td');td.className='nm';td.style.paddingLeft=(8+x.lv*22)+'px';
     if(x.k){const b=document.createElement('button');b.className='tg';b.textContent=open.has(x.c)?'−':'+';b.setAttribute('aria-expanded',String(open.has(x.c)));b.setAttribute('aria-label',(open.has(x.c)?'Alt kalemleri gizle: ':'Alt kalemleri göster: ')+x.n);
