@@ -151,7 +151,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <div class="fig" id="f1" style="min-height:380px"><svg id="s1" role="img" aria-label="Tarımsal girdi fiyat endeksi grafiği"></svg><div class="tip" id="t1"></div></div>
 
   <div class="tblh"><h2 class="ch" style="margin:0">Kalemler</h2><span class="dt" id="tdt"></span></div>
-  <div class="scroll"><table class="tt" id="tt"><thead><tr><th>Kalem</th><th>Endeks</th><th>Aylık %</th><th>Yılbaşına göre %</th><th>Yıllık %</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="tt" id="tt"><thead><tr><th>Kalem</th><th>Endeks</th><th id="thp">Seçili dönem %</th><th>Yılbaşına göre %</th><th>Yıllık %</th></tr></thead><tbody></tbody></table></div>
   <div class="rng" id="rng">Kaynak: EVDS</div>
   <p class="status" id="status"></p>
 </section>
@@ -222,13 +222,22 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);pickD=pickD===b.d?null:b.d;render()})}
 function tile(id,v,pct){const el=$(id);el.className='big';el.textContent=pct?(v==null?'—':sgn(v)+'%'):(v==null?'—':pf.format(v))}
+// Seçili dönem değişimi (kullanıcı isteği 16.12.2026): bitiş ayı / başlangıçtan önceki ay (pano standardı: açılış = önceki dönemin kapanışı)
+function per(key){const m=data[key];const L=lastD();const E=Math.min(range.to??L,L),S=addM(range.from??addM(L,-35),-1);const x=m.get(E),o=m.get(S);return x!=null&&o?(x/o-1)*100:null}
+// Isı haritası: her sütunda artışlar en düşükten (açık) en yükseğe (koyu) kırmızı, düşüşler yeşil
+function heat(v,mx){if(v==null)return '';let t;if(v>=0)t=mx.p>mx.pl?(v-mx.pl)/(mx.p-mx.pl):1;else t=mx.n<mx.nh?(v-mx.nh)/(mx.n-mx.nh):1;const a=Math.round(10+Math.max(0,Math.min(1,t))*55);
+  return `background:color-mix(in srgb,var(${v>=0?'--red':'--up'}) ${a}%,transparent)`}
 function table(D){const tb=document.querySelector('#tt tbody');tb.innerHTML='';
-  const add=(x)=>{const c=chg(x.key,D);const tr=document.createElement('tr');tr.className='row l'+x.lv+(x.c===selC?' sel':'');
+  const L=lastD(),E=Math.min(range.to??L,L),S=range.from??addM(L,-35);
+  $('thp').innerHTML='Seçili dönem %<br><span style="font-weight:400">'+new Intl.DateTimeFormat('tr-TR',{month:'short',year:'numeric',timeZone:'UTC'}).formatRange(new Date(S),new Date(E))+'</span>';
+  const V={};for(const x of Object.values(NODES)){const c=chg(x.key,D);V[x.c]=[c.e,per(x.key),c.b,c.y]}
+  const MX=[1,2,3].map(i=>{let p=0,pl=Infinity,n=0,nh=-Infinity;for(const k in V){const v=V[k][i];if(v==null)continue;if(v>=0){if(v>p)p=v;if(v<pl)pl=v}else{if(v<n)n=v;if(v>nh)nh=v}}return {p,pl,n,nh}});
+  const add=(x)=>{const vs=V[x.c];const tr=document.createElement('tr');tr.className='row l'+x.lv+(x.c===selC?' sel':'');
     const td=document.createElement('td');td.className='nm';td.style.paddingLeft=(8+x.lv*22)+'px';
     if(x.k){const b=document.createElement('button');b.className='tg';b.textContent=open.has(x.c)?'−':'+';b.setAttribute('aria-expanded',String(open.has(x.c)));b.setAttribute('aria-label',(open.has(x.c)?'Alt kalemleri gizle: ':'Alt kalemleri göster: ')+x.n);
       b.addEventListener('click',ev=>{ev.stopPropagation();open.has(x.c)?open.delete(x.c):open.add(x.c);render()});td.append(b)}else{const s=document.createElement('span');s.className='sp';td.append(s)}
     td.append(x.n);tr.append(td);
-    for(const [v,p] of [[c.e,false],[c.a,true],[c.b,true],[c.y,true]]){const t=document.createElement('td');if(p){t.className=cls(v);t.textContent=sgn(v)}else t.textContent=v==null?'—':pf.format(v);tr.append(t)}
+    vs.forEach((v,i)=>{const t=document.createElement('td');if(i){t.textContent=sgn(v);t.style.cssText=heat(v,MX[i-1])}else t.textContent=v==null?'—':pf.format(v);tr.append(t)});
     tr.addEventListener('click',()=>{selC=x.c;render()});tb.append(tr);
     if(x.k&&open.has(x.c))for(const y of x.k)add(y)};
   for(const x of TREE)add(x)}
