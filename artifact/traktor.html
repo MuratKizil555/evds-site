@@ -12,7 +12,7 @@
    PICTURE: altın + döviz yığılmış alan grafiği, toplam çizgisi, hover ile haftalık değer
    COLOUR and TYPE: beyaz zemin, siyah mürekkep, altın için okra, düşüşte sinyal kırmızısı; Archivo
    LAYOUT: başlık + toplam, değişim şeridi, grafik, altında kırılım kartları ve tablo */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
+:root{color-scheme:light dark;--bar:light-dark(#e4c27a,#a07f2e);--rate:light-dark(#0b6b6b,#45c9bd);--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -99,21 +99,37 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .cards2>div{border-top:2px solid var(--ink);padding-top:10px}.cards2 b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cards2 .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.1}.cards2 .c{font-size:14px;margin-top:2px}
 .pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
 .hov{cursor:default}
-.ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;margin-top:18px}.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.pct{font-size:18px;font-weight:600;margin-top:2px}.big.dn{color:var(--red)}.big.up{color:var(--up)}
-.note2{font-size:13px;color:var(--mut);margin:6px 0 0}
-.rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
-@media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.tiles .big{font-size:clamp(26px,3vw,42px);white-space:nowrap}.tiles .big small{font-size:.36em}
+input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
+.math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.tiles .big{font-size:clamp(26px,3vw,38px)}
+.tr{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.tr th,.tr td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tr th:first-child,.tr td:first-child{text-align:left}
+.tr thead tr:first-child th{font-size:14px;color:var(--ink);font-weight:700;text-align:center;border-bottom:2px solid var(--ink)}
+.tr thead tr:first-child th:first-child{border-bottom:0}
+.tr thead tr:nth-child(2) th{font-weight:500;color:var(--mut);font-size:13px}
+.tr .g{border-left:2px solid var(--line)}
+.tr tr.sum td{border-top:2px solid var(--ink);font-weight:700;background:var(--soft)}
+.tr td.na{color:var(--mut)}
+.src{font-size:13px;color:var(--mut);margin-top:14px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Traktör</h1>
-  <p class="sub">Kredi istatistikleri</p>
+  <p class="sub">Üretim, iç pazar, ihracat · aylık · adet</p>
+  <div class="tiles" id="tiles"></div>
 </header>
 <section class="band" style="padding-top:8px">
-  <p class="note2" style="font-size:15px">Bu bölüm hazırlanıyor.</p>
+  <h2 class="ch">Aylık traktör üretimi, satışı ve ihracatı · 2025 ve 2026</h2>
+  <div class="scroll"><table class="tr" id="tr"></table></div>
+  <p class="src" id="src"></p>
 </section>
 </div></div>
 <script>
@@ -259,6 +275,39 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=/*OSD-JSON*/{"kaynak": "OSD Otomotiv Sektörü Aylık Değerlendirme Raporu 11/2026 (14.12.2026) ve 12/2025; üretim EVDS TP.UR.S31 ile birebir", "guncel": "2026-12-14", "uretim": {"2025": [2624, 2733, 2822, 2743, 2821, 2144, 2651, 1305, 1880, 1867, 1498, 1369], "2026": [1617, 1802, 1741, 1938, 1299, 1817, 1908, 1155, 2148, 1792, 1981, null]}, "pazar": {"2025": [2579, 3967, 3901, 4105, 4362, 4645, 1927, 1945, 2661, 3036, 3212, 4161], "2026": [1176, 1438, 1662, 2370, 1822, 2218, 2181, 1884, 2141, null, null, null]}, "ihracat": {"2025": [739, 913, 877, 893, 876, 971, 1221, 728, 1118, 1004, 1037, 884], "2026": [700, 1030, 1105, 1231, 1083, 1504, 1139, 453, 1136, 941, 778, null]}, "ihracat_usd": {"2025_1_11": 455114077.05, "2026_1_11": 575412710.79, "2025": 514192351.52, "2024": 528384002.8}};
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const nf=new Intl.NumberFormat('tr-TR'),pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pc=(a,b)=>a!=null&&b?(a/b-1)*100:null;
+const pct=v=>v==null?'—':(v>0?'+':v<0?'−':'')+pf.format(Math.abs(v))+'%';
+const cl=v=>v==null?'na':v>0?'up':v<0?'dn':'fl';
+const G=[['uretim','Üretim'],['pazar','İç pazar (tescil)'],['ihracat','İhracat']];
+// son verili ay (her kalem için ayrı) — dönem toplamı yalnız iki yılda da verisi olan aylar
+const last=k=>{const a=D[k]['2026'];let i=-1;a.forEach((v,j)=>{if(v!=null)i=j});return i};
+const sum=(k,y,n)=>D[k][y].slice(0,n+1).reduce((s,v)=>s+(v||0),0);
+// kutular
+const T=$('tiles');
+for(const [k,n] of G){const i=last(k),a=sum(k,'2026',i),b=sum(k,'2025',i),p=pc(a,b);
+  const el=document.createElement('div');el.className='tile';
+  el.innerHTML=`<b>${n}</b><div class="big">${nf.format(a)}</div><div class="date">Ocak–${AY[i]} 2026 · geçen yılın aynı dönemine göre <span class="${cl(p)}">${pct(p)}</span></div>`;T.append(el)}
+{const u=D.ihracat_usd,p=pc(u['2026_1_11'],u['2025_1_11']);const el=document.createElement('div');el.className='tile';
+  el.innerHTML=`<b>İhracat değeri</b><div class="big">${pf.format(u['2026_1_11']/1e6)} <small>milyon $</small></div><div class="date">Ocak–Kasım 2026 · geçen yılın aynı dönemine göre <span class="${cl(p)}">${pct(p)}</span></div>`;T.append(el)}
+// tablo
+let h='<thead><tr><th></th>';for(const [,n] of G)h+=`<th colspan="3" class="g">${n}</th>`;h+='<th class="g">İthalat</th></tr><tr><th>Ay</th>';
+for(let g=0;g<3;g++)h+=`<th class="g">2025</th><th>2026</th><th>Değişim</th>`;h+='<th class="g"></th></tr></thead><tbody>';
+const cell=(v,first)=>`<td class="${first?'g ':''}${v==null?'na':''}">${v==null?'—':nf.format(v)}</td>`;
+for(let m=0;m<12;m++){h+=`<tr><td>${AY[m]}</td>`;for(const [k] of G){const a=D[k]['2026'][m],b=D[k]['2025'][m],p=a==null?null:pc(a,b);
+  h+=cell(b,true)+cell(a,false)+`<td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>'}
+h+='<tr class="sum"><td>Ocak – son ay</td>';for(const [k] of G){const i=last(k),a=sum(k,'2026',i),b=sum(k,'2025',i),p=pc(a,b);
+  h+=`<td class="g">${nf.format(b)}</td><td>${nf.format(a)}</td><td class="${cl(p)}">${pct(p)}</td>`}h+='<td class="g na">—</td></tr>';
+h+='<tr><td>Yıl toplamı 2025</td>';for(const [k] of G)h+=`<td class="g">${nf.format(sum(k,'2025',11))}</td><td></td><td></td>`;h+='<td class="g"></td></tr></tbody>';
+$('tr').innerHTML=h;
+$('src').innerHTML='Kaynak: OSD (Otomotiv Sektörü Aylık Değerlendirme Raporu, Kasım 2026); üretim EVDS TP.UR.S31 ile aynı. İç pazar: TÜİK trafik tescilleri (son iki model yılı tarım traktörü), Eylül 2026’ya kadar. İthalat: OSD traktör ithalatı yayımlamıyor.';
+}
 </script>
 </body>
 </html>
