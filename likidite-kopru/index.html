@@ -115,10 +115,11 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
 .tw{overflow-x:auto;margin-top:6px}
 .kt{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:14px}
-.kt col.c0{width:150px}.kt col.cn{width:auto}
+.kt col.c0,.kt col.cn{width:auto}
+.kt tr.sum td:first-child small{display:block;font-weight:400;color:var(--mut);font-size:11.5px}
 .kt th{font-weight:600;color:var(--ink);text-align:right;padding:0 10px 9px;white-space:normal;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.2;font-size:12.5px;letter-spacing:.01em}
 .kt th .hd{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:3px;min-height:46px}
-.kt th .hd i{display:block;width:100%;height:3px;border-radius:2px;margin-bottom:5px}
+.kt th .hd i{display:block;width:100%;height:4px;border-radius:2px;margin-bottom:6px}
 .kt th .hd small{font-weight:400;color:var(--mut);font-size:11px}
 .kt th:first-child .hd{align-items:flex-start}
 .kt th:first-child,.kt td:first-child{text-align:left;white-space:nowrap}
@@ -207,10 +208,10 @@ function render(){const all=ALL=rows();
 function renderTable(view){const el=$('kt');if(!view.length){el.innerHTML='<tbody><tr><td>Seçili aralıkta veri yok.</td></tr></tbody>';return}
   const s=sumUp(view),A=view[0],B=view[view.length-1],noFx=view.some(r=>r.fx==null);
   const td=v=>`<td class="${cl(v)}">${v==null?'—':sv(v)}</td>`;
-  const hd=(n,sub,c)=>`<span class="hd">${c?`<i style="background:var(${c})"></i>`:'<i style="background:transparent"></i>'}<span>${n}</span>${sub?`<small>${sub}</small>`:'<small>&nbsp;</small>'}</span>`;
+  const hd=(n,sub,c)=>`<span class="hd"><i style="background:var(${c||'--line'})"></i><span>${n}</span>${sub?`<small>${sub}</small>`:'<small>&nbsp;</small>'}</span>`;
   const nm=(k,n)=>{const m=/^(.*?) \((.*)\)$/.exec(n);let a=m?m[1]:n,b=m?m[2]:'';if(k==='dg'&&noFx)b='döviz dahil';return [a,b]};
-  let h='<colgroup><col class="c0">'+PARTS.map(()=>'<col class="cn">').join('')+'<col class="cn"><col class="cn"></colgroup><thead><tr><th>'+hd('Tarih','')+'</th>'+PARTS.map(([k,n,c])=>{const [a,b]=nm(k,n);return `<th>${hd(a,b,c)}</th>`}).join('')+'<th class="tot">'+hd('Toplam','net giren likidite')+'</th><th class="nf">'+hd('Net fonlama','düzey')+'</th></tr></thead><tbody>';
-  h+=`<tr class="sum"><td>Seçili dönem · ${view.length} iş günü</td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g nfc">${lv(A.nf0)} → ${lv(B.nf)}</td></tr>`;
+  let h='<colgroup><col class="c0">'+PARTS.map(()=>'<col class="cn">').join('')+'<col class="cn"><col class="cn"></colgroup><thead><tr><th>'+hd('Tarih','','--mut')+'</th>'+PARTS.map(([k,n,c])=>{const [a,b]=nm(k,n);return `<th>${hd(a,b,c)}</th>`}).join('')+'<th class="tot">'+hd('Toplam','net giren likidite','--ink')+'</th><th class="nf">'+hd('Net fonlama','düzey','--mut')+'</th></tr></thead><tbody>';
+  h+=`<tr class="sum"><td>Seçili dönem<small>${view.length} iş günü</small></td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g nfc">${lv(A.nf0)} → ${lv(B.nf)}</td></tr>`;
   for(let i=view.length-1;i>=0;i--){const r=view[i];h+=`<tr><td>${df.format(new Date(r.d))}</td>`+PARTS.map(([k])=>td(r[k])).join('')+`<td class="tot ${cl(r.tot)}">${sv(r.tot)}</td><td class="g nfc">${lv(r.nf)}</td></tr>`}
   el.innerHTML=h+'</tbody>'}
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
