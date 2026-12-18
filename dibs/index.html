@@ -180,7 +180,12 @@ function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw
 let ALL=[];
 function build(){const out=[];for(const d of [...data['TP.DIBSYAZDEG.S1'].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;if(C.some(c=>data[c].get(d)==null))continue;
   out.push({d,v:G.map(x=>x.f(d)),s1:g(d,'S1'),s2:g(d,'S2'),st:g(d,'ST'),k:wkRate(d)})}ALL=out}
-function usdChg(A,B,f){if(!A||!B)return null;let t=0;for(let i=ALL.indexOf(A)+1;i<=ALL.indexOf(B);i++){const r=ALL[i];if(!r.k)return null;t+=(r[f]-ALL[i-1][f])/r.k}return t}
+// Dolar karşılığı (kullanıcı tanımı 18.12.2026): dönemin kuru, haftalık değişim tutarlarıyla ağırlıklı ortalama kur
+//   K̄ = Σ |ΔTL_h| × K_h ÷ Σ |ΔTL_h|, K_h = haftanın (önceki Cuma, Cuma] ortalama USD/TL; $ karşılığı = Σ ΔTL_h ÷ K̄
+//   (ör. x TL 50'den, 2x TL 51'den → K̄ = 50,6667). Alış ve satış haftaları karışıksa ağırlık mutlak tutardır.
+function usdChg(A,B,f){if(!A||!B)return null;let w=0,wk=0;const i0=ALL.indexOf(A),i1=ALL.indexOf(B);if(i0<0||i1<=i0)return null;
+  for(let i=i0+1;i<=i1;i++){const r=ALL[i];if(!r.k)return null;const a=Math.abs(r[f]-ALL[i-1][f]);w+=a;wk+=a*r.k}
+  if(!w)return {u:0,k:null};const K=wk/w;return {u:(B[f]-A[f])/K,k:K}}
 function refBefore(t){let a=null;for(const r of ALL){if(r.d<t)a=r;else break}return a}
 function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 // Her satır için gösterilen değerler: stok, haftalık değişim (önceki Cuma'ya göre) ya da kümülatif değişim (açılışa göre)
@@ -196,7 +201,7 @@ function render(){build();
 function tiles(){const L=ALL[ALL.length-1];let A,B;if(usr&&view.length){B=view[view.length-1];A=open}else{B=L;A=prevOf(L)}
   const per=usr&&view.length;$('t1b').textContent='Yurt içi yerleşikler · DİBS stoku'+(per?' · dönem sonu':'');$('k1').textContent=fm(B.s1);$('k1').className='big';$('d1').textContent=df.format(new Date(B.d))+' · milyar TL';
   $('t2b').textContent='Yurt içi yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');$('t3b').textContent='Yurt dışı yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');
-  for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);if(k==='3'){const u=usdChg(A,B,f);if(u!=null)$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL':''}}
+  for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);const U3=k==='3'?usdChg(A,B,f):null;if(U3){const u=U3.u;$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL'+(U3&&U3.k?' · ağırlıklı ort. kur '+U3.k.toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4}):''):''}}
 const svg=$('svg'),tip=$('tip');
 function draw(){const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
