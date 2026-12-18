@@ -4,7 +4,7 @@ Site sürümü veriyi data/*.json'dan okur; artifact sürümü aynı sayfayı g�
 TCMB EVDS bağlantısıyla canlı çalıştırır. Tasarım ve hesaplar tek kaynaktan gelir;
 yalnızca veri yükleyici (LOADER bloğu) ve menü bağlantıları değişir.
 """
-import os
+import os, sys
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -83,6 +83,12 @@ for page, (loader_file, _) in PAGES.items():
         html = html.replace(f'href="../{p}/"', f'href="{url}"')
     html = html.replace('<script src="../assets/nav.js"></script>', "<script>\n" + nav + "\n</script>")
     html = html.replace('<script src="../assets/chartkit.js"></script>', "<script>\n" + ck_src + "\n</script>")
+    if '<script src="../assets/lbma.js"></script>' in html:
+        import subprocess, tempfile
+        _t = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8")
+        _t.write(open(os.path.join(ROOT, "assets", "lbma.js"), encoding="utf-8").read()); _t.close()
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "embed_lbma.py"), _t.name], check=True, capture_output=True)
+        html = html.replace('<script src="../assets/lbma.js"></script>', "<script>\n" + open(_t.name, encoding="utf-8").read() + "\n</script>")
     assert "chartkit.js" not in html
     assert (not loader_file or "watchTool" in html or page == "hmb") and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
     open(os.path.join(ROOT, "artifact", page + ".html"), "w", encoding="utf-8").write(html)

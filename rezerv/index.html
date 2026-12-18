@@ -127,6 +127,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 </section>
 </div></div>
 <script src="../assets/nav.js"></script>
+<script src="../assets/lbma.js"></script>
 <script src="../assets/chartkit.js"></script>
 <script>
 {
@@ -405,7 +406,7 @@ function ensure(){}
     const r=await fetch('../data/rezerv.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
     for(const k of ['tot','gold','fx','A02','A10','A13','usd'])for(const [d,v] of (j.series[k]||[]))data[k].set(P(d),v);
-    for(const [d,v] of (j.series.px||[]))px.set(P(d),v);pxArr=[...px.entries()].sort((a,b)=>a[0]-b[0]);
+    for(const [d,v] of (j.series.px||[]))px.set(P(d),v);pxArr=lbmaPx([...px.entries()].sort((a,b)=>a[0]-b[0]));
     status('Kaynak: TCMB EVDS · veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
     rStart();
     // Ayrıştırma verileri (analitik bilanço günlük, swap stokları, vaziyet altın kalemleri, uluslararası rezervler tablosu)

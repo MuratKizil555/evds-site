@@ -40,11 +40,15 @@ jobs:
         run: |
           pip install --quiet xlrd
           python scripts/fetch_hmb.py
+      - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
+        continue-on-error: true
+        run: python scripts/fetch_lbma.py
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
           cp -r index.html assets data _site/
           for d in */; do d=${d%/}; [ -f "$d/index.html" ] && [ "$d" != artifact ] && cp -r "$d" _site/; done
+          python scripts/embed_lbma.py _site/assets/lbma.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
