@@ -43,6 +43,14 @@ jobs:
       - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
         continue-on-error: true
         run: python scripts/fetch_lbma.py
+      - name: EPİAŞ gerçek zamanlı üretim/tüketim (Enerji sayfası için geçici güncel veri)
+        continue-on-error: true
+        env:
+          EPIAS_USER: ${{ secrets.EPIAS_USER }}
+          EPIAS_PASS: ${{ secrets.EPIAS_PASS }}
+        run: |
+          pip install --quiet eptr2
+          python scripts/fetch_epias.py
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
