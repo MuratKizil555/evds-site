@@ -75,6 +75,12 @@ for page, (loader_file, _) in PAGES.items():
             hp = os.path.join(ROOT, "data", "hmb_nakit.json")
             hd = open(hp if os.path.exists(hp) else os.path.join(ROOT, "seed", "hmb_nakit.json"), encoding="utf-8").read()
             loader = loader.replace("/*HMB-JSON*/null", hd)
+        if "/*SINIR-JSON*/" in loader:
+            # Sınır hatları günlük akış (fetch_sinir.py ya da tarayıcıdan çekilen seed) gömülür
+            sp = os.path.join(ROOT, "data", "sinir.json")
+            sp = sp if os.path.exists(sp) else os.path.join(ROOT, "seed", "sinir.json")
+            if os.path.exists(sp):
+                loader = loader.replace("/*SINIR-JSON*/null", open(sp, encoding="utf-8").read())
         html = re.sub(r"/\*LOADER-START\*/.*?/\*LOADER-END\*/\n", lambda m: loader, html, flags=re.S)
     nav = nav_src
     for p, (_, url) in PAGES.items():

@@ -43,6 +43,10 @@ jobs:
       - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
         continue-on-error: true
         run: python scripts/fetch_lbma.py
+      - name: Sınır hatları (Bulgaristan, Yunanistan) günlük fiziksel akış — Energy-Charts/ENTSO-E
+        continue-on-error: true
+        run: python scripts/fetch_sinir.py
+
       - name: EPİAŞ gerçek zamanlı üretim/tüketim (Enerji sayfası için geçici güncel veri)
         continue-on-error: true
         env:
