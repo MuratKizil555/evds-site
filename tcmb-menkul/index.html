@@ -107,7 +107,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--olive:light-dark(#24527a,#6f9fcb);--kv:light-dark(#9cc0de,#a9c9e4);--p1:light-dark(#e39a3b,#eaa955);--p2:light-dark(#2a7f74,#4fb0a3)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
-.tiles.ic .big{font-size:clamp(22px,2.6vw,30px)}.tiles.ic .date{font-size:13px;line-height:1.5}.pie{border-top-color:var(--olive)}
+.tiles.ic{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles.ic .tile>b{font-size:13px}.tiles.ic .big{font-size:clamp(20px,2.4vw,30px)}.tiles.ic .date{font-size:12px;line-height:1.5}.pie{border-top-color:var(--olive)}
 </style>
 </head>
 <body>
@@ -164,10 +164,10 @@ function render(){const all=rows();
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];
   $('t3').style.display=vw==='ic'?'':'none';$('tiles').classList.toggle('ic',vw==='ic');
-  if(vw==='ic'){const E=usr&&rB?rB:L,A=usr&&rA&&rA!==rB?rA:P;const pc=x=>E.v?'Pay %'+pf(x/E.v*100):'';const ch=(a,b)=>A?' · '+(usr?'seçili dönemde ':'önceki haftaya göre ')+sv(b-a):'';
+  if(vw==='ic'){const E=usr&&rB?rB:L,A=usr&&rA&&rA!==rB?rA:P;const pc=x=>E.v?'Pay %'+pf(x/E.v*100):'';const ch=(a,b)=>A?'<br>'+(usr?'Seçili dönemde ':'Önceki haftaya göre ')+sv(b-a):'';
     $('t1b').textContent='Kalan vadesi 1 yıla kadar'+(usr?' · seçili dönem sonu':'');$('k1').textContent=lv(E.k);$('k1').className='big';$('d1').innerHTML=pc(E.k)+ch(A&&A.k,E.k)+'<br>'+df.format(new Date(E.d));
     $('t2b').textContent='Kalan vadesi 1 yıldan uzun'+(usr?' · seçili dönem sonu':'');$('k2').textContent=lv(E.u);$('k2').className='big';$('d2').innerHTML=pc(E.u)+ch(A&&A.u,E.u)+'<br>'+df.format(new Date(E.d));
-    {const tt=E.k+E.u,ta=A?A.k+A.u:null;$('t3b').textContent='Toplam'+(usr?' · seçili dönem sonu':'');$('k3').textContent=lv(tt);$('d3').innerHTML='Pay %'+pf(100)+(A?' · '+(usr?'seçili dönemde ':'önceki haftaya göre ')+sv(tt-ta):'')+'<br>'+df.format(new Date(E.d))}}
+    {const tt=E.k+E.u,ta=A?A.k+A.u:null;$('t3b').textContent='Toplam'+(usr?' · seçili dönem sonu':'');$('k3').textContent=lv(tt);$('d3').innerHTML='Pay %'+pf(100)+(A?'<br>'+(usr?'Seçili dönemde ':'Önceki haftaya göre ')+sv(tt-ta):'')+'<br>'+df.format(new Date(E.d))}}
   else if(usr&&rA&&rB&&rA!==rB){const dv=rB.v-rA.v;$('t1b').textContent='Portföy · seçili dönem sonu';$('k1').textContent=lv(rB.v);$('d1').textContent=df.format(new Date(rB.d));
     $('t2b').textContent='Seçili dönemde değişim';$('k2').textContent=sv(dv);$('k2').className='big '+(dv>0?'up':dv<0?'dn':'');$('d2').textContent=df.format(new Date(rA.d))+' → '+df.format(new Date(rB.d))}
   else{$('t1b').textContent='Portföy';$('k1').textContent=lv(L.v);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
