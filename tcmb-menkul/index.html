@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
 @media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
+.chartwrap.one{grid-template-columns:minmax(0,1fr)}.chartwrap.one>aside{display:none}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
 .tip b{font-weight:700}
 .rng{font-size:14px;color:var(--mut);margin-top:8px}
@@ -185,7 +186,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
     tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Portföy: <b>${lv(b.v)}</b> mr TL<br>Önceki iş gününe göre: ${sv(b.dv)} mr TL`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw(cur)})}
-function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;
+function renderPanel(){const el=$('pie'),all=rows();el.parentNode.classList.toggle('one',!usr&&(selOff||sel==null));if(!all.length)return;let A,B,title;
   if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML='<h3>Günlük değişim</h3><div class="dt">Önceki iş günü verisi yok.</div>';return}A=all[i-1];B=all[i];title='Günlük değişim'}
   else{A=rA;B=rB;title='Seçili dönemde değişim'}
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak gün yok.</div>`;return}
