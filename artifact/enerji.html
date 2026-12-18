@@ -369,7 +369,8 @@ function legend(){const L={u:[['--up','Üretim tüketimden fazla (net ihracat)']
   $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')}
 function render(){const dd=daily();
   if(dd.length){const L=dd[dd.length-1];const ds=df.format(new Date(L.d));
-    if(view==='d'){$('t1b').textContent='İhracat · son gün';$('t2b').textContent='İthalat · son gün';$('k1').innerHTML=fm(L.x)+'<small>GWh</small>';$('k2').innerHTML=fm(L.i)+'<small>GWh</small>';const nt=(L.x||0)-(L.i||0);$('d1').textContent=ds+` · net ${nt>=0?'ihracat':'ithalat'} ${fm(Math.abs(nt))} GWh`;$('d2').textContent=ds}
+    $('k2').parentNode.style.display=view==='d'?'none':'';
+    if(view==='d'){const nt=(L.x||0)-(L.i||0);$('t1b').textContent=(nt>=0?'Net ihracat':'Net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=ds}
     else{$('t1b').textContent='Üretim · son gün';$('t2b').textContent='Tüketim · son gün';$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';
     $('d1').textContent=ds+(L.n!=null&&L.u?` · yenilenebilir payı ${pc(L.y/(L.n+L.y)*100)}`:'');$('d2').textContent=ds}}
   const all=rows();legend();if(!all.length){svg.innerHTML='';return}
