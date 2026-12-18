@@ -432,18 +432,32 @@ function draw(){$('fig').style.minHeight='420px';if(mode==='s'){$('fig2').style.
 // Kalın çubuk = dönem sonu (tarih seçilmediyse son hafta); tarih seçildiyse altında ince soluk çubuk = açılış (başlangıçtan önceki Cuma) ve yanında değişim.
 function drawH(){const W=svg.clientWidth;if(!W||!view.length){svg.innerHTML='';return}
   const B=sel!=null?ALL.find(r=>r.d===sel):view[view.length-1],A=sel!=null?prevOf(B):(usr?open:null);
-  const idx=G.map((x,j)=>j).slice(0,NR).sort((a,b)=>B.v[b]-B.v[a]).concat([NR]);
-  const narrow=W<560,lw=narrow?120:200,vw=narrow?92:150,bw=W-lw-vw-12,rh=A?50:34,top=26,H=top+idx.length*rh+(A?26:14)+10;
-  svg.parentNode.style.minHeight=H+'px';
-  const mx=Math.max(...idx.map(j=>Math.max(B.v[j],A?A.v[j]:0)))||1,X=v=>lw+Math.max(0,v)/mx*bw;let s='';
-  s+=`<text x="${lw}" y="14" font-size="12" fill="${css('--mut')}">${A?`Kalın: ${df.format(new Date(B.d))} · ince: ${df.format(new Date(A.d))}`:df.format(new Date(B.d))+' haftası'} · milyar TL</text>`;
-  idx.forEach((j,k)=>{let y=top+k*rh+(j===NR?10:0);const g=G[j];if(j===NR)s+=`<line x1="0" x2="${W}" y1="${y-6}" y2="${y-6}" stroke="${css('--line')}"/>`;
-    s+=`<text x="${lw-10}" y="${y+15}" text-anchor="end" font-size="${narrow?12:14}" fill="${css('--ink')}">${g.n}</text>`;
-    s+=`<rect x="${lw}" y="${y+2}" width="${Math.max(1,X(B.v[j])-lw)}" height="20" fill="${g.c}"/>`;
-    s+=`<text x="${X(B.v[j])+6}" y="${y+17}" font-size="13" font-weight="700" fill="${css('--ink')}">${fm(B.v[j])}</text>`;
-    if(A){const d=B.v[j]-A.v[j];s+=`<rect x="${lw}" y="${y+26}" width="${Math.max(1,X(A.v[j])-lw)}" height="9" fill="${g.c}" opacity=".35"/>`;
-      s+=`<text x="${X(A.v[j])+6}" y="${y+35}" font-size="11" fill="${css('--mut')}">${fm(A.v[j])}</text>`;
-      const tx=Math.max(X(B.v[j]),X(A.v[j]))+(narrow?52:64);s+=`<text x="${Math.min(tx,W-4)}" y="${y+17}" font-size="12" font-weight="600" text-anchor="${tx>W-4?'end':'start'}" fill="${d>0?css('--up'):d<0?css('--red'):css('--mut')}">${sv(d)}</text>`}});
+  const res=G.map((x,j)=>j).slice(0,NR).sort((a,b)=>B.v[b]-B.v[a]);
+  // Kurumsal tablo-grafik: sol etiket | çubuk alanı (üstte eksen, ince ızgara) | sağda hizalı sayı sütunları
+  const narrow=W<640,fs=narrow?11:13,lw=narrow?150:200,cw=narrow?62:84,cols=A?['b','d']:['b']; // önceki değer ince çubukta, pay sağ tabloda
+  const right=cols.length*cw+8,bx0=lw+8,bw=Math.max(80,W-bx0-right-16),rh=A?38:30,hh=40,gh=26;
+  const H=hh+gh+res.length*rh+gh+rh+(A?30:10);svg.parentNode.style.minHeight=H+'px';
+  const mx=Math.max(...res.concat([NR]).map(j=>Math.max(B.v[j],A?A.v[j]:0)))||1;const st=niceStep(mx/1e3,narrow?2:5)*1e3,top=Math.ceil(mx/st)*st;
+  const X=v=>bx0+Math.max(0,v)/top*bw,ink=css('--ink'),mut=css('--mut'),ln=css('--line'),soft=css('--soft');let s='';
+  const colX=k=>W-right+8+(k+1)*cw,colT={b:df.format(new Date(B.d)),a:A?df.format(new Date(A.d)):'',d:'Değişim',p:'Pay'};
+  // başlık satırı
+  cols.forEach((c,k)=>{s+=`<text x="${colX(k)}" y="16" text-anchor="end" font-size="11" font-weight="600" letter-spacing=".02em" fill="${mut}">${colT[c]}</text>`});
+  s+=`<text x="0" y="16" font-size="11" font-weight="600" letter-spacing=".02em" fill="${mut}">milyar TL · yazılı değer</text>`;
+  // eksen ve ızgara
+  const sp=st/top*bw;for(let x=0;x<=top+1e-6;x+=st){const px=X(x),lab=sp>=44||x===0||Math.abs(x-top)<1e-6;s+=`<line x1="${px}" x2="${px}" y1="${hh-4}" y2="${H-8}" stroke="${ln}" stroke-width="1"/>`+(lab?`<text x="${px}" y="${hh-10}" text-anchor="middle" font-size="11" fill="${mut}">${(x/1e3).toLocaleString('tr-TR')}</text>`:'')}
+  s+=`<line x1="0" x2="${W}" y1="${hh}" y2="${hh}" stroke="${ink}" stroke-width="1.5"/>`;
+  const cell=(c,k,j,y)=>{const b=B.v[j],a=A?A.v[j]:null;let t='',col=ink,w='400';
+    if(c==='b'){t=fm(b);w='700'}else if(c==='a'){t=fm(a);col=mut}else if(c==='d'){const d=b-a;t=sv(d);col=d>0?css('--up'):d<0?css('--red'):mut;w='600'}else t='%'+p1.format(b/B.st*100);
+    return `<text x="${colX(k)}" y="${y}" text-anchor="end" font-size="${fs}" font-weight="${w}" fill="${col}" style="font-variant-numeric:tabular-nums">${t}</text>`};
+  const row=(j,y)=>{const g=G[j];let r=`<line x1="0" x2="${W}" y1="${y+rh}" y2="${y+rh}" stroke="${ln}"/>`;
+    r+=`<rect x="0" y="${y+rh/2-5}" width="3" height="10" fill="${g.c}"/><text x="10" y="${y+rh/2+(A?-1:4)}" font-size="${fs}" fill="${ink}">${g.n}</text>`;
+    const by=A?y+7:y+8;r+=`<rect x="${bx0}" y="${by}" width="${Math.max(1,X(B.v[j])-bx0)}" height="14" fill="${g.c}"/>`;
+    if(A)r+=`<rect x="${bx0}" y="${by+18}" width="${Math.max(1,X(A.v[j])-bx0)}" height="5" fill="${css('--mut')}" opacity=".45"/>`;
+    cols.forEach((c,k)=>{r+=cell(c,k,j,y+rh/2+(A?-1:4))});return r};
+  const head=(t,y)=>`<text x="0" y="${y+17}" font-size="11" font-weight="700" letter-spacing=".06em" fill="${mut}">${t}</text>`;
+  let y=hh;s+=head('YURT İÇİ YERLEŞİKLER',y);y+=gh;for(const j of res){s+=row(j,y);y+=rh}
+  s+=head('YURT DIŞI YERLEŞİKLER',y);y+=gh;s+=row(NR,y);y+=rh;
+  if(A)s+=`<rect x="${bx0}" y="${y+8}" width="14" height="8" fill="${ink}"/><text x="${bx0+20}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(B.d))}</text><rect x="${bx0+110}" y="${y+10}" width="14" height="4" fill="${mut}" opacity=".45"/><text x="${bx0+130}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(A.d))}</text>`;
   svg.innerHTML=s}
 // Haftalık değişimde altta ayrı grafik (kullanıcı isteği 18.12.2026): toplam DİBS stokundaki haftalık değişim, sıfıra göre simetrik eksen, çizgi
 function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H){svg2.innerHTML='';return null}
@@ -481,7 +495,8 @@ function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#pres
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='2w')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else if(y==='h')d.setUTCMonth(d.getUTCMonth()-6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&y!=='ytd')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil; açılış = başlangıçtan önceki son Cuma (pano standardı)
   const f=Math.max(d.getTime(),MIN);sel=null;if(u)usr=true;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);render()}
-for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y,true));
+// Aynı hazır düğmeye ikinci kez tıklanınca seçim kalkar: yalnızca son durum (kullanıcı isteği 18.12.2026)
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{if(usr&&preset===b.dataset.y){usr=false;sel=null;b.setAttribute('aria-pressed','false');render();return}setPreset(b.dataset.y,true)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1))return;preset=null;usr=true;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;render()});
