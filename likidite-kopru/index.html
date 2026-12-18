@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Likidite köprüsü · EVDS Pano</title>
+<title>Likidite içeriği · EVDS Pano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -114,12 +114,17 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 :root{--hz:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc);--em:light-dark(#2e6b4f,#5fb08a);--sw:light-dark(#e39a3b,#f0b765);--fx:light-dark(#34495e,#8fa3b8);--dg:light-dark(#b0aca4,#77736c)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
 .tw{overflow-x:auto;margin-top:6px}
-.kt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
-.kt th{font-weight:500;color:var(--mut);text-align:right;padding:8px 8px;max-width:120px;white-space:normal;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.25}
+.kt{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:14px}
+.kt col.c0{width:150px}.kt col.cn{width:auto}
+.kt th{font-weight:600;color:var(--ink);text-align:right;padding:0 10px 9px;white-space:normal;border-bottom:2px solid var(--ink);vertical-align:bottom;line-height:1.2;font-size:12.5px;letter-spacing:.01em}
+.kt th .hd{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:3px;min-height:46px}
+.kt th .hd i{display:block;width:100%;height:3px;border-radius:2px;margin-bottom:5px}
+.kt th .hd small{font-weight:400;color:var(--mut);font-size:11px}
+.kt th:first-child .hd{align-items:flex-start}
 .kt th:first-child,.kt td:first-child{text-align:left;white-space:nowrap}
-.kt th i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .kt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .kt td.tot,.kt th.tot{font-weight:700;border-left:1px solid var(--line)}
+.kt th.nf,.kt td.nfc{border-left:1px solid var(--line)}
 .kt tr.sum td{font-weight:700;background:var(--soft);border-bottom:2px solid var(--ink)}
 .kt td.up{color:var(--up)}.kt td.dn{color:var(--red)}.kt td.g{color:var(--mut)}
 </style>
@@ -128,7 +133,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>TCMB likidite göstergeleri</h1>
-  <nav class="vtabs" aria-label="Likidite görünümleri"><a href="../likidite/">Net fonlama ve fonlama maliyeti</a><a href="../net-fonlama/">Net fonlama kırılımı</a><a href="../likidite-kopru/" aria-current="page">Likidite köprüsü</a></nav>
+  <nav class="vtabs" aria-label="Likidite görünümleri"><a href="../likidite/">Net fonlama ve fonlama maliyeti</a><a href="../net-fonlama/">Net fonlama kırılımı</a><a href="../likidite-kopru/" aria-current="page">Likidite içeriği</a></nav>
   <div class="tiles">
     <div class="tile"><b id="t1b">Net fonlama (milyar TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b id="t2b">Piyasaya net giren likidite · önceki iş gününe göre</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -202,9 +207,11 @@ function render(){const all=ALL=rows();
 function renderTable(view){const el=$('kt');if(!view.length){el.innerHTML='<tbody><tr><td>Seçili aralıkta veri yok.</td></tr></tbody>';return}
   const s=sumUp(view),A=view[0],B=view[view.length-1],noFx=view.some(r=>r.fx==null);
   const td=v=>`<td class="${cl(v)}">${v==null?'—':sv(v)}</td>`;
-  let h='<thead><tr><th>Tarih</th>'+PARTS.map(([k,n,c])=>`<th><i style="background:var(${c})"></i>${n}${k==='dg'&&noFx?' (döviz dahil)':''}</th>`).join('')+'<th class="tot">Toplam</th><th>Net fonlama</th></tr></thead><tbody>';
-  h+=`<tr class="sum"><td>Seçili dönem · ${view.length} iş günü</td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g">${lv(A.nf0)} → ${lv(B.nf)}</td></tr>`;
-  for(let i=view.length-1;i>=0;i--){const r=view[i];h+=`<tr><td>${df.format(new Date(r.d))}</td>`+PARTS.map(([k])=>td(r[k])).join('')+`<td class="tot ${cl(r.tot)}">${sv(r.tot)}</td><td class="g">${lv(r.nf)}</td></tr>`}
+  const hd=(n,sub,c)=>`<span class="hd">${c?`<i style="background:var(${c})"></i>`:'<i style="background:transparent"></i>'}<span>${n}</span>${sub?`<small>${sub}</small>`:'<small>&nbsp;</small>'}</span>`;
+  const nm=(k,n)=>{const m=/^(.*?) \((.*)\)$/.exec(n);let a=m?m[1]:n,b=m?m[2]:'';if(k==='dg'&&noFx)b='döviz dahil';return [a,b]};
+  let h='<colgroup><col class="c0">'+PARTS.map(()=>'<col class="cn">').join('')+'<col class="cn"><col class="cn"></colgroup><thead><tr><th>'+hd('Tarih','')+'</th>'+PARTS.map(([k,n,c])=>{const [a,b]=nm(k,n);return `<th>${hd(a,b,c)}</th>`}).join('')+'<th class="tot">'+hd('Toplam','net giren likidite')+'</th><th class="nf">'+hd('Net fonlama','düzey')+'</th></tr></thead><tbody>';
+  h+=`<tr class="sum"><td>Seçili dönem · ${view.length} iş günü</td>`+PARTS.map(([k])=>td(s[k])).join('')+`<td class="tot ${cl(s.tot)}">${sv(s.tot)}</td><td class="g nfc">${lv(A.nf0)} → ${lv(B.nf)}</td></tr>`;
+  for(let i=view.length-1;i>=0;i--){const r=view[i];h+=`<tr><td>${df.format(new Date(r.d))}</td>`+PARTS.map(([k])=>td(r[k])).join('')+`<td class="tot ${cl(r.tot)}">${sv(r.tot)}</td><td class="g nfc">${lv(r.nf)}</td></tr>`}
   el.innerHTML=h+'</tbody>'}
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
