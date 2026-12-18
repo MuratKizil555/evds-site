@@ -106,7 +106,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--olive:light-dark(#24527a,#6f9fcb);--kv:light-dark(#9cc0de,#a9c9e4);--p1:light-dark(#e39a3b,#eaa955);--p2:light-dark(#2a7f74,#4fb0a3)}
-.tiles .big{font-size:clamp(28px,3.6vw,40px)}.pie{border-top-color:var(--olive)}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
+.tiles.ic{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles.ic .tile>b{font-size:13px}.tiles.ic .big{font-size:clamp(20px,2.4vw,30px)}.tiles.ic .date{font-size:12px;line-height:1.5}.pie{border-top-color:var(--olive)}
 </style>
 </head>
 <body>
@@ -115,9 +116,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <h1>TCMB'nin DİBS portföyü</h1>
   <p class="sub" id="sub">Analitik bilanço · iç varlıklar · menkul kıymetler · iş günü · milyar TL</p>
   <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-v="p" aria-pressed="true">Portföy</button><button data-v="ic" aria-pressed="false">İçerik</button></div>
-  <div class="tiles">
+  <div class="tiles" id="tiles">
     <div class="tile"><b id="t1b">Portföy</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b id="t2b">Önceki iş gününe göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile" id="t3" style="display:none"><b id="t3b">Toplam</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -360,9 +362,11 @@ function render(){const all=rows();
   const L=all[all.length-1],P=all[all.length-2];
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];
-  if(vw==='ic'){const E=usr&&rB?rB:L,A=usr&&rA&&rA!==rB?rA:P;const pc=x=>E.v?'Pay %'+pf(x/E.v*100):'';const ch=(a,b)=>A?' · '+(usr?'seçili dönemde ':'önceki haftaya göre ')+sv(b-a):'';
-    $('t1b').textContent='Kalan vadesi 1 yıla kadar'+(usr?' · seçili dönem sonu':'');$('k1').textContent=lv(E.k);$('k1').className='big';$('d1').textContent=pc(E.k)+ch(A&&A.k,E.k)+' · '+df.format(new Date(E.d));
-    $('t2b').textContent='Kalan vadesi 1 yıldan uzun'+(usr?' · seçili dönem sonu':'');$('k2').textContent=lv(E.u);$('k2').className='big';$('d2').textContent=pc(E.u)+ch(A&&A.u,E.u)+' · '+df.format(new Date(E.d))}
+  $('t3').style.display=vw==='ic'?'':'none';$('tiles').classList.toggle('ic',vw==='ic');
+  if(vw==='ic'){const E=usr&&rB?rB:L,A=usr&&rA&&rA!==rB?rA:P;const pc=x=>E.v?'Pay %'+pf(x/E.v*100):'';const ch=(a,b)=>A?'<br>'+(usr?'Seçili dönemde ':'Önceki haftaya göre ')+sv(b-a):'';
+    $('t1b').textContent='Kalan vadesi 1 yıla kadar';$('k1').textContent=lv(E.k);$('k1').className='big';$('d1').innerHTML=pc(E.k)+ch(A&&A.k,E.k);
+    $('t2b').textContent='Kalan vadesi 1 yıldan uzun';$('k2').textContent=lv(E.u);$('k2').className='big';$('d2').innerHTML=pc(E.u)+ch(A&&A.u,E.u);
+    {const tt=E.k+E.u,ta=A?A.k+A.u:null;$('t3b').textContent='Toplam';$('k3').textContent=lv(tt);$('d3').innerHTML='Pay %'+pf(100)+(A?'<br>'+(usr?'Seçili dönemde ':'Önceki haftaya göre ')+sv(tt-ta):'')}}
   else if(usr&&rA&&rB&&rA!==rB){const dv=rB.v-rA.v;$('t1b').textContent='Portföy · seçili dönem sonu';$('k1').textContent=lv(rB.v);$('d1').textContent=df.format(new Date(rB.d));
     $('t2b').textContent='Seçili dönemde değişim';$('k2').textContent=sv(dv);$('k2').className='big '+(dv>0?'up':dv<0?'dn':'');$('d2').textContent=df.format(new Date(rA.d))+' → '+df.format(new Date(rB.d))}
   else{$('t1b').textContent='Portföy';$('k1').textContent=lv(L.v);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
@@ -407,7 +411,7 @@ function drawPie(E,W,H){const sl=[['Kalan vadesi 1 yıla kadar',E.k,css('--p1')]
   const lx=narrow?16:cx+r+48,ly0=narrow?cy+r+30:cy-52;let y=ly0;
   for(const [n,val,c] of sl){g+=`<rect x="${lx}" y="${y-10}" width="12" height="12" rx="2" fill="${c}"/><text x="${lx+20}" y="${y}" font-size="13" fill="${css('--ink')}">${n}</text><text x="${lx+20}" y="${y+19}" font-size="16" font-weight="700" fill="${css('--ink')}">${lv(val)} mr TL <tspan font-size="12" font-weight="500" fill="${css('--mut')}">· %${pf(val/T*100)}</tspan></text>`;y+=48}
   g+=`<line x1="${lx}" x2="${lx+260}" y1="${y-20}" y2="${y-20}" stroke="${css('--ink')}" stroke-width="1.2"/><text x="${lx}" y="${y-2}" font-size="13" fill="${css('--ink')}">Piyasa değeri: <tspan font-weight="700">${lv(T)} mr TL</tspan></text>`;
-  if(E.n!=null)g+=`<text x="${lx}" y="${y+16}" font-size="12" fill="${css('--mut')}">Nominal (yazılı) değer: ${lv(E.n)} mr TL</text>`;
+  if(E.n!=null)g+=`<text x="${lx}" y="${y+16}" font-size="12" fill="${css('--mut')}">Nominal değer: ${lv(E.n)} mr TL</text>`;
   g+=`<text x="${lx}" y="${y+33}" font-size="11" fill="${css('--mut')}">${df.format(new Date(E.d))}</text>`;
   svg.innerHTML=g;tip.style.display='none'}
 // Oran = TP.AB.A051 ÷ TP.AB.A01 (A. AKTİF, analitik bilanço toplamı = P. PASİF) × 100, aynı iş günü (kullanıcı isteği 18.12.2026)
@@ -438,7 +442,7 @@ function renderPanel(){const el=$('pie'),all=rows();el.parentNode.classList.togg
   else{A=rA;B=rB;title='Seçili dönemde değişim'}
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak gün yok.</div>`;return}
   if(vw==='ic'){const T=(n,a,b)=>a==null||b==null?'':`<tr><td>${n}</td><td>${lv(a)}</td><td>${lv(b)}</td><td class="${b-a>0?'up':b-a<0?'dn':'fl'}">${sv(b-a)}</td></tr>`;
-    el.innerHTML=`<h3>${title.replace('Günlük','Haftalık')}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 10px"><table><tr class="g"><td></td><td>Açılış</td><td>Son</td><td>Değişim</td></tr>${T('Kalan vade ≤ 1 yıl',A.k,B.k)}${T('Kalan vade > 1 yıl',A.u,B.u)}<tr class="sum"><td>Piyasa değeri</td><td>${lv(A.v)}</td><td>${lv(B.v)}</td><td class="${B.v-A.v>0?'up':B.v-A.v<0?'dn':'fl'}">${sv(B.v-A.v)}</td></tr>${T('Nominal (yazılı) değer',A.n,B.n)}</table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`;return}
+    el.innerHTML=`<h3>${title.replace('Günlük','Haftalık')}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 10px"><table><tr class="g"><td></td><td>Açılış</td><td>Son</td><td>Değişim</td></tr>${T('Kalan vade ≤ 1 yıl',A.k,B.k)}${T('Kalan vade > 1 yıl',A.u,B.u)}<tr class="sum"><td>Piyasa değeri</td><td>${lv(A.v)}</td><td>${lv(B.v)}</td><td class="${B.v-A.v>0?'up':B.v-A.v<0?'dn':'fl'}">${sv(B.v-A.v)}</td></tr>${T('Nominal değer',A.n,B.n)}</table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`;return}
   const dv=B.v-A.v;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>
   <div class="side" style="margin:8px 0 10px"><table><tr><td>Açılış</td><td>${lv(A.v)}</td></tr><tr><td>Son</td><td>${lv(B.v)}</td></tr><tr class="sum"><td>Değişim</td><td class="${dv>0?'up':dv<0?'dn':'fl'}">${sv(dv)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>
