@@ -539,7 +539,12 @@ def main():
 
     # TCMB'nin DİBS portföyü (analitik bilanço A.2Aa1 Menkul Kıymetler, TP.AB.A051, bin TL, iş günü, 2011'den; tcmb-menkul sayfası, kullanıcı isteği 18.12.2026)
     tm = {"stk": series("TP.AB.A051", dt.date(2011, 1, 1), today),
-          "top": series("TP.AB.A01", dt.date(2011, 1, 1), today)}  # A. AKTİF (bilanço toplamı) — oran grafiği
+          "top": series("TP.AB.A01", dt.date(2011, 1, 1), today),  # A. AKTİF (bilanço toplamı) — oran grafiği
+          # İçerik düğmesi: haftalık (Cuma), milyon TL; piyasa değeri = kalan vade ≤1 yıl + >1 yıl
+          "kv": series("TP.DIBSVADE.C3.S121", dt.date(2020, 9, 1), today),
+          "uv": series("TP.DIBSVADE.C4.S121", dt.date(2020, 9, 1), today),
+          "nom": series("TP.DIBSYAZDEG.S121", dt.date(2020, 9, 1), today),
+          "pd": series("TP.DIBSPIYDEG.S121", dt.date(2020, 9, 1), today)}
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "tcmbmenkul.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in tm.items()}}, fo, separators=(",", ":"))
 
