@@ -107,6 +107,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
 .ftl{font-size:14px;font-weight:700;margin:0 0 2px}.ftl:empty{display:none}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
+.chartwrap.one{grid-template-columns:minmax(0,1fr)}.chartwrap.one>#pie{display:none}
 </style>
 </head>
 <body>
@@ -204,7 +205,7 @@ function tiles(){const L=ALL[ALL.length-1];let A,B;if(usr&&view.length){B=view[v
   $('t2b').textContent='Yurt içi yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');$('t3b').textContent='Yurt dışı yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');
   for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);const U3=k==='3'?usdChg(A,B,f):null;if(U3){const u=U3.u;$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL'+(U3&&U3.k?' · ağırlıklı ort. kur '+U3.k.toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4}):''):''}}
 const svg=$('svg'),tip=$('tip');
-function draw(){$('fig').style.minHeight='420px';if(mode==='s'){$('fig2').style.display='none';$('ft2').style.display='none';return drawH()}const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
+function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode==='s');$('fig').style.minHeight='420px';if(mode==='s'){$('fig2').style.display='none';$('ft2').style.display='none';return drawH()}const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),X=i=>m.l+(i+.5)/n*w;
   const pos=o=>o.x.p.reduce((a,x)=>a+Math.max(0,x),0),neg=o=>o.x.p.reduce((a,x)=>a+Math.min(0,x),0);
@@ -237,9 +238,9 @@ function drawH(){const W=svg.clientWidth;if(!W||!view.length){svg.innerHTML='';r
   const B=sel!=null?ALL.find(r=>r.d===sel):view[view.length-1],A=sel!=null?prevOf(B):(usr?open:null);
   const res=G.map((x,j)=>j).slice(0,NR).sort((a,b)=>B.v[b]-B.v[a]);
   // Kurumsal tablo-grafik: sol etiket | çubuk alanı (üstte eksen, ince ızgara) | sağda hizalı sayı sütunları
-  const narrow=W<640,fs=narrow?11:13,lw=narrow?150:200,CW={b:narrow?62:84,d:narrow?104:132},cols=A?['b','d']:['b']; // önceki değer ince çubukta, pay sağ tabloda
-  const right=cols.reduce((a,c)=>a+CW[c],0)+8,bx0=lw+8,bw=Math.max(80,W-bx0-right-16),rh=A?38:30,hh=40,gh=26;
-  const H=hh+gh+res.length*rh+gh+rh+(A?30:10);svg.parentNode.style.minHeight=H+'px';
+  const narrow=W<640,fs=narrow?11:13,lw=narrow?124:200,CW={b:narrow?62:96,d:narrow?104:150,p:narrow?50:72},cols=A?['b','d','p']:['b','p']; // önceki değer ince çubukta; sağ tablo stok görünümünde kaldırıldı (kullanıcı 18.12.2026), pay sütunu burada
+  const right=cols.reduce((a,c)=>a+CW[c],0)+8,bx0=lw+8,bw0=W-bx0-right-16,NB=bw0<48,bw=NB?0:bw0 /* dar ekranda çubuğa yer kalmazsa yalnızca tablo */,rh=A?38:30,hh=40,gh=26;
+  const H=hh+gh+res.length*rh+rh+gh+rh+rh+(A?30:10);svg.parentNode.style.minHeight=H+'px';
   const mx=Math.max(...res.concat([NR]).map(j=>Math.max(B.v[j],A?A.v[j]:0)))||1;const st=niceStep(mx/1e3,narrow?2:5)*1e3,top=Math.ceil(mx/st)*st;
   const X=v=>bx0+Math.max(0,v)/top*bw,ink=css('--ink'),mut=css('--mut'),ln=css('--line'),soft=css('--soft');let s='';
   const colX=k=>W-right+4+cols.slice(0,k+1).reduce((a,c)=>a+CW[c],0),colT={b:df.format(new Date(B.d)),a:A?df.format(new Date(A.d)):'',d:'Değişim',p:'Pay'};
@@ -247,20 +248,25 @@ function drawH(){const W=svg.clientWidth;if(!W||!view.length){svg.innerHTML='';r
   cols.forEach((c,k)=>{s+=`<text x="${colX(k)}" y="16" text-anchor="end" font-size="11" font-weight="600" letter-spacing=".02em" fill="${mut}">${colT[c]}</text>`});
   s+=`<text x="0" y="16" font-size="11" font-weight="600" letter-spacing=".02em" fill="${mut}">milyar TL · yazılı değer</text>`;
   // eksen ve ızgara
-  const sp=st/top*bw;for(let x=0;x<=top+1e-6;x+=st){const px=X(x),lab=false;/* eksen rakamları kaldırıldı (kullanıcı 18.12.2026 tarih başlığının altındaki 6.000'i sordu); değerler sağ sütunda */s+=`<line x1="${px}" x2="${px}" y1="${hh-4}" y2="${H-8}" stroke="${ln}" stroke-width="1"/>`+(lab?`<text x="${px}" y="${hh-10}" text-anchor="middle" font-size="11" fill="${mut}">${(x/1e3).toLocaleString('tr-TR')}</text>`:'')}
+  const sp=st/top*bw;if(!NB)for(let x=0;x<=top+1e-6;x+=st){const px=X(x),lab=false;/* eksen rakamları kaldırıldı (kullanıcı 18.12.2026 tarih başlığının altındaki 6.000'i sordu); değerler sağ sütunda */s+=`<line x1="${px}" x2="${px}" y1="${hh-4}" y2="${H-8}" stroke="${ln}" stroke-width="1"/>`+(lab?`<text x="${px}" y="${hh-10}" text-anchor="middle" font-size="11" fill="${mut}">${(x/1e3).toLocaleString('tr-TR')}</text>`:'')}
   s+=`<line x1="0" x2="${W}" y1="${hh}" y2="${hh}" stroke="${ink}" stroke-width="1.5"/>`;
-  const cell=(c,k,j,y)=>{const b=B.v[j],a=A?A.v[j]:null;let t='',col=ink,w='400';
+  const cell=(c,k,b,a,y,bold)=>{let t='',col=ink,w=bold?'700':'400';
     if(c==='b'){t=fm(b);w='700'}else if(c==='a'){t=fm(a);col=mut}else if(c==='d'){const d=b-a;t=sv(d)+(a?' / '+(d<0?'−':d>0?'+':'')+'%'+p1.format(Math.abs(d/a*100)):'');col=d>0?css('--up'):d<0?css('--red'):mut;w='600'}else t='%'+p1.format(b/B.st*100);
     return `<text x="${colX(k)}" y="${y}" text-anchor="end" font-size="${fs}" font-weight="${w}" fill="${col}" style="font-variant-numeric:tabular-nums">${t}</text>`};
   const row=(j,y)=>{const g=G[j];let r=`<line x1="0" x2="${W}" y1="${y+rh}" y2="${y+rh}" stroke="${ln}"/>`;
     r+=`<rect x="0" y="${y+rh/2-5}" width="3" height="10" fill="${g.c}"/><text x="10" y="${y+rh/2+(A?-1:4)}" font-size="${fs}" fill="${ink}">${g.n}</text>`;
-    const by=A?y+7:y+8;r+=`<rect x="${bx0}" y="${by}" width="${Math.max(1,X(B.v[j])-bx0)}" height="14" fill="${g.c}"/>`;
-    if(A)r+=`<rect x="${bx0}" y="${by+18}" width="${Math.max(1,X(A.v[j])-bx0)}" height="5" fill="${css('--mut')}" opacity=".45"/>`;
-    cols.forEach((c,k)=>{r+=cell(c,k,j,y+rh/2+(A?-1:4))});return r};
+    const by=A?y+7:y+8;if(!NB)r+=`<rect x="${bx0}" y="${by}" width="${Math.max(1,X(B.v[j])-bx0)}" height="14" fill="${g.c}"/>`;
+    if(A&&!NB)r+=`<rect x="${bx0}" y="${by+18}" width="${Math.max(1,X(A.v[j])-bx0)}" height="5" fill="${css('--mut')}" opacity=".45"/>`;
+    cols.forEach((c,k)=>{r+=cell(c,k,B.v[j],A?A.v[j]:null,y+rh/2+(A?-1:4))});return r};
+  // ara toplam satırları (çubuksuz): = Yurt içi yerleşikler, = Toplam DİBS stoku
+  const sum=(nm,b,a,y)=>{let r=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="${soft}"/><line x1="0" x2="${W}" y1="${y+rh}" y2="${y+rh}" stroke="${ink}" stroke-width="1.2"/><text x="10" y="${y+rh/2+4}" font-size="${fs}" font-weight="700" fill="${ink}">${nm}</text>`;
+    cols.forEach((c,k)=>{r+=cell(c,k,b,a,y+rh/2+4,true)});return r};
   const head=(t,y)=>`<text x="0" y="${y+17}" font-size="11" font-weight="700" letter-spacing=".06em" fill="${mut}">${t}</text>`;
   let y=hh;s+=head('YURT İÇİ YERLEŞİKLER',y);y+=gh;for(const j of res){s+=row(j,y);y+=rh}
+  s+=sum('= Yurt içi yerleşikler',B.s1,A?A.s1:null,y);y+=rh;
   s+=head('YURT DIŞI YERLEŞİKLER',y);y+=gh;s+=row(NR,y);y+=rh;
-  if(A)s+=`<rect x="${bx0}" y="${y+8}" width="14" height="8" fill="${ink}"/><text x="${bx0+20}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(B.d))}</text><rect x="${bx0+110}" y="${y+10}" width="14" height="4" fill="${mut}" opacity=".45"/><text x="${bx0+130}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(A.d))}</text>`;
+  s+=sum('= Toplam DİBS stoku',B.st,A?A.st:null,y);y+=rh;
+  if(A&&!NB)s+=`<rect x="${bx0}" y="${y+8}" width="14" height="8" fill="${ink}"/><text x="${bx0+20}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(B.d))}</text><rect x="${bx0+110}" y="${y+10}" width="14" height="4" fill="${mut}" opacity=".45"/><text x="${bx0+130}" y="${y+16}" font-size="11" fill="${mut}">${df.format(new Date(A.d))}</text>`;
   svg.innerHTML=s}
 // Haftalık değişimde altta ayrı grafik (kullanıcı isteği 18.12.2026): toplam DİBS stokundaki haftalık değişim, sıfıra göre simetrik eksen, çizgi
 function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H){svg2.innerHTML='';return null}
