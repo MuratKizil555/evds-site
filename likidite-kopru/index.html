@@ -198,7 +198,7 @@ function render(){const all=ALL=rows();
     $('t2b').textContent='Seçili dönemde piyasaya net giren likidite';$('k2').textContent=sv(s.tot);$('k2').className='big '+cl(s.tot);$('d2').textContent=df.format(new Date(rA.d))+' – '+df.format(new Date(rB.d))}
   else{$('t1b').textContent='Net fonlama (milyar TL)';$('k1').textContent=lv(L.nf);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
     $('t2b').textContent='Piyasaya net giren likidite · önceki iş gününe göre';$('k2').textContent=sv(L.tot);$('k2').className='big '+cl(L.tot);$('d2').textContent=df.format(new Date(L.d))}
-  $('rng').textContent='milyar TL · Toplam = piyasaya net giren likidite (artı = girdi) · Kaynak: EVDS, LBMA'}
+  $('rng').textContent='milyar TL · Toplam = piyasaya net giren likidite (artı = girdi) · Kaynak: EVDS'}
 function renderTable(view){const el=$('kt');if(!view.length){el.innerHTML='<tbody><tr><td>Seçili aralıkta veri yok.</td></tr></tbody>';return}
   const s=sumUp(view),A=view[0],B=view[view.length-1],noFx=view.some(r=>r.fx==null);
   const td=v=>`<td class="${cl(v)}">${v==null?'—':sv(v)}</td>`;
