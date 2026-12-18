@@ -7,6 +7,26 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "data", "epias.json")
 PUB = "https://muratkizil555.github.io/evds-site/data/epias.json"
 
 
+def rows_of(x):
+    """eptr2 yanıtı: pandas varsa DataFrame, yoksa sözlük (items listesi)."""
+    if x is None:
+        return []
+    if hasattr(x, "to_dict"):
+        return x.to_dict("records")
+    if isinstance(x, list):
+        return x
+    if isinstance(x, dict):
+        for k in ("items", "body"):
+            v = x.get(k)
+            if isinstance(v, list):
+                return v
+            if isinstance(v, dict):
+                r = rows_of(v)
+                if r:
+                    return r
+    return []
+
+
 def main():
     user, pw = os.environ.get("EPIAS_USER"), os.environ.get("EPIAS_PASS")
     if not user or not pw:
@@ -31,18 +51,27 @@ def main():
                 df = e.call(call, start_date=d0.isoformat(), end_date=d1.isoformat())
             except Exception as ex:
                 print(f"EPİAŞ {call} {d0}–{d1} hata:", ex); d0 = d1 + dt.timedelta(days=1); continue
-            if df is None or len(df) == 0:
+            rows = rows_of(df)
+            if not rows:
+                print(f"EPİAŞ {call} {d0}–{d1}: satır yok; yanıt anahtarları:", list(df.keys())[:10] if isinstance(df, dict) else type(df))
                 d0 = d1 + dt.timedelta(days=1); continue
             if d0 == start:
-                print(f"EPİAŞ {call} sütunlar:", list(df.columns))
-            df["gun"] = df["date"].astype(str).str[:10]
-            num = [c for c in df.columns if c not in ("date", "gun", "time", "hour") and str(df[c].dtype) != "object"]
-            agg = df.groupby("gun")[num].sum()
-            cnt = df.groupby("gun").size()
-            for g, row in agg.iterrows():
+                print(f"EPİAŞ {call} alanlar:", list(rows[0].keys()))
+            agg, cnt = {}, {}
+            for r in rows:
+                g = str(r.get("date", ""))[:10]
+                if not g:
+                    continue
+                cnt[g] = cnt.get(g, 0) + 1
+                a = agg.setdefault(g, {})
+                for c, v in r.items():
+                    if c in ("date", "time", "hour") or isinstance(v, bool) or not isinstance(v, (int, float)):
+                        continue
+                    a[c] = a.get(c, 0.0) + float(v)
+            for g, a in agg.items():
                 rec = daily.setdefault(g, {})
-                rec[key] = {c: round(float(row[c]), 2) for c in num}
-                rec[key + "_saat"] = int(cnt[g])
+                rec[key] = {c: round(v, 2) for c, v in a.items()}
+                rec[key + "_saat"] = cnt[g]
             d0 = d1 + dt.timedelta(days=1)
     keep = sorted(daily)[-120:]
     daily = {k: daily[k] for k in keep}
