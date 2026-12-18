@@ -25,6 +25,7 @@
     { id: 'odemeler-ayrintili', title: 'Ayrıntılı Sunum', href: '../odemeler-ayrintili/', sub: true },
     { id: 'yurtdisi-borclanma', title: 'Yurtdışı Borçlanma', href: '../yurtdisi-borclanma/', sub: true },
     { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: '../menkul/' },
+    { id: 'dibs', title: 'DİBS', href: '../dibs/', sub: true },
     { id: 'kamu', title: 'Kamu', href: '../kamu/' },
     { id: 'kamu-mevduat', title: 'Mevduat', href: '../kamu-mevduat/', sub: true },
     { id: 'enerji', title: 'Enerji', href: '../enerji/' },

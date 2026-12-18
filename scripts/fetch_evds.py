@@ -520,5 +520,22 @@ def main():
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "carry.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in cr.items()}}, fo, separators=(",", ":"))
 
+    # DİBS elinde tutanlar (bie_dibsyazdeg, yazılı değer, milyon TL, haftalık Cuma, 11.09.2020'den; dibs sayfası, kullanıcı isteği 18.12.2026)
+    dc = ["S11", "S12", "S13", "S14", "S15", "S121", "S122", "S1234", "S129", "S1", "S2", "ST"]
+    db = {f"TP.DIBSYAZDEG.{k}": series(f"TP.DIBSYAZDEG.{k}", dt.date(2020, 9, 1), today, chunk_years=15) for k in dc}
+    S = lambda k: db[f"TP.DIBSYAZDEG.{k}"]
+    if not S("S1"):
+        raise RuntimeError("DİBS S1 boş geldi")
+    for d in S("ST"):
+        if all(d in S(k) for k in ("S1", "S2", "S11", "S12", "S13", "S14", "S15")):
+            if abs(S("S1")[d] - S("S11")[d] - S("S12")[d] - S("S13")[d] - S("S14")[d] - S("S15")[d]) > 2:
+                raise RuntimeError(f"DİBS denkliği S1 = S11+S12+S13+S14+S15 tutmuyor {d}")
+            if abs(S("ST")[d] - S("S1")[d] - S("S2")[d]) > 2:
+                raise RuntimeError(f"DİBS denkliği ST = S1+S2 tutmuyor {d}")
+    d = max(S("S1"))
+    print(f"DİBS: son {d}, yerleşik {S('S1')[d]}, yurt dışı {S('S2').get(d)}, toplam {S('ST').get(d)}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "dibs.json"), "w", encoding="utf-8") as fo:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in db.items()}}, fo, separators=(",", ":"))
+
 if __name__ == "__main__":
     main()
