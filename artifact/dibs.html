@@ -106,6 +106,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
 .ftl{font-size:14px;font-weight:700;margin:0 0 2px}.ftl:empty{display:none}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
 </style>
 </head>
 <body>
@@ -419,7 +420,7 @@ function panel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>DİBS</h3>
   if(!A||!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Önceki hafta verisi yok.</div>`;return}
   const row=(nm,c,a,b,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${c?`<span class="k" style="background:${c}"></span>`:''}${nm}</td><td>${fm(b)}</td><td class="${cl(b-a)}">${sv(b-a)}</td><td>%${p1.format(b/B.st*100)}</td></tr>`;
   let t=G.slice(0,NR).map((x,j)=>row(x.n,x.c,A.v[j],B.v[j])).join('');
-  t+=row('<b>Yurt içi yerleşikler</b>',null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2)+row('<b>Toplam DİBS stoku</b>',null,A.st,B.st,'sum');
+  t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 7 kalem)</span>',null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · milyar TL</div><table style="margin-top:8px"><tr><th></th><th>Stok</th><th>Değişim</th><th>Pay</th></tr>${t}</table>`}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
