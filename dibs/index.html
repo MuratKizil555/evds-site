@@ -203,7 +203,7 @@ function tiles(){const L=ALL[ALL.length-1];let A,B;if(usr&&view.length){B=view[v
   $('t2b').textContent='Yurt içi yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');$('t3b').textContent='Yurt dışı yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');
   for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);const U3=k==='3'?usdChg(A,B,f):null;if(U3){const u=U3.u;$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL'+(U3&&U3.k?' · ağırlıklı ort. kur '+U3.k.toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4}):''):''}}
 const svg=$('svg'),tip=$('tip');
-function draw(){const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
+function draw(){$('fig').style.minHeight='420px';if(mode==='s'){$('fig2').style.display='none';$('ft2').style.display='none';return drawH()}const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),X=i=>m.l+(i+.5)/n*w;
   const pos=o=>o.x.p.reduce((a,x)=>a+Math.max(0,x),0),neg=o=>o.x.p.reduce((a,x)=>a+Math.min(0,x),0);
@@ -230,6 +230,23 @@ function draw(){const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft
   hov.addEventListener('mouseleave',()=>{hide1();if(P2)P2.hide()});
   hov.addEventListener('click',e=>{const o=v[near(e)];sel=sel===o.r.d?null:o.r.d;panel();draw()});
   if(P2)P2.peer={show:i=>{const bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible')},hide:hide1}}
+// Stok görünümü: yatay çubuklar (kullanıcı önerisi 18.12.2026 "stok bölümünde grafiği yatay yapsak; son durumu göster, tarih seçildiğinde her bölümün altında önceki hali olur").
+// Kalın çubuk = dönem sonu (tarih seçilmediyse son hafta); tarih seçildiyse altında ince soluk çubuk = açılış (başlangıçtan önceki Cuma) ve yanında değişim.
+function drawH(){const W=svg.clientWidth;if(!W||!view.length){svg.innerHTML='';return}
+  const B=sel!=null?ALL.find(r=>r.d===sel):view[view.length-1],A=sel!=null?prevOf(B):(usr?open:null);
+  const idx=G.map((x,j)=>j).slice(0,NR).sort((a,b)=>B.v[b]-B.v[a]).concat([NR]);
+  const narrow=W<560,lw=narrow?120:200,vw=narrow?92:150,bw=W-lw-vw-12,rh=A?50:34,top=26,H=top+idx.length*rh+(A?26:14)+10;
+  svg.parentNode.style.minHeight=H+'px';
+  const mx=Math.max(...idx.map(j=>Math.max(B.v[j],A?A.v[j]:0)))||1,X=v=>lw+Math.max(0,v)/mx*bw;let s='';
+  s+=`<text x="${lw}" y="14" font-size="12" fill="${css('--mut')}">${A?`Kalın: ${df.format(new Date(B.d))} · ince: ${df.format(new Date(A.d))}`:df.format(new Date(B.d))+' haftası'} · milyar TL</text>`;
+  idx.forEach((j,k)=>{let y=top+k*rh+(j===NR?10:0);const g=G[j];if(j===NR)s+=`<line x1="0" x2="${W}" y1="${y-6}" y2="${y-6}" stroke="${css('--line')}"/>`;
+    s+=`<text x="${lw-10}" y="${y+15}" text-anchor="end" font-size="${narrow?12:14}" fill="${css('--ink')}">${g.n}</text>`;
+    s+=`<rect x="${lw}" y="${y+2}" width="${Math.max(1,X(B.v[j])-lw)}" height="20" fill="${g.c}"/>`;
+    s+=`<text x="${X(B.v[j])+6}" y="${y+17}" font-size="13" font-weight="700" fill="${css('--ink')}">${fm(B.v[j])}</text>`;
+    if(A){const d=B.v[j]-A.v[j];s+=`<rect x="${lw}" y="${y+26}" width="${Math.max(1,X(A.v[j])-lw)}" height="9" fill="${g.c}" opacity=".35"/>`;
+      s+=`<text x="${X(A.v[j])+6}" y="${y+35}" font-size="11" fill="${css('--mut')}">${fm(A.v[j])}</text>`;
+      const tx=Math.max(X(B.v[j]),X(A.v[j]))+(narrow?52:64);s+=`<text x="${Math.min(tx,W-4)}" y="${y+17}" font-size="12" font-weight="600" text-anchor="${tx>W-4?'end':'start'}" fill="${d>0?css('--up'):d<0?css('--red'):css('--mut')}">${sv(d)}</text>`}});
+  svg.innerHTML=s}
 // Haftalık değişimde altta ayrı grafik (kullanıcı isteği 18.12.2026): toplam DİBS stokundaki haftalık değişim, sıfıra göre simetrik eksen, çizgi
 function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H){svg2.innerHTML='';return null}
   const m={l:m0.l,r:m0.r,t:12,b:28},h=H-m.t-m.b;let M=Math.max(1,...v.map(o=>Math.abs(o.x.t)));const st=niceStep(M/1e3,3)*1e3;M=Math.ceil(M*1.06/st)*st;
