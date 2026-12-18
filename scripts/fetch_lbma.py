@@ -88,7 +88,7 @@ def main():
     if not ok:
         print("LBMA UYARI: güncel fiyat alınamadı; seed + önceki yayınla devam (son günler BİST ile geçici).")
     last = max(data["am"]) if data["am"] else None
-    data["updated"] = dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    data["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data["last_am"] = last
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
