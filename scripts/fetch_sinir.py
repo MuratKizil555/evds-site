@@ -94,6 +94,13 @@ def main():
     with open("data/sinir.json", "w") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
                    "daily": dict(sorted(daily.items()))}, f, separators=(",", ":"))
+    # Artifact'e gömmek için veriyi log'a da yaz (Pages artifact'i buluttan indirilemiyor):
+    # satırlar "SINIRB64 <parça>"; birleştirip base64 → gzip → JSON
+    import base64, gzip
+    raw = json.dumps({"updated": dt.datetime.utcnow().isoformat() + "Z", "daily": dict(sorted(daily.items()))}, separators=(",", ":")).encode()
+    b64 = base64.b64encode(gzip.compress(raw, 9)).decode()
+    for i in range(0, len(b64), 4000):
+        print("SINIRB64", b64[i:i + 4000])
     last = max(daily)
     print(f"SINIR güncellenen gün: {new}, toplam {len(daily)}, son gün {last} {daily[last]}")
 
