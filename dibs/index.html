@@ -306,8 +306,8 @@ function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#pres
   const f=Math.max(d.getTime(),MIN);sel=null;if(u)usr=true;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);render()}
 // Aynı hazır düğmeye ikinci kez tıklanınca seçim kalkar: yalnızca son durum (kullanıcı isteği 18.12.2026)
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{if(usr&&preset===b.dataset.y){usr=false;sel=null;b.setAttribute('aria-pressed','false');render();return}setPreset(b.dataset.y,true)});
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1))return;preset=null;usr=true;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
-$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;const F=Math.min(f,t),T2=Math.max(f,t);if(usr&&range.from===F&&range.to===T2)return;preset=null;usr=true;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:F,to:T2};render()}
+let inT=0;for(const id of ['from','to']){const e=$(id);e.addEventListener('change',onInput);e.addEventListener('blur',onInput);e.addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(onInput,300)})}
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
