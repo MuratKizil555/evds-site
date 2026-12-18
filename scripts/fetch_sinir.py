@@ -49,7 +49,7 @@ def main():
     today = dt.datetime.utcnow() + dt.timedelta(hours=3)
     wins = []
     if len(daily) < 3900:  # geçmiş eksik: 2016'dan yıllık parçalarla doldur
-        wins += [(f"{y}-01-01", f"{y}-12-31") for y in range(2016, today.year)]
+        wins += [(f"{y}-01-01", f"{y}-12-31") for y in range(2016, today.year + 1)]
     wins.append(((today - dt.timedelta(days=60)).date().isoformat(), today.date().isoformat()))
     hours = {}  # (ülke, unix) -> (GW, saat) — pencereler çakışırsa çift sayılmaz
     for (s, e) in wins:
