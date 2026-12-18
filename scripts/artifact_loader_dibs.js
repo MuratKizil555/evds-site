@@ -13,3 +13,7 @@ function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('
         status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
         if(first&&!pending.size){first=false;setPreset(preset??'ytd')}else if(!first)render()}
       else if(ev.type==='error'){pending.delete(c);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}})();
+// USD/TRY (TCMB döviz alış, iş günü) — DİBS değişimlerinin dolar karşılığı için, 2 yıllık parçalarla 2020-08'den
+(async()=>{let mcp=null;try{mcp=await window.claude.use('mcp')}catch(e){}if(!mcp)return;
+  const y0=2020,y1=today.getUTCFullYear();for(let y=y0;y<=y1;y+=2){const a=y===y0?'2020-08-01':y+'-01-01',b=Math.min(y+1,y1)+'-12-31';
+    mcp.watchTool(SERVER,TOOL,{series_code:'TP.DK.USD.A.YTL',start_date:a,end_date:b,full_data:true},ev=>{if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))KUR.set(d,v);KS=null;if(!first)render()}})}})();

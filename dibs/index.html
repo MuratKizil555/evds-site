@@ -150,6 +150,11 @@ const C=['TP.DIBSYAZDEG.S11','TP.DIBSYAZDEG.S12','TP.DIBSYAZDEG.S13','TP.DIBSYAZ
 const NS={};for(const k of C)NS[k]=k;
 const data={};for(const c in NS)data[c]=new Map();
 const g=(d,s)=>data['TP.DIBSYAZDEG.'+s].get(d);
+// USD karşılığı (kullanıcı isteği 18.12.2026): her haftanın değişimi o haftanın ortalama kuruyla dolara çevrilip toplanır
+// $$\text{USD karşılığı} = \sum_k \frac{\Delta S2_k}{\overline{\text{USD/TRY}}_k}$$ — haftalık ortalama kur = (önceki Cuma, Cuma] aralığındaki TCMB döviz alış kurlarının ortalaması
+// (TP.DK.USD.A.YTL); böylece dönemin kuru, değişimlerin gerçekleştiği haftalara göre ağırlıklanmış olur.
+const KUR=new Map();let KS=null;
+function wkRate(d){if(!KS)KS=[...KUR.keys()].sort((a,b)=>a-b);let s=0,n=0;for(const t of KS){if(t>d)break;if(t>d-7*864e5){s+=KUR.get(t);n++}}return n?s/n:null}
 // Gruplar (Claude'un sade gösterim önerisi; sıralama yığında aşağıdan yukarıya)
 const G=[
  {n:'Bankalar',c:'#1d3f72',f:d=>g(d,'S122')},
@@ -174,7 +179,8 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 let ALL=[];
 function build(){const out=[];for(const d of [...data['TP.DIBSYAZDEG.S1'].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;if(C.some(c=>data[c].get(d)==null))continue;
-  out.push({d,v:G.map(x=>x.f(d)),s1:g(d,'S1'),s2:g(d,'S2'),st:g(d,'ST')})}ALL=out}
+  out.push({d,v:G.map(x=>x.f(d)),s1:g(d,'S1'),s2:g(d,'S2'),st:g(d,'ST'),k:wkRate(d)})}ALL=out}
+function usdChg(A,B,f){if(!A||!B)return null;let t=0;for(let i=ALL.indexOf(A)+1;i<=ALL.indexOf(B);i++){const r=ALL[i];if(!r.k)return null;t+=(r[f]-ALL[i-1][f])/r.k}return t}
 function refBefore(t){let a=null;for(const r of ALL){if(r.d<t)a=r;else break}return a}
 function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 // Her satır için gösterilen değerler: stok, haftalık değişim (önceki Cuma'ya göre) ya da kümülatif değişim (açılışa göre)
@@ -190,7 +196,7 @@ function render(){build();
 function tiles(){const L=ALL[ALL.length-1];let A,B;if(usr&&view.length){B=view[view.length-1];A=open}else{B=L;A=prevOf(L)}
   const per=usr&&view.length;$('t1b').textContent='Yurt içi yerleşikler · DİBS stoku'+(per?' · dönem sonu':'');$('k1').textContent=fm(B.s1);$('k1').className='big';$('d1').textContent=df.format(new Date(B.d))+' · milyar TL';
   $('t2b').textContent='Yurt içi yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');$('t3b').textContent='Yurt dışı yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');
-  for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL':''}}
+  for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);if(k==='3'){const u=usdChg(A,B,f);if(u!=null)$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL':''}}
 const svg=$('svg'),tip=$('tip');
 function draw(){const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
@@ -242,6 +248,7 @@ function status(t,err){const s=$('status');s.textContent=t;s.className='status'+
     const r=await fetch('../data/dibs.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
     for(const c in NS)for(const [d,v] of (j.series[c]||[]))data[c].set(P(d),v);
+    try{const rk=await fetch('../data/kur.json',{cache:'no-cache'});if(rk.ok){const jk=await rk.json();for(const [d,v] of (jk.series.usd||[]))if(d>='2020-08-01')KUR.set(P(d),v);KS=null}}catch(e){}
     status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
     setPreset('ytd');
   }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
