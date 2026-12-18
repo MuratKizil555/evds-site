@@ -89,14 +89,14 @@ def fetch(code, start, end):
     last_err = None
     for base in BASES:
         req = urllib.request.Request(base + q, headers={"key": KEY, "User-Agent": "evds-site"})
-        for attempt in range(3):
+        for attempt in range(5):  # EVDS zaman zaman TLS el sıkışmasında takılıyor (18.12.2026): 5 deneme, artan bekleme
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
                     body = r.read().decode("utf-8")
                 return json.loads(body).get("items", [])
             except Exception as e:  # noqa: BLE001
                 last_err = e
-                time.sleep(2 * (attempt + 1))
+                time.sleep((5, 15, 30, 60, 90)[attempt])
     raise RuntimeError(f"{code} alınamadı: {last_err}")
 
 
