@@ -105,7 +105,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
-:root{--olive:light-dark(#8a4b2b,#c98b62);--kv:light-dark(#d9a77f,#e0b48e)}
+:root{--olive:light-dark(#24527a,#6f9fcb);--kv:light-dark(#9cc0de,#a9c9e4)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}.pie{border-top-color:var(--olive)}
 </style>
 </head>
@@ -371,6 +371,8 @@ function render(){const all=rows();
   $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
+  {const mh=vw==='ic'&&W<560?'560px':'380px';if($('fig').style.minHeight!==mh){$('fig').style.minHeight=mh;return}}
+  if(vw==='ic'){drawPie(v[v.length-1],W,H);return}
   const narrow=W<520,m={l:narrow?34:48,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,22),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   let ymax=Math.max(0,...v.map(r=>r.v)),ymin=0;if(!ymax)ymax=1e6;ymax*=1.08;
@@ -395,6 +397,19 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw(cur)});
   P1={show:b=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible')},hide:()=>hx.setAttribute('visibility','hidden')};
   P2=vw==='ic'?null:draw2(v,X,m,w);P2&&(P2.click=b=>{if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw(cur)})}
+// İçerik pasta grafiği (kullanıcı isteği 18.12.2026): dönem sonu (seçim yoksa son hafta) kalan vadeye göre dağılım
+function drawPie(E,W,H){const sl=[['Kalan vadesi 1 yıla kadar',E.k,css('--kv')],['Kalan vadesi 1 yıldan uzun',E.u,css('--olive')]];const T=E.k+E.u;if(!T){svg.innerHTML='';return}
+  const narrow=W<560,r=Math.min(H*.42,narrow?W*.3:W*.2),cx=narrow?W/2:Math.max(r+20,W*.28),cy=narrow?r+14:H/2;let a=-Math.PI/2,g='';
+  for(const [n,val,c] of sl){if(val<=0)continue;const f=val/T,b=a+f*2*Math.PI;const lg=f>.5?1:0;
+    const x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a),x2=cx+r*Math.cos(b),y2=cy+r*Math.sin(b);
+    g+=f>=.9999?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${css('--bg')}" stroke-width="2"><title>${n}</title></circle>`:`<path d="M${cx},${cy}L${x1},${y1}A${r},${r} 0 ${lg} 1 ${x2},${y2}Z" fill="${c}" stroke="${css('--bg')}" stroke-width="2"><title>${n}: ${lv(val)} mr TL</title></path>`;
+    const m=(a+b)/2,lx=cx+r*.62*Math.cos(m),ly=cy+r*.62*Math.sin(m);if(f>.04)g+=`<text x="${lx}" y="${ly+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${c===css('--olive')?'#fff':css('--ink')}">%${pf(f*100)}</text>`;a=b}
+  const lx=narrow?16:cx+r+48,ly0=narrow?cy+r+34:cy-62;let y=ly0;
+  for(const [n,val,c] of sl){g+=`<rect x="${lx}" y="${y-12}" width="14" height="14" rx="2" fill="${c}"/><text x="${lx+22}" y="${y}" font-size="15" fill="${css('--ink')}">${n}</text><text x="${lx+22}" y="${y+22}" font-size="20" font-weight="700" fill="${css('--ink')}">${lv(val)} mr TL <tspan font-size="14" font-weight="500" fill="${css('--mut')}">· %${pf(val/T*100)}</tspan></text>`;y+=58}
+  g+=`<line x1="${lx}" x2="${lx+300}" y1="${y-24}" y2="${y-24}" stroke="${css('--ink')}" stroke-width="1.5"/><text x="${lx}" y="${y-2}" font-size="15" fill="${css('--ink')}">Piyasa değeri: <tspan font-weight="700">${lv(T)} mr TL</tspan></text>`;
+  if(E.n!=null)g+=`<text x="${lx}" y="${y+20}" font-size="14" fill="${css('--mut')}">Nominal (yazılı) değer: ${lv(E.n)} mr TL</text>`;
+  g+=`<text x="${lx}" y="${y+42}" font-size="13" fill="${css('--mut')}">${df.format(new Date(E.d))}</text>`;
+  svg.innerHTML=g;tip.style.display='none'}
 // Oran = TP.AB.A051 ÷ TP.AB.A01 (A. AKTİF, analitik bilanço toplamı = P. PASİF) × 100, aynı iş günü (kullanıcı isteği 18.12.2026)
 let P1=null,P2=null;
 function draw2(v,X,m0,w){const sv2=$('svg2'),tp=$('tip2');const W=sv2.clientWidth,H=sv2.clientHeight;if(!W||!H){sv2.innerHTML='';return null}
@@ -440,7 +455,7 @@ function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').valu
 let inT=0;for(const id of ['from','to']){const e=$(id);e.addEventListener('change',onInput);e.addEventListener('blur',onInput);e.addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(onInput,300)})}
 function setView(nv){vw=nv;MIN=nv==='ic'?MINI:MINP;for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.v===nv));
   $('r2').style.display=nv==='ic'?'none':'';$('sub').textContent=nv==='ic'?'Kalan vadeye göre · piyasa değeri · haftalık (Cuma) · milyar TL':'Analitik bilanço · iç varlıklar · menkul kıymetler · iş günü · milyar TL';
-  $('leg').innerHTML=nv==='ic'?'<span><i style="background:var(--kv)"></i>Kalan vadesi 1 yıla kadar</span><span><i style="background:var(--olive)"></i>Kalan vadesi 1 yıldan uzun</span>':'<span><i style="background:var(--olive)"></i>TCMB\'nin elindeki menkul kıymetler (DİBS)</span>';
+  $('leg').innerHTML=nv==='ic'?'':'<span><i style="background:var(--olive)"></i>TCMB\'nin elindeki menkul kıymetler (DİBS)</span>';
   $('from').min=iso(MIN);$('to').min=iso(MIN);selOff=true;sel=null;
   if(preset){const u=usr;setPreset(preset);usr=u;if(!u){for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');render()}}else{if(range.from!=null&&range.from<MIN)range.from=MIN;ensure(range.from??MIN);render()}}
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{if(b.dataset.v!==vw)setView(b.dataset.v)});
