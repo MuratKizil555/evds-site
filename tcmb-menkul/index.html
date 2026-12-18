@@ -196,7 +196,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    if(vw==='ic')tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Piyasa değeri: <b>${lv(b.v)}</b> mr TL<br>Kalan vade ≤ 1 yıl: ${lv(b.k)} (%${pf(b.k/b.v*100)})<br>Kalan vade > 1 yıl: ${lv(b.u)} (%${pf(b.u/b.v*100)})`;else
+    if(vw==='ic')tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Piyasa değeri: <b>${lv(b.v)}</b> mr TL<br>Kalan vade ≤ 1 yıl: ${lv(b.k)} (%${pf(b.k/b.v*100)})<br>Kalan vade > 1 yıl: ${lv(b.u)} (%${pf(b.u/b.v*100)})${b.n!=null?'<br>Nominal: '+lv(b.n)+' mr TL':''}`;else
     tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Portföy: <b>${lv(b.v)}</b> mr TL<br>Önceki iş gününe göre: ${sv(b.dv)} mr TL${b.r!=null?'<br>Bilançoya oranı: %'+pf(b.r):''}`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px';P2&&P2.show(b)});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');P2&&P2.hide()});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw(cur)});
@@ -212,7 +212,8 @@ function drawPie(E,W,H){const sl=[['Kalan vadesi 1 yıla kadar',E.k,css('--p1')]
   const lx=narrow?16:cx+r+48,ly0=narrow?cy+r+30:cy-52;let y=ly0;
   for(const [n,val,c] of sl){g+=`<rect x="${lx}" y="${y-10}" width="12" height="12" rx="2" fill="${c}"/><text x="${lx+20}" y="${y}" font-size="13" fill="${css('--ink')}">${n}</text><text x="${lx+20}" y="${y+19}" font-size="16" font-weight="700" fill="${css('--ink')}">${lv(val)} mr TL <tspan font-size="12" font-weight="500" fill="${css('--mut')}">· %${pf(val/T*100)}</tspan></text>`;y+=48}
   g+=`<line x1="${lx}" x2="${lx+260}" y1="${y-20}" y2="${y-20}" stroke="${css('--ink')}" stroke-width="1.2"/><text x="${lx}" y="${y-2}" font-size="13" fill="${css('--ink')}">Piyasa değeri: <tspan font-weight="700">${lv(T)} mr TL</tspan></text>`;
-  g+=`<text x="${lx}" y="${y+16}" font-size="11" fill="${css('--mut')}">${df.format(new Date(E.d))}</text>`;
+  if(E.n!=null)g+=`<text x="${lx}" y="${y+16}" font-size="12" fill="${css('--mut')}">Nominal değer: ${lv(E.n)} mr TL</text>`;
+  g+=`<text x="${lx}" y="${y+33}" font-size="11" fill="${css('--mut')}">${df.format(new Date(E.d))}</text>`;
   svg.innerHTML=g;tip.style.display='none'}
 // Oran = TP.AB.A051 ÷ TP.AB.A01 (A. AKTİF, analitik bilanço toplamı = P. PASİF) × 100, aynı iş günü (kullanıcı isteği 18.12.2026)
 let P1=null,P2=null;
@@ -242,7 +243,7 @@ function renderPanel(){const el=$('pie'),all=rows();el.parentNode.classList.togg
   else{A=rA;B=rB;title='Seçili dönemde değişim'}
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak gün yok.</div>`;return}
   if(vw==='ic'){const T=(n,a,b)=>a==null||b==null?'':`<tr><td>${n}</td><td>${lv(a)}</td><td>${lv(b)}</td><td class="${b-a>0?'up':b-a<0?'dn':'fl'}">${sv(b-a)}</td></tr>`;
-    el.innerHTML=`<h3>${title.replace('Günlük','Haftalık')}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 10px"><table><tr class="g"><td></td><td>Açılış</td><td>Son</td><td>Değişim</td></tr>${T('Kalan vade ≤ 1 yıl',A.k,B.k)}${T('Kalan vade > 1 yıl',A.u,B.u)}<tr class="sum"><td>Piyasa değeri</td><td>${lv(A.v)}</td><td>${lv(B.v)}</td><td class="${B.v-A.v>0?'up':B.v-A.v<0?'dn':'fl'}">${sv(B.v-A.v)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`;return}
+    el.innerHTML=`<h3>${title.replace('Günlük','Haftalık')}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div><div class="side" style="margin:8px 0 10px"><table><tr class="g"><td></td><td>Açılış</td><td>Son</td><td>Değişim</td></tr>${T('Kalan vade ≤ 1 yıl',A.k,B.k)}${T('Kalan vade > 1 yıl',A.u,B.u)}<tr class="sum"><td>Piyasa değeri</td><td>${lv(A.v)}</td><td>${lv(B.v)}</td><td class="${B.v-A.v>0?'up':B.v-A.v<0?'dn':'fl'}">${sv(B.v-A.v)}</td></tr>${T('Nominal değer',A.n,B.n)}</table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`;return}
   const dv=B.v-A.v;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))}</div>
   <div class="side" style="margin:8px 0 10px"><table><tr><td>Açılış</td><td>${lv(A.v)}</td></tr><tr><td>Son</td><td>${lv(B.v)}</td></tr><tr class="sum"><td>Değişim</td><td class="${dv>0?'up':dv<0?'dn':'fl'}">${sv(dv)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>
