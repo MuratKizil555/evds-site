@@ -130,7 +130,7 @@ header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48
     </div>
   </div>
   <div class="legend" id="legend"></div>
-  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="DİBS elinde tutanlar"></svg><div class="tip" id="tip"></div></div></div><aside class="pie" id="pie" aria-live="polite"><h3>DİBS</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="DİBS elinde tutanlar"></svg><div class="tip" id="tip"></div></div><div class="ftl" id="ft2" style="margin-top:14px;display:none">Toplam DİBS stokundaki haftalık değişim · milyar TL</div><div class="fig" id="fig2" style="min-height:280px;display:none"><svg id="svg2" role="img" aria-label="Toplam stoktaki haftalık değişim"></svg><div class="tip" id="tip2"></div></div></div><aside class="pie" id="pie" aria-live="polite"><h3>DİBS</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -389,7 +389,7 @@ function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 // Her satır için gösterilen değerler: stok, haftalık değişim (önceki Cuma'ya göre) ya da kümülatif değişim (açılışa göre)
 function vals(r){if(mode==='s')return {p:r.v,t:r.st};const b=mode==='c'?prevOf(r):open;if(!b)return null;return {p:r.v.map((x,i)=>x-b.v[i]),t:r.st-b.st}}
 function render(){build();
-  $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode!=='s'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
+  $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
   const L=ALL[ALL.length-1];const from=range.from??MIN,to=range.to??L.d;
   view=ALL.filter(r=>r.d>=from&&r.d<=to);open=refBefore(from)||view[0];
@@ -401,11 +401,11 @@ function tiles(){const L=ALL[ALL.length-1];let A,B;if(usr&&view.length){B=view[v
   $('t2b').textContent='Yurt içi yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');$('t3b').textContent='Yurt dışı yerleşikler · '+(per?'seçili dönemde değişim':'önceki haftaya göre');
   for(const [k,f] of [['2','s1'],['3','s2']]){const v=A?B[f]-A[f]:null;$('k'+k).textContent=sv(v);const U3=k==='3'?usdChg(A,B,f):null;if(U3){const u=U3.u;$('k3').insertAdjacentHTML('beforeend',` <small>(${u<0?'−':u>0?'+':''}${new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(u)/1e3)} milyar $)</small>`)}$('k'+k).className='big '+cl(v);$('d'+k).textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+' · milyar TL'+(U3&&U3.k?' · ağırlıklı ort. kur '+U3.k.toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4}):''):''}}
 const svg=$('svg'),tip=$('tip');
-function draw(){const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
+function draw(){const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),X=i=>m.l+(i+.5)/n*w;
   const pos=o=>o.x.p.reduce((a,x)=>a+Math.max(0,x),0),neg=o=>o.x.p.reduce((a,x)=>a+Math.min(0,x),0);
-  let ymax=Math.max(0,...v.map(pos),...(mode==='s'?[]:v.map(o=>o.x.t))),ymin=Math.min(0,...v.map(neg),...(mode==='s'?[]:v.map(o=>o.x.t)));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;
+  const LN=mode==='k';let ymax=Math.max(0,...v.map(pos),...(LN?v.map(o=>o.x.t):[])),ymin=Math.min(0,...v.map(neg),...(LN?v.map(o=>o.x.t):[]));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1e3,narrow?4:7)*1e3;let s='';
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st){const xv=Math.abs(x)<st/1e6?0:x;s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xv)}" y2="${Y(xv)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xv)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(xv/1e3).toLocaleString('tr-TR',{maximumFractionDigits:st<1e3?1:0})}</text>`}
   const spanY=(v[v.length-1].r.d-v[0].r.d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>d.getTime());
@@ -415,16 +415,41 @@ function draw(){const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>(
   v.forEach((o,i)=>{let up=0,dn=0;o.x.p.forEach((p,j)=>{if(!p)return;let y0,y1;if(p>0){y0=Y(up);y1=Y(up+p);up+=p}else{y1=Y(dn);y0=Y(dn+p);dn+=p}s+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.3,y0-y1)}" fill="${G[j].c}"/>`})});
   const si=v.findIndex(o=>o.r.d===sel);if(si>=0){const t=Y(pos(v[si])),b=Y(neg(v[si]));s+=`<rect x="${X(si)-bw/2-2}" y="${t-2}" width="${bw+4}" height="${b-t+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  if(mode!=='s'){const pts=v.map((o,i)=>`${X(i)},${Y(o.x.t)}`).join(' ');if(v.length>1)s+=`<polyline points="${pts}" fill="none" stroke="${css('--bg')}" stroke-width="4" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;if(v.length<=60)v.forEach((o,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(o.x.t)}" r="3" fill="${css('--ink')}" stroke="${css('--bg')}" stroke-width="1"/>`})}
+  if(LN){const pts=v.map((o,i)=>`${X(i)},${Y(o.x.t)}`).join(' ');if(v.length>1)s+=`<polyline points="${pts}" fill="none" stroke="${css('--bg')}" stroke-width="4" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;if(v.length<=60)v.forEach((o,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(o.x.t)}" r="3" fill="${css('--ink')}" stroke="${css('--bg')}" stroke-width="1"/>`})}
   s+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=e.clientX-rc.left;let b=0,bd=1e9;v.forEach((o,i)=>{const dd=Math.abs(X(i)-p);if(dd<bd){bd=dd;b=i}});return b};
-  hov.addEventListener('mousemove',e=>{const i=near(e),o=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+  const P2=two?draw2(v,X,m,w,n):null;
+  hov.addEventListener('mousemove',e=>{const i=near(e),o=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');if(P2)P2.show(i);
     const f=mode==='s'?fm:sv,res=o.x.p.slice(0,NR).reduce((a,x)=>a+x,0);
     tip.innerHTML=`<b>${df.format(new Date(o.r.d))}</b>${mode==='k'?` <span style="color:var(--mut)">· ${df.format(new Date(open.d))}'den beri</span>`:''}`+G.map((x,j)=>`<br><span style="color:${x.c}">■</span> ${x.n}: <b>${f(o.x.p[j])}</b>`).join('')+`<br>Yurt içi yerleşikler: <b>${f(res)}</b><br>Toplam: <b>${f(o.x.t)}</b> milyar TL`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
-  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
-  hov.addEventListener('click',e=>{const o=v[near(e)];sel=sel===o.r.d?null:o.r.d;panel();draw()})}
+  const hide1=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
+  hov.addEventListener('mouseleave',()=>{hide1();if(P2)P2.hide()});
+  hov.addEventListener('click',e=>{const o=v[near(e)];sel=sel===o.r.d?null:o.r.d;panel();draw()});
+  if(P2)P2.peer={show:i=>{const bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible')},hide:hide1}}
+// Haftalık değişimde altta ayrı grafik (kullanıcı isteği 18.12.2026): toplam DİBS stokundaki haftalık değişim, sıfıra göre simetrik eksen, çizgi
+function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H){svg2.innerHTML='';return null}
+  const m={l:m0.l,r:m0.r,t:12,b:28},h=H-m.t-m.b;let M=Math.max(1,...v.map(o=>Math.abs(o.x.t)));const st=niceStep(M/1e3,3)*1e3;M=Math.ceil(M*1.06/st)*st;
+  const Y=x=>m.t+(M-x)/(2*M)*h;let s='';
+  for(let x=-M;x<=M+1e-6;x+=st){const xv=Math.abs(x)<st/1e6?0:x;s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xv)}" y2="${Y(xv)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xv)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(xv/1e3).toLocaleString('tr-TR',{maximumFractionDigits:st<1e3?1:0})}</text>`}
+  const spanY=(v[v.length-1].r.d-v[0].r.d)/(365*864e5);const key=spanY>2?(d=>d.getUTCFullYear()):spanY>.25?(d=>d.getUTCFullYear()*12+d.getUTCMonth()):(d=>d.getTime());
+  const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
+  let last=null,lx=-1e9;const gap=W<520?48:64;v.forEach((o,i)=>{const d=new Date(o.r.d),k=key(d);if(k!==last){const x=X(i);if(x-lx>=gap){s+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}last=k}});
+  s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  const pts=v.map((o,i)=>`${X(i)},${Y(o.x.t)}`).join(' ');
+  if(v.length>1)s+=`<polyline points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(v.length<=60)v.forEach((o,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(o.x.t)}" r="3" fill="${o.x.t<0?css('--red'):css('--up')}" stroke="${css('--bg')}" stroke-width="1"/>`});
+  s+=`<line id="hx2" class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov2"/>`;
+  svg2.innerHTML=s;const hov=svg2.querySelector('#hov2'),hx=svg2.querySelector('#hx2');
+  const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=0,bd=1e9;v.forEach((o,i)=>{const dd=Math.abs(X(i)-p);if(dd<bd){bd=dd;b=i}});return b};
+  const P={peer:null,show:i=>{const o=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+      tip2.innerHTML=`<b>${df.format(new Date(o.r.d))}</b><br>Toplam stoktaki değişim: <b class="${cl(o.x.t)}">${sv(o.x.t)}</b> milyar TL`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='12px'},
+    hide:()=>{tip2.style.display='none';hx.setAttribute('visibility','hidden')}};
+  hov.addEventListener('mousemove',e=>{const i=near(e);P.show(i);if(P.peer)P.peer.show(i)});
+  hov.addEventListener('mouseleave',()=>{P.hide();if(P.peer)P.peer.hide()});
+  hov.addEventListener('click',e=>{const o=v[near(e)];sel=sel===o.r.d?null:o.r.d;panel();draw()});
+  return P}
 // Sağ kutu: seçili dönem (açılış = başlangıçtan önceki Cuma → dönem sonu) ya da tıklanan hafta (önceki Cuma → o hafta)
 function panel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>DİBS</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   let A,B,title;if(sel!=null){B=ALL.find(r=>r.d===sel);A=prevOf(B);title='Haftalık değişim'}else{B=view[view.length-1];A=open;title='Seçili dönem'}
@@ -433,7 +458,7 @@ function panel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>DİBS</h3>
   let t=G.slice(0,NR).map((x,j)=>row(x.n,x.c,A.v[j],B.v[j])).join('');
   t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 7 kalem)</span>',null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · milyar TL</div><table style="margin-top:8px"><tr><th></th><th>Stok</th><th>Değişim</th><th>Pay</th></tr>${t}</table>`}
-const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);ro.observe($('svg2'));
 function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   build();const end=ALL.length?ALL[ALL.length-1].d:today.getTime();const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='2w')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else if(y==='h')d.setUTCMonth(d.getUTCMonth()-6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
