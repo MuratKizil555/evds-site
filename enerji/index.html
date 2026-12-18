@@ -100,6 +100,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
 .hov{cursor:default}
 .ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;margin-top:18px}.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
 .pct{font-size:18px;font-weight:600;margin-top:2px}.big.dn{color:var(--red)}.big.up{color:var(--up)}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
@@ -119,8 +120,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div class="mode" id="view" role="group" aria-label="Gösterge"><button data-v="u" aria-pressed="true">Üretim − tüketim farkı</button><button data-v="d" aria-pressed="false">Dış ticaret</button></div>
   <div class="mode" id="freq" role="group" aria-label="Sıklık" style="margin-top:8px"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="m" aria-pressed="false">Aylık</button></div>
   <div class="tiles">
-    <div class="tile"><b>Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div class="date" id="d1"></div></div>
-    <div class="tile"><b>Tüketim · son gün</b><div class="big" id="k2">—<small>GWh</small></div><div class="date" id="d2"></div></div>
+    <div class="tile"><b id="t1b">Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t2b">Tüketim · son gün</b><div class="big" id="k2">—<small>GWh</small></div><div class="date" id="d2"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -168,8 +169,10 @@ const dl=r=>freq==='m'?mf.format(new Date(r.d))+(r.days<r.full?` (${r.days} gün
 function legend(){const L={u:[['--up','Üretim tüketimden fazla (net ihracat)'],['--red','Tüketim üretimden fazla (net ithalat)']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']]}[view];
   $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')}
 function render(){const dd=daily();
-  if(dd.length){const L=dd[dd.length-1];$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';const ds=df.format(new Date(L.d));
-    $('d1').textContent=ds+(L.n!=null&&L.u?` · yenilenebilir payı ${pc(L.y/(L.n+L.y)*100)}`:'');$('d2').textContent=ds}
+  if(dd.length){const L=dd[dd.length-1];const ds=df.format(new Date(L.d));
+    if(view==='d'){$('t1b').textContent='İhracat · son gün';$('t2b').textContent='İthalat · son gün';$('k1').innerHTML=fm(L.x)+'<small>GWh</small>';$('k2').innerHTML=fm(L.i)+'<small>GWh</small>';const nt=(L.x||0)-(L.i||0);$('d1').textContent=ds+` · net ${nt>=0?'ihracat':'ithalat'} ${fm(Math.abs(nt))} GWh`;$('d2').textContent=ds}
+    else{$('t1b').textContent='Üretim · son gün';$('t2b').textContent='Tüketim · son gün';$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';
+    $('d1').textContent=ds+(L.n!=null&&L.u?` · yenilenebilir payı ${pc(L.y/(L.n+L.y)*100)}`:'');$('d2').textContent=ds}}
   const all=rows();legend();if(!all.length){svg.innerHTML='';return}
   const from=range.from??MIN,to=range.to??all[all.length-1].d;
   const v=all.filter(r=>freq==='m'?(r.last>=from&&r.d<=to):(r.d>=from&&r.d<=to));rA=v[0];rB=v[v.length-1];draw(v);renderPanel();
