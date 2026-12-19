@@ -432,8 +432,8 @@ function render(){const all=rows(),W=freq==='w';
   $('src').textContent=W?'Kaynak: EVDS, TCMB, LBMA':'Kaynak: EVDS, LBMA';
   if(!all.length){for(const n of [1,2,3]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
   const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;const v=all.filter(r=>r.d>=from&&r.d<=to);
-  // Orta kutular: tarih seçilmediyse son hafta/gün; seçildiyse seçili dönem
-  const kv=usr?v:[L],per=!kv.length?'':usr?df.format(new Date(kv[0].d))+' – '+df.format(new Date(kv[kv.length-1].d)):df.format(new Date(L.d)),K=kv.length?kv[kv.length-1]:L;
+  // Orta kutular her zaman son veri (seçili aralığın son haftası/günü; kullanıcı isteği 19.12.2026); dönem toplamı sağ tabloda
+  const K=v.length?v[v.length-1]:L,kv=[K],per=df.format(new Date(K.d));
   if(W){const a=tot(kv,'ftr'),b=tot(kv,'fdom'),c=tot(kv,'fab');
     setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,per+(a==null?' · yurt dışı swaptan ayrılamıyor':''));
     setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
@@ -493,8 +493,8 @@ for(const id of ['from','to']){$(id).addEventListener('change',onInput);$(id).ad
 function group(id,fn){for(const b of document.querySelectorAll('#'+id+' button'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('#'+id+' button'))x.setAttribute('aria-pressed',String(x===b));fn(b.dataset.v);sel=null;tip.style.display='none'})}
 group('unit',v=>{unit=v;render()});group('freq',v=>setTab(v));
 // setTab: sıklık (w/d) değişimi ve ilk açılış — veri yükleyiciler setTab(tab) çağırır
-function setTab(t){freq=tab=t;MIN=MINS[t];$('from').min=iso(MIN);$('to').min=iso(MIN);lastIn='';
-  const ok=y=>!!document.querySelector(`#presets button[data-y="${y}"]`);
+function setTab(t){freq=tab=t;MIN=MINS[t];document.querySelector('#presets button[data-y="d"]').style.display=t==='w'?'none':'';if(t==='w'&&preset==='d')preset='ytd';$('from').min=iso(MIN);$('to').min=iso(MIN);lastIn='';
+  const ok=y=>!!document.querySelector(`#presets button[data-y="${y}"]`)&&!(t==='w'&&y==='d');
   if(uc&&uc.p&&ok(uc.p))setPreset(uc.p);else if(uc&&uc.f!=null)applyRange(uc.f,uc.t);else setPreset(preset||'ytd')}
 // Claude artifact sürümünün veri yükleyicisi: altın swap stokları ve BİST ons fiyatı görüntüleyenin TCMB EVDS bağlantısından canlı.
 // İş günü serileri 2 yıllık parçalarla (EVDS ~1000 gözlem sınırı), 2021'den.
