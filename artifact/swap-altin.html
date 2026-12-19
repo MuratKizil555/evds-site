@@ -416,7 +416,9 @@ function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=
 // Günlük (iş günü): yalnızca bankalarla altın swapı ölçülebilir. Akım = −Δ(g16 − g6 − g14) mn $ ÷ o günün ons fiyatı × 31,1035 (ton); stok = aynı gün fiyatıyla ton
 function rowsD(){const ps=lbmaPx(S('px')),g6=S('g6'),g14=S('g14');const out=[];let p=null;
   for(const [d,v] of S('g16')){if(d<MINS.d)continue;const px=at(ps,d);if(px==null)continue;const u=v-(at(g6,d)||0)-(at(g14,d)||0),r={d,px,u,dom:u/px*OZ};
-    if(p){r.fdom=-(u-p.u)/px*OZ;out.push(r)}p=r}return out}
+    r.prev=p;if(p){r.fdom=-(u-p.u)/px*OZ;out.push(r)}p=r}return out}
+// Günlükte dönem neti (birden çok gün): stokun dönem başı ve sonu ton karşılığının farkı (kullanıcı onayı 19.12.2026) — günlük akım toplamı fiyat değiştikçe kayar; $ biriminde ikisi aynıdır
+function netD(v){if(!v.length)return null;if(v.length<2||unit!=='t')return tot(v,'fdom');return -(v[v.length-1].dom-v[0].prev.dom)}
 const rows=()=>freq==='w'?rowsW():rowsD();
 const KEYS=[['ftr','Alım (+) / satış (−)','--go'],['fdom','Bankalarla swap','--gi'],['fab','Yurt dışı swap','--ab']];
 // Dönem toplamı: haftalık akımların toplamı; aradaki haftalarda yurt dışı swap bilinmiyorsa ama dönemin iki ucu biliniyorsa uçlar arası fark (ton; $ karşılığı dönem sonu fiyatıyla)
@@ -436,7 +438,7 @@ function render(){const all=rows(),W=freq==='w';
     setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,per+(a==null?' · yurt dışı swaptan ayrılamıyor':''));
     setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
     setTile(3,'Yurt dışı swap',c,per+(K.ab==null?' · bu dönemde bilinmiyor':' · swapta duran '+F(V(K.ab,K.px))+' '+U()))}
-  else{setTile(1,'Bankalarla swap',tot(kv,'fdom'),per);setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),df.format(new Date(K.d)),false)}
+  else{setTile(1,'Bankalarla swap',netD(kv),per);setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),df.format(new Date(K.d)),false)}
   cur=v;draw(v);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 const parts=r=>freq==='d'?[[V(r.fdom,r.px),'--gi','Bankalarla swap']]:r.ftr!=null?KEYS.map(k=>[V(r[k[0]],r.px),k[2],k[1]]):[[V(r.fdom,r.px),'--gi','Bankalarla swap'],[V(r.funk,r.px),'--unk','Alım-satım + yurt dışı swap']];
@@ -472,7 +474,7 @@ function renderPanel(){const el=$('pie'),W=freq==='w';if(!cur.length){el.innerHT
     h=`<table><tr><th></th><th>${U()}</th></tr>`+(a!=null&&c!=null?tr('Alım (+) / satış (−)',a,'--go')+tr('Bankalarla swap',b,'--gi')+tr('Yurt dışı swap',c,'--ab'):tr('Bankalarla swap',b,'--gi')+tr('Alım-satım + yurt dışı swap (ayrılamadı)',fa-bk-b,'--unk'))+tr('Bankalara ait altın (ZK, mevduat, teminat)',bk)+tr('= Fiziki altın değişimi',fa,null,1)+'</table>';
     h+=`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+tn('Swapla yurt dışında duran altın',V(B.ab,B.px))+tn('Fiziki altın',V(B.a,B.px))+tn('Bunun bankalara ait kısmı',V(B.bank,B.px))+'</table>'}
   else{let out=0,inn=0;for(const r of v){const x=V(r.fdom,r.px);if(x<0)out+=x;else inn+=x}
-    h=`<table><tr><th></th><th>${U()}</th></tr>`+tr('Swapla bankalara verilen',out)+tr('Bankalardan geri gelen',inn)+tr('= Net',out+inn,null,1)+'</table>'+`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+'</table>'}
+    const net=netD(v),pf=net-(out+inn),eps=unit==='t'?.05:.005;h=`<table><tr><th></th><th>${U()}</th></tr>`+tr('Swapla bankalara verilen',out)+tr('Bankalardan geri gelen',inn)+(Math.abs(pf)>=eps?tr('Fiyat farkı',pf):'')+tr('= Net',net,null,1)+'</table>'+`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+'</table>'}
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div>${h}`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
