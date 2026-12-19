@@ -163,7 +163,7 @@ const $=id=>document.getElementById(id);
 //  Hazine (kamu) TL mevduatı: −Δ TP.AB.A25 · Bankaların TCMB'deki TL mevduatı: −Δ TP.AB.A18 · Emisyon: −Δ TP.AB.A17 (bin TL)
 //  TCMB swapları: Δ(alım yönlü − satım yönlü swap stoku) × USD/TL (TP.SWAPTEKTAR.TOTALSTOKALIMYONLU/SATIMYONLU, milyon $)
 //  Tahmini döviz alım/satımı: Döviz alım-satım tahmini sayfasının onaylı formülü (milyon $) × USD/TL; Diğer = Toplam − bileşenler (kalan).
-const NS={n:'TP.APIFON3',A25:'TP.AB.A25',A18:'TP.AB.A18',A17:'TP.AB.A17',A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128'};
+const NS={n:'TP.APIFON3',A25:'TP.AB.A25',A18:'TP.AB.A18',A17:'TP.AB.A17',A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR'};
 const WEEKLY=new Set(['wa','wz','wb','wt']);
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(2021,0,4),OZ=32150.75;
@@ -182,11 +182,12 @@ const sorted=k=>[...data[k].entries()].sort((a,b)=>a[0]-b[0]);
 function atOrBefore(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=t){ans=arr[m][1];lo=m+1}else hi=m-1}return ans}
 function before(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<t){ans=arr[m][0];lo=m+1}else hi=m-1}return ans}
 // Günlük satırlar: her iş günü için önceki iş gününe göre katkılar (milyar TL)
-function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=lbmaPx(sorted('px')),wa=sorted('wa');const base=[];
+// Swap düzeltmesi (kullanıcı onayı 19.12.2026): döviz karşılığı altın swaplarının (g14, g16, g18) TL bacağı yok → swap = (alım − g14 − g18) − (satım − g16); Döviz alım-satım tahminiyle aynı
+function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=lbmaPx(sorted('px')),wa=sorted('wa'),G14=sorted('g14'),G16=sorted('g16'),G18=sorted('g18');const base=[];if(!G16.length)return [];
   for(const [d,nv] of sorted('n')){if(d<MIN||d>today.getTime())continue;const a25=data.A25.get(d),a18=data.A18.get(d),a17=data.A17.get(d),u=atOrBefore(us,d),A=atOrBefore(sa,d),S=atOrBefore(ss,d);
-    if(a25==null||a18==null||a17==null||!u||A==null||S==null)continue;
+    const g16=atOrBefore(G16,d);if(a25==null||a18==null||a17==null||!u||A==null||S==null||g16==null)continue;
     const a02=data.A02.get(d),a10=data.A10.get(d),p=atOrBefore(px,d);
-    base.push({d,nf:nv/1000,a25,a18,a17,u,sw:A-S,nr:a02!=null&&a10!=null?(a02-a10)/(u*1000):null,p})}
+    base.push({d,nf:nv/1000,a25,a18,a17,u,sw:(A-(atOrBefore(G14,d)||0)-(atOrBefore(G18,d)||0))-(S-g16),nr:a02!=null&&a10!=null?(a02-a10)/(u*1000):null,p})}
   const out=[];for(let i=1;i<base.length;i++){const r=base[i],q=base[i-1];
     const o={d:r.d,d0:q.d,nf:r.nf,nf0:q.nf,tot:-(r.nf-q.nf),hz:-(r.a25-q.a25)/1e6,bm:-(r.a18-q.a18)/1e6,em:-(r.a17-q.a17)/1e6,sw:(r.sw-q.sw)*r.u/1000,fx:null,u:r.u};
     const w=before(wa,r.d);
@@ -231,7 +232,7 @@ function ensure(){}
     const P=x=>Date.parse(x+'T00:00:00Z');
     const [a,b,c,e]=await Promise.all(['../data/kaynak.json','../data/swapaltin.json','../data/para.json','../data/sfi.json'].map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}));
     for(const k of ['A02','A10','usd','swA','swS'])for(const [d,v] of (a.series[k]||[]))data[k].set(P(d),v);
-    for(const k of ['px','wa','wz','wb','wt'])for(const [d,v] of (b.series[k]||[]))data[k].set(P(d),v);
+    for(const k of ['px','wa','wz','wb','wt','g14','g16','g18'])for(const [d,v] of (b.series[k]||[]))data[k].set(P(d),v);
     for(const [k,j] of [['A25','km'],['A18','b'],['A17','e']])for(const [d,v] of (c.series[j]||[]))data[k].set(P(d),v);
     for(const [d,v] of (e.series.n||[]))data.n.set(P(d),v);
     status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(a.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));

@@ -146,7 +146,7 @@ const $=id=>document.getElementById(id);
 //  Altın fiyat etkisi_t = Q × 32.150,75 × (P_t − P_{t−1}) / 10^6 ; Q = TCMB net altın pozisyonu (ton) = A11 − ZK altını − bankaların altın mevduatı − teminat altını
 //    (haftalık vaziyet, t'den önceki son Cuma); P = LBMA Gold Price AM (Londra 10:30, $/ons; TCMB altını bu fiyatla değerler — 18.12.2026 testi ve kullanıcı onayı; önceden BİST KAP03), assets/lbma.js lbmaPx()
 //  Tahmin_t = (NRsh_t − NRsh_{t−1}) − Altın fiyat etkisi_t
-const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128'};
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR'};
 const WEEKLY=new Set(['wa','wz','wb','wt']);
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(2021,0,4),OZ=32150.75;
@@ -161,9 +161,11 @@ function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw
 const sorted=k=>[...data[k].entries()].sort((a,b)=>a[0]-b[0]);
 function atOrBefore(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=t){ans=arr[m][1];lo=m+1}else hi=m-1}return ans}
 function before(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<t){ans=arr[m][0];lo=m+1}else hi=m-1}return ans}
-function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=lbmaPx(sorted('px')),wa=sorted('wa');const base=[];
+// Swap düzeltmesi (kullanıcı onayı 19.12.2026): yalnızca TL karşılığı döviz swapları düşülür. Bankalarla döviz karşılığı altın swapları (g16 satım; g14, g18 alım yönlü)
+// toplam swap stokunun içindedir ama döviz alım-satımı değildir (TCMB altın verir, döviz alır; net rezerv değişmez) → swap = (alım − g14 − g18) − (satım − g16)
+function rows(){const us=sorted('usd'),sa=sorted('swA'),ss=sorted('swS'),px=lbmaPx(sorted('px')),wa=sorted('wa'),G14=sorted('g14'),G16=sorted('g16'),G18=sorted('g18');const base=[];if(!G16.length)return [];
   for(const [d,a] of sorted('A02')){if(d<MIN||d>today.getTime())continue;const l=data.A10.get(d),u=atOrBefore(us,d),A=atOrBefore(sa,d),S=atOrBefore(ss,d),p=atOrBefore(px,d);
-    if(l==null||!u||A==null||S==null||p==null)continue;base.push({d,nr:(a-l)/(u*1000),sw:A-S,p})}
+    const g16=atOrBefore(G16,d);if(l==null||!u||A==null||S==null||p==null||g16==null)continue;base.push({d,nr:(a-l)/(u*1000),sw:(A-(atOrBefore(G14,d)||0)-(atOrBefore(G18,d)||0))-(S-g16),p})}
   const out=[];for(let i=2;i<base.length;i++){const r=base[i],w=before(wa,r.d);if(w==null)continue;
     const q=(data.wa.get(w)-(data.wz.get(w)||0)-(data.wb.get(w)||0)-(data.wt.get(w)||0))/1e6;
     const dsh=(r.nr-r.sw)-(base[i-1].nr-base[i-1].sw),pe=q*OZ*(r.p-base[i-1].p)/1e6;
@@ -214,7 +216,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   const cl=v=>v>0?'up':v<0?'dn':'fl';
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div><div class="side" style="margin:8px 0 10px"><table>
     <tr><td>Net rezerv değişimi</td><td class="v">${mr(dnr)}</td></tr>
-    <tr><td>Swap stokundaki değişim (−)</td><td class="v">${mr(-dsw)}</td></tr>
+    <tr><td>TL karşılığı döviz swaplarındaki değişim (−)</td><td class="v">${mr(-dsw)}</td></tr>
     <tr><td>Altın fiyat etkisi (−)</td><td class="v">${mr(-pe)}</td></tr>
     <tr class="sum"><td>Tahmini döviz alım(+)/satım(−)</td><td class="v ${cl(e)}">${mr(e)}</td></tr>
     ${set.length>1?`<tr><td class="g">Alım ${freq==='w'?'haftaları':'günleri'} (${buy.length})</td><td class="v up">${mr(buy.reduce((a,r)=>a+r.e,0))}</td></tr><tr><td class="g">Satış ${freq==='w'?'haftaları':'günleri'} (${sell.length})</td><td class="v dn">${mr(sell.reduce((a,r)=>a+r.e,0))}</td></tr>`:''}
@@ -246,7 +248,7 @@ function ensure(){}
     const P=x=>Date.parse(x+'T00:00:00Z');
     const [a,b]=await Promise.all(['../data/kaynak.json','../data/swapaltin.json'].map(async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}));
     for(const k of ['A02','A10','usd','swA','swS'])for(const [d,v] of (a.series[k]||[]))data[k].set(P(d),v);
-    for(const k of ['px','wa','wz','wb','wt'])for(const [d,v] of (b.series[k]||[]))data[k].set(P(d),v);
+    for(const k of ['px','wa','wz','wb','wt','g14','g16','g18'])for(const [d,v] of (b.series[k]||[]))data[k].set(P(d),v);
     status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(a.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
     setPreset('q');
   }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
