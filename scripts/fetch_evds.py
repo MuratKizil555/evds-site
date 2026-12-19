@@ -523,10 +523,14 @@ def main():
     # uz TP.TLUZVADDOV.S3 TCMB+VİOP TL uzlaşmalı vadeli döviz satış stoku (iş günü, milyon $); fva/fvy TP.FDVY47/50 firmaların türev
     # varlık/yükümlülükleri (aylık, milyon $); di/rp/os TP.MKNETHAR.M2/M3/M6 yurt dışı yerleşiklerin DİBS, ters repo, ÖST stoku (Cuma, milyon $)
     cr = {"uz": series("TP.TLUZVADDOV.S3", dt.date(2021, 1, 1), today)}
-    for k, c in (("fva", "TP.FDVY47"), ("fvy", "TP.FDVY50"), ("di", "TP.MKNETHAR.M2"), ("rp", "TP.MKNETHAR.M3"), ("os", "TP.MKNETHAR.M6")):
+    # 19.12.2026 yeni tanım: te teminat (M4), n8/n9/n10/n12 TCMB net değişim (fiyat ve kur arındırılmış, milyon $), dm/db TL mevduat (bin TL), usd kur
+    for k, c in (("fva", "TP.FDVY47"), ("fvy", "TP.FDVY50"), ("di", "TP.MKNETHAR.M2"), ("rp", "TP.MKNETHAR.M3"), ("os", "TP.MKNETHAR.M6"),
+                 ("te", "TP.MKNETHAR.M4"), ("n8", "TP.MKNETHAR.M8"), ("n9", "TP.MKNETHAR.M9"), ("n10", "TP.MKNETHAR.M10"), ("n12", "TP.MKNETHAR.M12"),
+                 ("dm", "TP.HPBITABLO3.21"), ("db", "TP.HPBITABLO3.24")):
         cr[k] = series(c, dt.date(2020, 1, 1), today, chunk_years=15)
         if not cr[k]:
             raise RuntimeError(f"carry {c} boş geldi")
+    cr["usd"] = {d: v for d, v in raw_daily["usd"].items() if d >= dt.date(2020, 1, 1)}
     print("carry: " + ", ".join(f"{k} son {max(v)}={v[max(v)]}" for k, v in cr.items() if v))
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "carry.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in cr.items()}}, fo, separators=(",", ":"))
