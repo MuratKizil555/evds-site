@@ -393,7 +393,7 @@ function draw(){const v=view,g=G();const W=svg.clientWidth,H=svg.clientHeight;if
   draw2()}
 // Alt grafik: toplam mevduatın önceki haftaya göre değişimi (sıfıra göre simetrik eksen)
 const P1={show(){},hide(){}},P2={show(){},hide(){}};const svg2=$('svg2'),tip2=$('tip2');
-function draw2(){const v=view,g=G();$('t2').textContent='Toplam mevduatta haftalık değişim · '+g.unit;const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H||v.length<2){svg2.innerHTML='';return}
+function draw2(){const v=view,g0=G(),g={div:cur==='tl'?1e6:g0.div,unit:cur==='tl'?'milyar TL':g0.unit};$('t2').textContent='Toplam mevduatta haftalık değişim · '+g.unit;const f2=x=>nf.format(Math.abs(x)/g.div),s2=x=>(x>0?'+':x<0?'−':'')+f2(x);const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H||v.length<2){svg2.innerHTML='';return}
   const narrow=W<520,m={l:narrow?38:52,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   const c=[];for(let i=1;i<v.length;i++)c.push({d:v[i].d,x:v[i].t-v[i-1].t,t:v[i].t});
@@ -410,7 +410,7 @@ function draw2(){const v=view,g=G();$('t2').textContent='Toplam mevduatta haftal
   svg2.innerHTML=s;const hov=svg2.querySelector('.hov'),hx=svg2.querySelector('.hx');
   const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=c[0],bd=1e9;for(const q of c){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   const show=(b,withTip)=>{const bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');if(!withTip)return;
-    tip2.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Haftalık değişim: <b style="color:${css(b.x>=0?'--up':'--red')}">${sv(b.x)}</b> ${g.unit}<br>Toplam: ${fm(b.t)} ${g.unit}`;
+    tip2.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Haftalık değişim: <b style="color:${css(b.x>=0?'--up':'--red')}">${s2(b.x)}</b> ${g.unit}<br>Toplam: ${fm(b.t)} ${g0.unit}`;
     tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='12px'};
   hov.addEventListener('mousemove',e=>{const b=near(e);show(b,true);P1.show(b.d)});
   hov.addEventListener('mouseleave',()=>{tip2.style.display='none';hx.setAttribute('visibility','hidden');P1.hide()});
