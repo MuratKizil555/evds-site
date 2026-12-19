@@ -508,6 +508,17 @@ def main():
     print(f"tarımsal girdi: son {d}, genel {tg['g378650484'][d]}, boş seri {[k for k, v in tg.items() if not v]}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "tarim.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in tg.items()}}, fo, separators=(",", ":"))
+    # Konut fiyat endeksi (bie_kfe, 2010'dan) ve yeni kiracı kira endeksi (bie_ykke, 2018'den); TCMB, aylık; Türkiye + 19 bölge (konut-fiyat sayfası, 19.12.2026)
+    REG = ["TR", "TR10", "TR51", "TR31", "TR21", "TR22", "TR32", "TR33", "TR41", "TR42", "TR52", "TR61", "TR62", "TR63", "TR7", "TR8", "TR9", "TRA", "TRB", "TRC"]
+    kf = {}
+    for t, pre, y0 in (("kfe", "TP.KFE.", 2010), ("ykke", "TP.YKKE.", 2018)):
+        for c in REG:
+            kf[f"{t}_{c}"] = series(pre + c, dt.date(y0, 1, 1), today, chunk_years=40)
+    if not kf["kfe_TR"] or not kf["ykke_TR"]:
+        raise RuntimeError("konut fiyat / kira endeksi boş geldi")
+    print(f"konut fiyat: son {max(kf['kfe_TR'])} {kf['kfe_TR'][max(kf['kfe_TR'])]}, kira son {max(kf['ykke_TR'])} {kf['ykke_TR'][max(kf['ykke_TR'])]}, boş {[k for k, v in kf.items() if not v]}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "konutfiyat.json"), "w", encoding="utf-8") as fo:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}}, fo, separators=(",", ":"))
     # Carry trade stoku bileşenleri (swap-doviz sayfası, kullanıcı onayı 16.12.2026):
     # uz TP.TLUZVADDOV.S3 TCMB+VİOP TL uzlaşmalı vadeli döviz satış stoku (iş günü, milyon $); fva/fvy TP.FDVY47/50 firmaların türev
     # varlık/yükümlülükleri (aylık, milyon $); di/rp/os TP.MKNETHAR.M2/M3/M6 yurt dışı yerleşiklerin DİBS, ters repo, ÖST stoku (Cuma, milyon $)
