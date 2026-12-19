@@ -107,6 +107,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
 .ftl{font-size:14px;font-weight:700;margin:0 0 2px}.ftl:empty{display:none}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
+.pie tr.gr{cursor:pointer}.pie tr.gr:hover td{background:var(--soft)}.pie tr.gs td{background:var(--soft);font-weight:700}.pie table.hasg tr.gr:not(.gs) td{opacity:.45}
 /* Üç kutu her genişlikte yan yana (kullanıcı isteği 20.12.2026) */
 .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles .tile>b{font-size:13px}.tiles .big{font-size:clamp(20px,2.8vw,36px);white-space:normal}.tiles .date{font-size:12px;line-height:1.5}
 .chartwrap.one{grid-template-columns:minmax(0,1fr)}.chartwrap.one>#pie{display:none}
@@ -376,6 +377,8 @@ const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'nu
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
 let mode='s',range={from:null,to:null},preset='ytd',view=[],open=null,sel=null,usr=false;
+// Haftalık değişimde grup seçimi (kullanıcı isteği 20.12.2026): sağ tabloda bir satıra tıklanınca grafikte yalnızca o grup; aynı satıra tekrar tıklayınca hepsi
+let gsel=null;
 const fm=v=>v==null?'—':(v<0?'−':'')+n1.format(Math.abs(v)/1e3);
 const sv=v=>{if(v==null)return '—';const t=n1.format(Math.abs(v)/1e3);return (/^0([,.]0+)?$/.test(t)?'':v>0?'+':'−')+t};
 const cl=v=>v>0?'up':v<0?'dn':'fl';
@@ -395,7 +398,8 @@ function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 // Her satır için gösterilen değerler: stok, haftalık değişim (önceki Cuma'ya göre) ya da kümülatif değişim (açılışa göre)
 function vals(r){if(mode==='s')return {p:r.v,t:r.st};const b=mode==='c'?prevOf(r):open;if(!b)return null;return {p:r.v.map((x,i)=>x-b.v[i]),t:r.st-b.st}}
 function render(){build();
-  $('legend').style.display=mode==='s'?'none':''; // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
+  $('legend').style.display=(mode==='s'||mode==='c')?'none':''; // Haftalık değişimde de gizli: renkler ve adlar sağ tabloda (kullanıcı isteği 20.12.2026)
+  // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
   $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
   const L=ALL[ALL.length-1];const from=range.from??MIN,to=range.to??L.d;
@@ -411,7 +415,8 @@ const svg=$('svg'),tip=$('tip');
 function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode==='s');$('fig').style.minHeight='420px';if(mode==='s'){$('fig2').style.display='none';$('ft2').style.display='none';return drawH()}const two=mode==='c';$('fig2').style.display=two?'':'none';$('ft2').style.display=two?'':'none';const W=svg.clientWidth,H=svg.clientHeight;const v=view.map(r=>({r,x:vals(r)})).filter(o=>o.x);if(!W||!H||!v.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?44:58,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,16),X=i=>m.l+(i+.5)/n*w;
-  const pos=o=>o.x.p.reduce((a,x)=>a+Math.max(0,x),0),neg=o=>o.x.p.reduce((a,x)=>a+Math.min(0,x),0);
+  const GS=mode==='c'?gsel:null,PP=o=>GS==null?o.x.p:o.x.p.map((x,j)=>j===GS?x:0);
+  const pos=o=>PP(o).reduce((a,x)=>a+Math.max(0,x),0),neg=o=>PP(o).reduce((a,x)=>a+Math.min(0,x),0);
   const LN=mode==='k';let ymax=Math.max(0,...v.map(pos),...(LN?v.map(o=>o.x.t):[])),ymin=Math.min(0,...v.map(neg),...(LN?v.map(o=>o.x.t):[]));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1e3,narrow?4:7)*1e3;let s='';
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st){const xv=Math.abs(x)<st/1e6?0:x;s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(xv)}" y2="${Y(xv)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(xv)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(xv/1e3).toLocaleString('tr-TR',{maximumFractionDigits:st<1e3?1:0})}</text>`}
@@ -419,7 +424,7 @@ function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((o,i)=>{const d=new Date(o.r.d),k=key(d);if(k!==last){const x=X(i);if(x-lx>=gap){s+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}last=k}});
   const bw=Math.min(18,Math.max(2,w/n*.72));
-  v.forEach((o,i)=>{let up=0,dn=0;o.x.p.forEach((p,j)=>{if(!p)return;let y0,y1;if(p>0){y0=Y(up);y1=Y(up+p);up+=p}else{y1=Y(dn);y0=Y(dn+p);dn+=p}s+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.3,y0-y1)}" fill="${G[j].c}"/>`})});
+  v.forEach((o,i)=>{let up=0,dn=0;PP(o).forEach((p,j)=>{if(!p)return;let y0,y1;if(p>0){y0=Y(up);y1=Y(up+p);up+=p}else{y1=Y(dn);y0=Y(dn+p);dn+=p}s+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.3,y0-y1)}" fill="${G[j].c}"/>`})});
   const si=v.findIndex(o=>o.r.d===sel);if(si>=0){const t=Y(pos(v[si])),b=Y(neg(v[si]));s+=`<rect x="${X(si)-bw/2-2}" y="${t-2}" width="${bw+4}" height="${b-t+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   if(LN){const pts=v.map((o,i)=>`${X(i)},${Y(o.x.t)}`).join(' ');if(v.length>1)s+=`<polyline points="${pts}" fill="none" stroke="${css('--bg')}" stroke-width="4" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;if(v.length<=60)v.forEach((o,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(o.x.t)}" r="3" fill="${css('--ink')}" stroke="${css('--bg')}" stroke-width="1"/>`})}
@@ -429,7 +434,7 @@ function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode
   const P2=two?draw2(v,X,m,w,n):null;
   hov.addEventListener('mousemove',e=>{const i=near(e),o=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');if(P2)P2.show(i);
     const f=mode==='s'?fm:sv,res=o.x.p.slice(0,NR).reduce((a,x)=>a+x,0);
-    tip.innerHTML=`<b>${df.format(new Date(o.r.d))}</b>${mode==='k'?` <span style="color:var(--mut)">· ${df.format(new Date(open.d))}'den beri</span>`:''}`+G.map((x,j)=>`<br><span style="color:${x.c}">■</span> ${x.n}: <b>${f(o.x.p[j])}</b>`).join('')+`<br>Yurt içi yerleşikler: <b>${f(res)}</b><br>Toplam: <b>${f(o.x.t)}</b> milyar TL`;
+    tip.innerHTML=`<b>${df.format(new Date(o.r.d))}</b>${mode==='k'?` <span style="color:var(--mut)">· ${df.format(new Date(open.d))}'den beri</span>`:''}`+G.map((x,j)=>GS!=null&&j!==GS?'':`<br><span style="color:${x.c}">■</span> ${x.n}: <b>${f(o.x.p[j])}</b>`).join('')+`<br>Yurt içi yerleşikler: <b>${f(res)}</b><br>Toplam: <b>${f(o.x.t)}</b> milyar TL`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   const hide1=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
   hov.addEventListener('mouseleave',()=>{hide1();if(P2)P2.hide()});
@@ -480,9 +485,9 @@ function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clie
   const lab=spanY>2?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=W<520?48:64;v.forEach((o,i)=>{const d=new Date(o.r.d),k=key(d);if(k!==last){const x=X(i);if(x-lx>=gap){s+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}last=k}});
   s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  const pts=v.map((o,i)=>`${X(i)},${Y(o.x.t)}`).join(' ');
-  if(v.length>1)s+=`<polyline points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="2" stroke-linejoin="round"/>`;
-  if(v.length<=60)v.forEach((o,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(o.x.t)}" r="3" fill="${o.x.t<0?css('--red'):css('--up')}" stroke="${css('--bg')}" stroke-width="1"/>`});
+  // yeşil/kırmızı çubuk (kullanıcı isteği 20.12.2026; önceden zikzak çizgi + noktalar)
+  {const bw=Math.min(18,Math.max(2,w/n*.72)),y0=Y(0);v.forEach((o,i)=>{const t=o.x.t,y=Y(t);s+=`<rect x="${X(i)-bw/2}" y="${Math.min(y,y0)}" width="${bw}" height="${Math.max(.5,Math.abs(y0-y))}" fill="${t<0?css('--red'):css('--up')}"${sel!=null&&sel!==o.r.d?' opacity=".4"':''}/>`})}
+  s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   s+=`<line id="hx2" class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov2"/>`;
   svg2.innerHTML=s;const hov=svg2.querySelector('#hov2'),hx=svg2.querySelector('#hx2');
   const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=0,bd=1e9;v.forEach((o,i)=>{const dd=Math.abs(X(i)-p);if(dd<bd){bd=dd;b=i}});return b};
@@ -497,10 +502,11 @@ function draw2(v,X,m0,w,n){const svg2=$('svg2'),tip2=$('tip2');const W=svg2.clie
 function panel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>DİBS</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   let A,B,title;if(sel!=null){B=ALL.find(r=>r.d===sel);A=prevOf(B);title='Haftalık değişim'}else{B=view[view.length-1];A=open;title='Seçili dönem'}
   if(!A||!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Önceki hafta verisi yok.</div>`;return}
-  const row=(nm,c,a,b,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${c?`<span class="k" style="background:${c}"></span>`:''}${nm}</td><td>${fm(b)}</td><td class="${cl(b-a)}">${sv(b-a)}</td><td>%${p1.format(b/B.st*100)}</td></tr>`;
-  let t=G.slice(0,NR).map((x,j)=>row(x.n,x.c,A.v[j],B.v[j])).join('');
-  t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 8 kalem)</span>',null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · milyar TL</div><table style="margin-top:8px"><tr><th></th><th>Stok</th><th>Değişim</th><th>Pay</th></tr>${t}</table>`}
+  const pk=mode==='c';const row=(nm,c,a,b,cls,gi)=>`<tr${(cls||(pk&&gi!=null))?` class="${[cls||'',pk&&gi!=null?'gr':'',pk&&gi!=null&&gi===gsel?'gs':''].join(' ').trim()}"`:''}${pk&&gi!=null?` data-g="${gi}"`:''}><td>${c?`<span class="k" style="background:${c}"></span>`:''}${nm}</td><td>${fm(b)}</td><td class="${cl(b-a)}">${sv(b-a)}</td><td>%${p1.format(b/B.st*100)}</td></tr>`;
+  let t=G.slice(0,NR).map((x,j)=>row(x.n,x.c,A.v[j],B.v[j],'',j)).join('');
+  t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 8 kalem)</span>',null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2,'',NR)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · milyar TL</div><table style="margin-top:8px"${pk&&gsel!=null?' class="hasg"':''}><tr><th></th><th>Stok</th><th>Değişim</th><th>Pay</th></tr>${t}</table>`;
+  for(const tr of el.querySelectorAll('tr.gr'))tr.addEventListener('click',()=>{const j=+tr.dataset.g;gsel=gsel===j?null:j;panel();draw()})}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);ro.observe($('svg2'));
 function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   build();const end=ALL.length?ALL[ALL.length-1].d:today.getTime();const d=new Date(end);
@@ -511,7 +517,7 @@ function setPreset(y,u){preset=y;for(const b of document.querySelectorAll('#pres
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{if(usr&&preset===b.dataset.y){usr=false;sel=null;b.setAttribute('aria-pressed','false');render();return}setPreset(b.dataset.y,true)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;const F=Math.min(f,t),T2=Math.max(f,t);if(usr&&range.from===F&&range.to===T2)return;preset=null;usr=true;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:F,to:T2};render()}
 let inT=0;for(const id of ['from','to']){const e=$(id);e.addEventListener('change',onInput);e.addEventListener('blur',onInput);e.addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(onInput,300)})}
-for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;render()});
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;gsel=null;render()});
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
 // DİBS yazılı değer, haftalık Cuma, 11.09.2020'den (tek istekte ~330 gözlem).
 const SERVER='TCMB MCP',TOOL='get_series_data';const pending=new Set();let first=true;
