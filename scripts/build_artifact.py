@@ -26,6 +26,7 @@ PAGES = {
     "para": ("artifact_loader_para.js", "https://claude.ai/artifact/UNor6s3kvhHtnWdBFoa2sL"),  # yer tutucu (14.12.2026)
     "enerji": ("artifact_loader_enerji.js", "https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7"),
     "konut": ("artifact_loader_konut.js", "https://claude.ai/artifact/2CZ1TqCDpouSYbiM2SoNCK"),
+    "konut-fiyat": (None, "https://claude.ai/artifact/SdsaFawzk55DTuWMaKsrEW"),  # yer tutucu (19.12.2026)
     "doviz-tahmin": ("artifact_loader_dovizahmin.js", "https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP"),
     "kamu-mevduat": ("artifact_loader_kamumevduat.js", "https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB"),
     "swap-doviz": ("artifact_loader_swapdoviz.js", "https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv"),
