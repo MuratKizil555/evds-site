@@ -107,6 +107,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
 .ftl{font-size:14px;font-weight:700;margin:0 0 2px}.ftl:empty{display:none}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
+/* Üç kutu her genişlikte yan yana (kullanıcı isteği 20.12.2026) */
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles .tile>b{font-size:13px}.tiles .big{font-size:clamp(20px,2.8vw,36px);white-space:normal}.tiles .date{font-size:12px;line-height:1.5}
 .chartwrap.one{grid-template-columns:minmax(0,1fr)}.chartwrap.one>#pie{display:none}
 </style>
 </head>
