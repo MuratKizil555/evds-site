@@ -105,7 +105,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
 .math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 
-:root{--ag:light-dark(#8b2a5b,#d0709f);--sg:light-dark(#4f7d5c,#7fb08c)}
+:root{--ag:light-dark(#8b2a5b,#d0709f);--ag2:light-dark(#e0a458,#e8b46a);--sg:light-dark(#4f7d5c,#7fb08c)}
 .mode+.mode{margin-top:8px}
 .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .tiles .big{font-size:clamp(26px,3vw,40px)}
@@ -413,10 +413,10 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
   const Y=v=>m.t+(hi-v)/(hi-lo)*h;let g='';
   for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(v*100)/100).toLocaleString('tr-TR')}</text>`;
   g+=axisX(view,X,H,narrow);
-  if(mode==='e'){g+=`<path d="M${v2.map(r=>X(r.d)+','+Y(r.e)).join('L')}" fill="none" stroke="${css('--ag')}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    const L=v2[v2.length-1];g+=`<circle cx="${X(L.d)}" cy="${Y(L.e)}" r="5" fill="${css('--ag')}" stroke="${css('--bg')}" stroke-width="2"/>`}
+  if(mode==='e'){g+=`<path d="M${v2.map(r=>X(r.d)+','+Y(r.e)).join('L')}" fill="none" stroke="${css(ix==='ykke'?'--ag2':'--ag')}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const L=v2[v2.length-1];g+=`<circle cx="${X(L.d)}" cy="${Y(L.e)}" r="5" fill="${css(ix==='ykke'?'--ag2':'--ag')}" stroke="${css('--bg')}" stroke-width="2"/>`}
   else{const bw=Math.min(22,Math.max(1,w/n*.72));const z=Y(0);
-    for(const r of v2){const v=val(r),y=Y(v);const c=v>=0?css('--ag'):css('--red');g+=`<rect x="${X(r.d)-bw/2}" y="${Math.min(y,z)}" width="${bw}" height="${Math.max(.5,Math.abs(z-y))}" fill="${c}" ${pickD!=null&&pickD!==r.d?'opacity=".35"':''}/>`}
+    for(const r of v2){const v=val(r),y=Y(v);const c=v>=0?css(ix==='ykke'?'--ag2':'--ag'):css('--red');g+=`<rect x="${X(r.d)-bw/2}" y="${Math.min(y,z)}" width="${bw}" height="${Math.max(.5,Math.abs(z-y))}" fill="${c}" ${pickD!=null&&pickD!==r.d?'opacity=".35"':''}/>`}
     g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${z}" y2="${z}" stroke="${css('--ink')}" stroke-width="1.2"/>`;
     // Değer etiketleri her aralıkta görünür (kullanıcı isteği 19.12.2026): geniş çubukta yatay; dar çubukta dikey, sığmıyorsa her k'inci çubukta (son çubuk her zaman)
     {const sp=w/n,rot=sp<30,k=rot?Math.max(1,Math.ceil(13/sp)):1,L=v2.length-1;
