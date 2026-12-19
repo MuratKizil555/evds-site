@@ -515,8 +515,10 @@ def main():
     for t, pre, y0 in (("kfe", "TP.KFE.", 2010), ("ykke", "TP.YKKE.", 2018)):
         for c in REG:
             kf[f"{t}_{c}"] = series(pre + c, dt.date(y0, 1, 1), today, chunk_years=40)
-    if not kf["kfe_TR"] or not kf["ykke_TR"]:
-        raise RuntimeError("konut fiyat / kira endeksi boş geldi")
+    # TÜFE genel endeksi (TÜİK, 2025=100, aylık) — konut-fiyat sayfasında reel yıllık değişim için (20.12.2026)
+    kf["tufe"] = series("TP.TUKFIY2025.GENEL", dt.date(2009, 1, 1), today, chunk_years=40)
+    if not kf["kfe_TR"] or not kf["ykke_TR"] or not kf["tufe"]:
+        raise RuntimeError("konut fiyat / kira endeksi / TÜFE boş geldi")
     print(f"konut fiyat: son {max(kf['kfe_TR'])} {kf['kfe_TR'][max(kf['kfe_TR'])]}, kira son {max(kf['ykke_TR'])} {kf['ykke_TR'][max(kf['ykke_TR'])]}, boş {[k for k, v in kf.items() if not v]}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "konutfiyat.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}}, fo, separators=(",", ":"))

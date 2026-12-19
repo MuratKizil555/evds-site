@@ -107,6 +107,8 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 
 :root{--ag:light-dark(#8b2a5b,#d0709f);--ag2:light-dark(#e0a458,#e8b46a);--sg:light-dark(#4f7d5c,#7fb08c)}
 .mode+.mode{margin-top:8px}
+.mode[hidden]{display:none}
+#rl button{font-size:14px;min-height:38px;padding:0 16px}
 .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .tiles .big{font-size:clamp(26px,3vw,40px)}
 .tt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
@@ -142,6 +144,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <p class="sub">TCMB · aylık · endeks</p>
   <div class="mode" id="idx" role="group" aria-label="Endeks"><button data-i="kfe" aria-pressed="true">Konut fiyat endeksi</button><button data-i="ykke" aria-pressed="false">Yeni kiracı kira endeksi</button></div>
   <div class="mode" id="mode" role="group" aria-label="Gösterim"><button data-m="y" aria-pressed="true">Yıllık değişim</button><button data-m="b" aria-pressed="false">Yılbaşına göre</button><button data-m="a" aria-pressed="false">Aylık değişim</button></div>
+  <div class="mode" id="rl" role="group" aria-label="Reel"><button id="reel" aria-pressed="false">Reel</button></div>
   <div class="tiles">
     <div class="tile"><b>Yıllık değişim</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Yılbaşına göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -159,6 +162,8 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   </div>
   <h2 class="ch" id="h1">—</h2>
   <div class="fig" id="f1" style="min-height:380px"><svg id="s1" role="img" aria-label="Endeks grafiği"></svg><div class="tip" id="t1"></div></div>
+  <div id="rw" hidden><h2 class="ch" id="h2" style="margin-top:22px">—</h2>
+  <div class="fig" id="f2" style="min-height:280px"><svg id="s2" role="img" aria-label="Reel yıllık değişim grafiği"></svg><div class="tip" id="t2"></div></div></div>
 
   <div class="tblh"><h2 class="ch" style="margin:0">Bölgeler</h2><span class="dt" id="tdt"></span></div>
   <div class="scroll"><table class="tt" id="tt"><thead><tr><th>Bölge</th><th><button class="sb" data-i="1"><span id="thp"></span><i></i></button></th><th><button class="sb" data-i="2">Yılbaşına göre %<i></i></button></th><th><button class="sb" data-i="3">Yıllık %<i></i></button></th></tr></thead><tbody></tbody></table></div>
@@ -176,6 +181,8 @@ const IDX={kfe:{n:'Konut fiyat endeksi',p:'TP.KFE.',min:Date.UTC(2010,0,1)},ykke
 const REG=[['TR','Türkiye'],['TR10','İstanbul'],['TR51','Ankara'],['TR31','İzmir'],['TR21','Edirne, Kırklareli, Tekirdağ'],['TR22','Balıkesir, Çanakkale'],['TR32','Aydın, Denizli, Muğla'],['TR33','Afyonkarahisar, Kütahya, Manisa, Uşak'],['TR41','Bursa, Eskişehir, Bilecik'],['TR42','Bolu, Kocaeli, Sakarya, Yalova, Düzce'],['TR52','Konya, Karaman'],['TR61','Antalya, Burdur, Isparta'],['TR62','Adana, Mersin'],['TR63','Hatay, Kahramanmaraş, Osmaniye'],['TR7','Orta Anadolu (Kayseri, Sivas, Aksaray…)'],['TR8','Batı Karadeniz (Samsun, Zonguldak…)'],['TR9','Doğu Karadeniz (Trabzon, Ordu…)'],['TRA','Kuzeydoğu Anadolu (Erzurum, Kars…)'],['TRB','Ortadoğu Anadolu (Malatya, Van…)'],['TRC','Güneydoğu Anadolu (Gaziantep, Diyarbakır…)']];
 let ix='kfe';
 const NS={},data={};for(const t in IDX)for(const [c] of REG){const k=t+'_'+c;NS[k]=IDX[t].p+c;data[k]=new Map()}
+// Reel (kullanıcı isteği 20.12.2026): TÜFE genel endeksi TP.TUKFIY2025.GENEL (TÜİK, 2025=100, aylık); reel yıllık = ((X_t/X_{t-12}) / (TÜFE_t/TÜFE_{t-12}) − 1) × 100
+NS.tufe='TP.TUKFIY2025.GENEL';data.tufe=new Map();let real=false,P1=()=>{},P2=()=>{};
 function mkTree(){const kids=REG.slice(1).map(([c,n])=>({c,n,lv:1,key:ix+'_'+c}));return [{c:'TR',n:'Türkiye',lv:0,key:ix+'_TR',k:kids}]}
 let TREE=mkTree(),NODES={};function reNodes(){TREE=mkTree();NODES={};for(const x of TREE){NODES[x.c]=x;for(const y of x.k)NODES[y.c]=y}}reNodes();
 let MIN=IDX.kfe.min;
@@ -191,6 +198,36 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function chg(key,d){const m=data[key],x=m.get(d);if(x==null)return {e:null,a:null,b:null,y:null};
   const r=(o)=>o!=null&&o!==0?(x/o-1)*100:null;const dd=new Date(d);
   return {e:x,a:r(m.get(addM(d,-1))),b:r(m.get(Date.UTC(dd.getUTCFullYear()-1,11,1))),y:r(m.get(addM(d,-12)))}}
+function realY(key,d){const m=data[key],T=data.tufe,x=m.get(d),o=m.get(addM(d,-12)),t=T.get(d),t0=T.get(addM(d,-12));if(x==null||!o||t==null||!t0)return {r:null,n:x!=null&&o?(x/o-1)*100:null,t:t!=null&&t0?(t/t0-1)*100:null};return {r:((x/o)/(t/t0)-1)*100,n:(x/o-1)*100,t:(t/t0-1)*100}}
+function smooth(P){const n=P.length;if(n<2)return '';if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
+  const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
+// Reel yıllık değişim grafiği: gölgeli yumuşak çizgi, sıfıra göre simetrik eksen, artı yeşil / eksi kırmızı (SFİ sayfasındaki biçim); x ekseni ana grafikle hizalı, imleç eşli
+function draw2(view){const svg=$('s2');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const narrow=W<520;const m={l:narrow?48:60,r:14,t:12,b:28};
+  const key=NODES[selC].key;const v=view.map(r=>({d:r.d,...realY(key,r.d)})).filter(r=>r.r!=null);
+  if(!v.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${css('--mut')}" font-size="14">${data.tufe.size?'Bu aralıkta veri yok':'TÜFE verisi henüz yüklenmedi'}</text>`;P2=()=>{};return}
+  const w=W-m.l-m.r,h=H-m.t-m.b;const n=Math.max(view.length,12);const idx=new Map(view.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  let M=Math.max(...v.map(r=>Math.abs(r.r)))||1;const st=niceStep(M,narrow?2:3);M=Math.ceil(M*1.05/st)*st;
+  const Y=x=>m.t+(M-x)/(2*M)*h,y0=Y(0);let g='';
+  for(let x=-M;x<=M+1e-9;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*100)/100||0).toLocaleString('tr-TR')}</text>`;
+  g+=axisX(view,X,H,narrow);
+  const P=v.map(r=>[X(r.d),Y(r.r)]),dp=P.length>1?smooth(P):`M${P[0][0]},${P[0][1]}`,f=P[0][0],l=P[P.length-1][0];
+  const area=`${dp}L${l.toFixed(1)},${y0}L${f.toFixed(1)},${y0}Z`,up=css('--up'),rd=css('--red');
+  g+=`<defs><clipPath id="cpU"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="cpD"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath>
+   <linearGradient id="gU" x1="0" y1="${m.t}" x2="0" y2="${y0}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${up}" stop-opacity=".45"/><stop offset="1" stop-color="${up}" stop-opacity=".08"/></linearGradient>
+   <linearGradient id="gD" x1="0" y1="${y0}" x2="0" y2="${m.t+h}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${rd}" stop-opacity=".08"/><stop offset="1" stop-color="${rd}" stop-opacity=".45"/></linearGradient></defs>`;
+  if(P.length>1){g+=`<path d="${area}" fill="url(#gU)" clip-path="url(#cpU)"/><path d="${area}" fill="url(#gD)" clip-path="url(#cpD)"/>`;
+    g+=`<path d="${dp}" fill="none" stroke="${up}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#cpU)"/><path d="${dp}" fill="none" stroke="${rd}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#cpD)"/>`}
+  if(P.length<=24)for(const r of v)g+=`<circle cx="${X(r.d)}" cy="${Y(r.r)}" r="3" fill="${r.r>=0?up:rd}" stroke="${css('--bg')}" stroke-width="1.5"/>`;
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${y0}" y2="${y0}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><circle class="hd" r="4" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
+  svg.innerHTML=g;const tip=$('t2'),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx'),hd=svg.querySelector('.hd');
+  const show=d=>{const r=d==null?null:v.find(q=>q.d===d);if(!r){hx.setAttribute('visibility','hidden');hd.setAttribute('visibility','hidden');return}const bx=X(d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');hd.setAttribute('cx',bx);hd.setAttribute('cy',Y(r.r));hd.setAttribute('fill',r.r>=0?up:rd);hd.setAttribute('visibility','visible')};P2=show;
+  const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);show(b.d);P1(b.d);tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>Reel yıllık: <b class="${b.r>=0?'up':'dn'}">${sgn(b.r)}%</b><br>Nominal yıllık: ${sgn(b.n)}%<br>TÜFE yıllık: ${sgn(b.t)}%`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='8px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';show(null);P1(null)})}
 const sgn=v=>v==null?'—':(v>0?'+':v<0?'−':'')+pf.format(Math.abs(v));
 const cls=v=>v==null?'fl':v>0?'dn':v<0?'up':'fl'; // fiyat artışı kırmızı, düşüş yeşil
 function lastD(){const m=data[ix+'_TR'];let L=null;for(const d of m.keys())if(L==null||d>L)L=d;return L}
@@ -203,7 +240,7 @@ function axisX(view,X,H,narrow){if(!view.length)return '';const yrs=(view[view.l
   const lab=yrs>2?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
   for(const r of view){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(x-lastX>=minGap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lastX=x}last=k}}
   return g}
-function tipHTML(r){return `<b>${mf.format(new Date(r.d))}</b><br>Yıllık: <b>${sgn(r.y)}%</b><br>Yılbaşına göre: ${sgn(r.b)}%<br>Aylık: ${sgn(r.a)}%`}
+function tipHTML(r){const q=real&&mode==='y'?realY(NODES[selC].key,r.d).r:null;return `<b>${mf.format(new Date(r.d))}</b><br>Yıllık: <b>${sgn(r.y)}%</b>${q!=null?`<br>Reel yıllık: ${sgn(q)}%`:''}<br>Yılbaşına göre: ${sgn(r.b)}%<br>Aylık: ${sgn(r.a)}%`}
 function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const narrow=W<520;const m={l:narrow?48:60,r:14,t:14,b:28};
   const v2=view.filter(r=>val(r)!=null);if(!v2.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${css('--mut')}" font-size="14">Bu aralıkta veri yok</text>`;return}
   const w=W-m.l-m.r,h=H-m.t-m.b;const n=Math.max(view.length,12);const idx=new Map(view.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
@@ -225,9 +262,10 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
       else{const y=v>=0?Y(v)-4:Y(v)+4;g+=`<text transform="translate(${x+3.5},${y}) rotate(-90)" text-anchor="${v>=0?'start':'end'}" font-size="10" fill="${css('--ink')}">${t}</text>`}})}}
   g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" style="cursor:pointer"/>`;
   svg.innerHTML=g;const tip=$('t1'),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
+  P1=d=>{if(d==null||!idx.has(d)){hx.setAttribute('visibility','hidden');return}const bx=X(d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible')};
   const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v2[0],bd=1e9;for(const q of v2){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipHTML(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
-  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipHTML(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px';if(real&&mode==='y')P2(b.d)});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');P2(null)});
   hov.addEventListener('click',e=>{const b=near(e);pickD=pickD===b.d?null:b.d;render()})}
 function tile(id,v,pct){const el=$(id);el.className='big';el.textContent=pct?(v==null?'—':sgn(v)+'%'):(v==null?'—':pf.format(v))}
 // Seçili dönem değişimi (kullanıcı isteği 16.12.2026): bitiş ayı / başlangıçtan önceki ay (pano standardı: açılış = önceki dönemin kapanışı)
@@ -260,8 +298,10 @@ function render(){const L=lastD();if(L==null)return;const D=pickD??L;const node=
   tile('k1',c.y,true);tile('k2',c.b,true);tile('k3',c.a,true);for(const k of ['d1','d2','d3'])$(k).textContent=dl;
   $('h1').textContent=IDX[ix].n+' · '+node.n+' · '+MT[mode];$('ttl').textContent=IDX[ix].n;
   const all=rows();const from=range.from??addM(L,-35),to=range.to??L;const view=all.filter(r=>r.d>=from&&r.d<=to);cur=view;draw(view);
+  $('rl').hidden=mode!=='y';const ron=real&&mode==='y';$('rw').hidden=!ron;if(ron){$('h2').textContent=IDX[ix].n+' · '+node.n+' · reel yıllık değişim (TÜFE\'ye göre), %';draw2(view)}
   $('tdt').textContent=mf.format(new Date(D))+(pickD!=null?' · seçili ay (grafikte tekrar tıklayınca son aya döner)':' · son veri');table(D)}
-const ro=new ResizeObserver(()=>draw(cur));ro.observe($('s1'));
+const ro=new ResizeObserver(()=>{draw(cur);if(real&&mode==='y')draw2(cur)});ro.observe($('s1'));
+$('reel').addEventListener('click',()=>{real=!real;$('reel').setAttribute('aria-pressed',String(real));render()});
 for(const b of document.querySelectorAll('#idx button'))b.addEventListener('click',()=>{if(ix===b.dataset.i)return;ix=b.dataset.i;MIN=IDX[ix].min;$('from').min=$('to').min=ym(MIN);reNodes();pickD=null;for(const x of document.querySelectorAll('#idx button'))x.setAttribute('aria-pressed',String(x===b));if(window.ixLoad)window.ixLoad(ix);setPreset(preset??'3')});
 for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
