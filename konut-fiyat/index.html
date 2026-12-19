@@ -208,7 +208,7 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
   const v2=view.filter(r=>val(r)!=null);if(!v2.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="${css('--mut')}" font-size="14">Bu aralıkta veri yok</text>`;return}
   const w=W-m.l-m.r,h=H-m.t-m.b;const n=Math.max(view.length,12);const idx=new Map(view.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
   let lo=Math.min(...v2.map(val)),hi=Math.max(...v2.map(val));
-  if(mode==='e'){const pd=(hi-lo)*.08||1;lo=Math.max(0,lo-pd);hi+=pd}else{lo=Math.min(0,lo);hi=Math.max(0,hi);const pd=(hi-lo)*.06||1;if(lo<0)lo-=pd;hi+=pd}
+  if(mode==='e'){const pd=(hi-lo)*.08||1;lo=Math.max(0,lo-pd);hi+=pd}else{lo=Math.min(0,lo);hi=Math.max(0,hi);const pd=(hi-lo)*.06||1;if(lo<0)lo-=pd*2;hi+=pd*2.5}
   const st=niceStep(hi-lo,narrow?4:7);lo=mode==='e'?Math.floor(lo/st)*st:(lo<0?Math.floor(lo/st)*st:0);hi=Math.ceil(hi/st)*st;
   const Y=v=>m.t+(hi-v)/(hi-lo)*h;let g='';
   for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(v*100)/100).toLocaleString('tr-TR')}</text>`;
@@ -218,7 +218,11 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
   else{const bw=Math.min(22,Math.max(1,w/n*.72));const z=Y(0);
     for(const r of v2){const v=val(r),y=Y(v);const c=v>=0?css('--ag'):css('--red');g+=`<rect x="${X(r.d)-bw/2}" y="${Math.min(y,z)}" width="${bw}" height="${Math.max(.5,Math.abs(z-y))}" fill="${c}" ${pickD!=null&&pickD!==r.d?'opacity=".35"':''}/>`}
     g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${z}" y2="${z}" stroke="${css('--ink')}" stroke-width="1.2"/>`;
-    if(w/n>=30)for(const r of v2){const v=val(r);g+=`<text x="${X(r.d)}" y="${v>=0?Y(v)-5:Y(v)+14}" text-anchor="middle" font-size="11" fill="${css('--ink')}">${(Math.round(v*10)/10).toLocaleString('tr-TR')}</text>`}}
+    // Değer etiketleri her aralıkta görünür (kullanıcı isteği 19.12.2026): geniş çubukta yatay; dar çubukta dikey, sığmıyorsa her k'inci çubukta (son çubuk her zaman)
+    {const sp=w/n,rot=sp<30,k=rot?Math.max(1,Math.ceil(13/sp)):1,L=v2.length-1;
+     v2.forEach((r,i)=>{if((L-i)%k)return;const v=val(r),x=X(r.d),t=(Math.round(v*10)/10).toLocaleString('tr-TR');
+      if(!rot)g+=`<text x="${x}" y="${v>=0?Y(v)-5:Y(v)+14}" text-anchor="middle" font-size="11" fill="${css('--ink')}">${t}</text>`;
+      else{const y=v>=0?Y(v)-4:Y(v)+4;g+=`<text transform="translate(${x+3.5},${y}) rotate(-90)" text-anchor="${v>=0?'start':'end'}" font-size="10" fill="${css('--ink')}">${t}</text>`}})}}
   g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" style="cursor:pointer"/>`;
   svg.innerHTML=g;const tip=$('t1'),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
   const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v2[0],bd=1e9;for(const q of v2){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
