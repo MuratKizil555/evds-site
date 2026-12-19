@@ -67,6 +67,7 @@ for _m, _t in (("s", "SPT"), ("f", "FWD"), ("w", "SWP")):
     for _i in range(1, 5):
         DOVIZ[f"{_m}{_i}"] = f"TP.TLDOV0{_i}.{_t}"
     DOVIZ[f"{_m}t"] = f"TP.TLDOV05.{_t}"
+DOVIZ["et"] = "TP.TLDOV06.EFK"  # efektif işlemler, yalnızca toplam (19.12.2026)
 
 
 def monthly_avg(daily):
