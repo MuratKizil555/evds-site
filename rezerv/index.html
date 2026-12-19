@@ -213,7 +213,7 @@ function render(){if(mode==='net'){renderNet();return}
   const K=v.length?v[v.length-1]:weekRows(all,L.d,L.d)[0];if(!K)return;const D=df.format(new Date(K.d));
   $('k1').innerHTML=mr(K.t)+'<small>mr $</small>';$('d1').textContent='Son veri: '+D;
   setTile(2,'Önceki haftaya göre değişim',K.dT,df.format(new Date(K.A.d))+' → '+D+' · '+sign(K.dT)+'%'+pf.format(Math.abs(K.dT/(K.t-K.dT)*100)));
-  $('rng').textContent=v.length?`${df.format(new Date(v[0].A.d))} → ${df.format(new Date(v[v.length-1].d))} · ${v.length} hafta · Kaynak: EVDS, TCMB, LBMA`:'Seçili aralıkta veri yok.';
+  $('rng').textContent=v.length?`${df.format(new Date(v[0].A.d+864e5))} – ${df.format(new Date(v[v.length-1].d))} · ${v.length} hafta · Kaynak: EVDS, TCMB, LBMA`:'Seçili aralıkta veri yok.';
 }
 
 const svg=$('svg'),tip=$('tip');let cur=[];
@@ -295,7 +295,7 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   const one=selOff||sel==null?null:cur.find(r=>r.d===sel),v=one?[one]:cur,B=v[v.length-1];
   const S=f=>v.reduce((s,r)=>s+(f(r)||0),0),anyRaw=v.some(r=>r.raw),abU=v.some(r=>!r.raw&&!r.abk),fU=v.some(r=>!r.raw&&!r.fk),ton=S(r=>r.ton);
   const tr=(n,x,c,sum,ex)=>`<tr${sum?' class="sum"':''}><td>${c?`<span class="k" style="background:var(${c})"></span>`:''}${n}</td><td class="${x==null?'fl':x>0?'up':x<0?'dn':'fl'}">${x==null?'bilinmiyor':SG(x)}${ex||''}</td></tr>`;
-  let h=`<h3>${one?'Seçili hafta':'Seçili dönem'}</h3><div class="dt">${df.format(new Date(v[0].A.d))} → ${df.format(new Date(B.d))}${one?'':' · '+v.length+' hafta'}</div><div class="det"><table>`;
+  let h=`<h3>${one?'Seçili hafta':'Seçili dönem'}</h3><div class="dt">${df.format(new Date(v[0].A.d+864e5))} – ${df.format(new Date(B.d))}${one?'':' · '+v.length+' hafta'}</div><div class="det"><table>`;
   for(const [k,n,c] of PARTS){if(k==='un'&&!anyRaw)continue;h+=tr(n,S(r=>r[k]),c,0,k==='ga'&&!v.every(r=>r.raw)?` <span class="g">(${sign(ton)}${t1f.format(Math.abs(ton))} ton)</span>`:'')}
   h+=tr('= Brüt rezerv değişimi',S(r=>r.dT),null,1)+'</table><div class="dt" style="margin:2px 0 0">milyar $</div>';
   if(!v.every(r=>r.raw)){const X=k=>v.some(r=>!r.raw&&r.x[k]==null)?null:S(r=>r.x&&r.x[k]);
