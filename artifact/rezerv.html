@@ -523,7 +523,7 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   if(!v.every(r=>r.raw)){const X=k=>v.some(r=>!r.raw&&r.x[k]==null)?null:S(r=>r.x&&r.x[k]);
     h+='<h4>Swaplar</h4><table>'+tr('Altın swapı · bankalarla',X('dom'))+tr('Altın swapı · yurt dışı',X('ab'))+tr('TL karşılığı döviz swapları',X('tl'))+tr('Yurt dışı altın swapı karşılığı döviz',X('yd'))+'</table>';
     h+='<h4>Mevduat ve diğer</h4><table>'+tr('Bankalara ait altın (ZK, mevduat, teminat)',X('bank'))+tr('Döviz mevduatı ve diğer',S(r=>r.ot)-S(r=>r.x&&r.x.bank))+'</table>'}
-  h+=`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table><tr><td>Brüt rezerv</td><td>${mr(B.t)}</td></tr><tr><td>Altın</td><td>${mr(B.g)}</td></tr><tr><td>Döviz</td><td>${mr(B.f)}</td></tr></table></div>`;
+  h+='</div>';
   if(abU)h+='<p class="hint">Yurt dışı altın swapının bilinmediği haftalarda bu tutar altın alım-satımına, karşılığı döviz ise "Mevduat ve diğer"e karışır.</p>';
   if(fU)h+='<p class="hint">Bazı haftalarda döviz alım-satım tahmini hesaplanamadı; tutar "Mevduat ve diğer" içinde.</p>';
   el.innerHTML=h}
