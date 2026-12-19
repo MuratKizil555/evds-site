@@ -399,7 +399,7 @@ function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 function vals(r){if(mode==='s')return {p:r.v,t:r.st};const b=mode==='c'?prevOf(r):open;if(!b)return null;return {p:r.v.map((x,i)=>x-b.v[i]),t:r.st-b.st}}
 function render(){build();
   // Haftalık değişim (kullanıcı isteği 20.12.2026 "ana grafiğin karışık görüntüsü hoşuma gitmiyor" → 1. öneri): grup seçili değilken ana grafik yalnızca iki renk — yurt içi yerleşikler ve yurt dışı yerleşikler; 9 grup sağ tabloda, satıra tıklanınca o grup gelir
-  $('legend').style.display=(mode==='s'||(mode==='c'&&gsel!=null))?'none':'';
+  $('legend').style.display=(mode==='s'||mode==='k'||(mode==='c'&&gsel!=null))?'none':''; // Kümülatif'te de lejant yok (kullanıcı isteği 20.12.2026): renkler sağ tabloda
   // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
   if(mode==='c')$('legend').innerHTML=`<span><i style="background:${RC}"></i>Yurt içi yerleşikler</span><span><i style="background:${FC}"></i>${G[NR].n}</span>`;else $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
