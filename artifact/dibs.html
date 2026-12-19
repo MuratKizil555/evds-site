@@ -393,6 +393,7 @@ function prevOf(r){const i=ALL.indexOf(r);return i>0?ALL[i-1]:null}
 // Her satır için gösterilen değerler: stok, haftalık değişim (önceki Cuma'ya göre) ya da kümülatif değişim (açılışa göre)
 function vals(r){if(mode==='s')return {p:r.v,t:r.st};const b=mode==='c'?prevOf(r):open;if(!b)return null;return {p:r.v.map((x,i)=>x-b.v[i]),t:r.st-b.st}}
 function render(){build();
+  $('legend').style.display=mode==='s'?'none':''; // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
   $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
   const L=ALL[ALL.length-1];const from=range.from??MIN,to=range.to??L.d;
