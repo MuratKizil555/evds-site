@@ -221,16 +221,22 @@ function renderPanel(){const el=$('pie');let set,title,dt;
     </table><div class="g" style="font-size:12px;margin-top:4px">milyar $ · net altın pozisyonu ${n0.format(set[set.length-1].q)} ton</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
-  const k=[...data.A02.keys()];const end=k.length?Math.min(Math.max(...k),today.getTime()):today.getTime();const d=new Date(end);
+  const k=[...data.A02.keys()];let end=k.length?Math.min(Math.max(...k),today.getTime()):today.getTime();
+  // Haftalık görünümde hazır düğmeler Brüt rezerv sayfasıyla aynı tam haftaları kapsar (kullanıcı isteği 19.12.2026): bitiş = haftalık vaziyetin son Cuma'sı
+  // (brüt rezervle aynı gün yayımlanır), başlangıç Brüt rezervdeki kuralla bulunup haftanın Cumartesi'sine çekilir (açılış = önceki Cuma)
+  const WK=freq==='w'&&y!=='d1'&&y!=='all';
+  if(WK){const wk=data.wa?[...data.wa.keys()].filter(t=>t<=end):[];if(wk.length)end=Math.max(...wk);else{const e=new Date(end);end-=((e.getUTCDay()+2)%7)*864e5}}
+  const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='d1')d.setUTCDate(d.getUTCDate()-1);else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='w3')d.setUTCDate(d.getUTCDate()-21);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&y!=='ytd')d.setUTCDate(d.getUTCDate()+1); // dönem başı günü dahil değil: 1W = son 7 takvim günü (04.12–10.12)
+  if(WK){d.setUTCDate(d.getUTCDate()+((5-d.getUTCDay()+7)%7)-6)} // ilk Cuma ≥ başlangıç, onun haftasının Cumartesi'si
   const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;if(range.from===Math.min(f,t)&&range.to===Math.max(f,t)&&preset==null)return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
 // Tarih yazılırken bazı tarayıcılar/görünümler 'change' olayını geç ya da hiç göndermiyor (13.12.2026: artifact'te sağ tablo güncellenmedi) → 'input' ve odak kaybı da dinlenir; yazım sırasındaki ara yıllar (0002, 0020…) yok sayılır
 let inT=null;for(const id of ['from','to']){$(id).addEventListener('input',()=>{clearTimeout(inT);inT=setTimeout(onInput,300)});$(id).addEventListener('blur',onInput)}
-for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;$('svg').setAttribute('aria-label',(freq==='w'?'Haftalık':'Günlük')+' tahmini TCMB döviz alım-satımı');render()});
+for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';sel=null;$('svg').setAttribute('aria-label',(freq==='w'?'Haftalık':'Günlük')+' tahmini TCMB döviz alım-satımı');if(preset)setPreset(preset);else render()});
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 function ensure(){}
