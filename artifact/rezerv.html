@@ -411,8 +411,7 @@ const PARTS=[['ga','Altın alım (+) / satış (−)','--gold'],['fa','Döviz al
 let tahC={v:-1,px:null,a:[]};
 function tahDaily(){if(tahC.v===detVer&&tahC.px===pxArr)return tahC.a;const out=[];let p=null;
   for(const [d,v] of dArr('A02')){const l=det.A10.get(d),u=dAt('usd',d),sa=dAt('swA',d),ss=dAt('swS',d),P=priceAt(d);if(l==null||!u||sa==null||ss==null||!P)continue;
-    const g16=dAt('g16',d);if(g16==null)continue; // swap düzeltmesi (19.12.2026): yalnızca TL karşılığı döviz swapları = (alım − g14 − g18) − (satım − g16)
-    const r={d,x:(v-l)/(u*1000)-((sa-(dAt('g14',d)||0)-(dAt('g18',d)||0))-(ss-g16)),P};
+    const r={d,x:(v-l)/(u*1000)-(sa-ss),P};
     if(p){const w=dAt('wa',d-864e5,13);out.push([d,w==null?null:(r.x-p.x)-((w-(dAt('wz',d-864e5,13)||0)-(dAt('wb',d-864e5,13)||0)-(dAt('wt',d-864e5,13)||0))/1e6)*32150.75*(r.P-p.P)/1e6])}p=r}
   tahC={v:detVer,px:pxArr,a:out};return out}
 function tahWeek(A,B){let s=0,n=0;for(const [d,x] of tahDaily()){if(d<=A)continue;if(d>B)break;if(x==null)return null;s+=x;n++}return n?s:null}
@@ -422,9 +421,8 @@ function weekRows(all,from,to){const out=[];
     const a=A.d>=DMIN?detAt(A.d):null,b=a?detAt(B.d):null;
     if(a&&b){const k=b.P/TOZ,dA=b.a-a.a,dBank=b.bank-a.bank,dDom=-(b.dom-a.dom),dAb=a.ab!=null&&b.ab!=null?-(b.ab-a.ab):null,sat=dA-dBank-dDom-(dAb??0);
       const tl=a.swF!=null&&b.swF!=null?b.swF-a.swF:null,yd=a.abu!=null&&b.abu!=null?b.abu-a.abu:null,ts=tahWeek(A.d,B.d);
-      r.ton=sat;r.abk=dAb!=null;r.fk=ts!=null;r.ga=sat*k;r.pe=(B.g-A.g)-dA*k;r.fa=ts??0;const gx=d=>{const g=dAt('g16',d,6);return g==null?null:g-(dAt('g14',d,6)||0)-(dAt('g18',d,6)||0)},g0=gx(A.d),g1=gx(B.d),bfx=ts!=null&&g0!=null&&g1!=null?g1-g0:null;
-      r.sw=(dDom+(dAb??0))*k+(tl??0)+(yd??0)+(bfx??0);r.ot=r.dT-r.ga-r.pe-r.fa-r.sw;r.un=0;
-      r.x={bank:dBank*k,dom:dDom*k,ab:dAb==null?null:dAb*k,tl,yd,bfx}}
+      r.ton=sat;r.abk=dAb!=null;r.fk=ts!=null;r.ga=sat*k;r.pe=(B.g-A.g)-dA*k;r.fa=ts??0;r.sw=(dDom+(dAb??0))*k+(tl??0)+(yd??0);r.ot=r.dT-r.ga-r.pe-r.fa-r.sw;r.un=0;
+      r.x={bank:dBank*k,dom:dDom*k,ab:dAb==null?null:dAb*k,tl,yd}}
     else{const P0=priceAt(A.d),P1=priceAt(B.d);r.pe=P0&&P1?A.g/P0*(P1-P0):0;r.ga=r.fa=r.sw=r.ot=0;r.un=r.dT-r.pe;r.raw=true}
     out.push(r)}return out}
 const SG=v=>sign(v)+mr(Math.abs(v)),t1f=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -523,7 +521,7 @@ function renderPie(){if(mode==='net'){renderNetPie();return}
   for(const [k,n,c] of PARTS){if(k==='un'&&!anyRaw)continue;h+=tr(n,S(r=>r[k]),c,0,k==='ga'&&!v.every(r=>r.raw)?` <span class="g">(${sign(ton)}${t1f.format(Math.abs(ton))} ton)</span>`:'')}
   h+=tr('= Brüt rezerv değişimi',S(r=>r.dT),null,1)+'</table><div class="dt" style="margin:2px 0 0">milyar $</div>';
   if(!v.every(r=>r.raw)){const X=k=>v.some(r=>!r.raw&&r.x[k]==null)?null:S(r=>r.x&&r.x[k]);
-    h+='<h4>Swaplar</h4><table>'+tr('Altın swapı · bankalarla',X('dom'))+tr('Bankalarla altın swapı karşılığı döviz',X('bfx'))+tr('Altın swapı · yurt dışı',X('ab'))+tr('TL karşılığı döviz swapları',X('tl'))+tr('Yurt dışı altın swapı karşılığı döviz',X('yd'))+'</table>';
+    h+='<h4>Swaplar</h4><table>'+tr('Altın swapı · bankalarla',X('dom'))+tr('Altın swapı · yurt dışı',X('ab'))+tr('TL karşılığı döviz swapları',X('tl'))+tr('Yurt dışı altın swapı karşılığı döviz',X('yd'))+'</table>';
     h+='<h4>Mevduat ve diğer</h4><table>'+tr('Bankalara ait altın (ZK, mevduat, teminat)',X('bank'))+tr('Döviz mevduatı ve diğer',S(r=>r.ot)-S(r=>r.x&&r.x.bank))+'</table>'}
   h+='</div>';
   if(abU)h+='<p class="hint">Yurt dışı altın swapının bilinmediği haftalarda bu tutar altın alım-satımına, karşılığı döviz ise "Mevduat ve diğer"e karışır.</p>';
