@@ -531,6 +531,11 @@ def main():
         if not cr[k]:
             raise RuntimeError(f"carry {c} boş geldi")
     cr["usd"] = {d: v for d, v in raw_daily["usd"].items() if d >= dt.date(2020, 1, 1)}
+    # 19.12.2026 model: TCMB'nin döviz karşılığı altın swap stokları (TL bacağı yok) → TL karşılığı swap = toplam − bunlar
+    for k, c in (("g14", "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR"), ("g16", "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR"), ("g18", "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR")):
+        cr[k] = series(c, dt.date(2021, 1, 1), today)
+        if not cr[k]:
+            raise RuntimeError(f"carry {c} boş geldi")
     print("carry: " + ", ".join(f"{k} son {max(v)}={v[max(v)]}" for k, v in cr.items() if v))
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "carry.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in cr.items()}}, fo, separators=(",", ":"))
