@@ -178,7 +178,7 @@ const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
 let mode='s',range={from:null,to:null},preset='ytd',view=[],open=null,sel=null,usr=false;
 // Haftalık değişimde grup seçimi (kullanıcı isteği 20.12.2026): sağ tabloda bir satıra tıklanınca grafikte yalnızca o grup; aynı satıra tekrar tıklayınca hepsi
-let gsel=null;const RC='#3d4f63';
+let gsel=null;const RC='#2b6a9e',FC='#e39a3b';
 const fm=v=>v==null?'—':(v<0?'−':'')+n1.format(Math.abs(v)/1e3);
 const sv=v=>{if(v==null)return '—';const t=n1.format(Math.abs(v)/1e3);return (/^0([,.]0+)?$/.test(t)?'':v>0?'+':'−')+t};
 const cl=v=>v>0?'up':v<0?'dn':'fl';
@@ -201,7 +201,7 @@ function render(){build();
   // Haftalık değişim (kullanıcı isteği 20.12.2026 "ana grafiğin karışık görüntüsü hoşuma gitmiyor" → 1. öneri): grup seçili değilken ana grafik yalnızca iki renk — yurt içi yerleşikler ve yurt dışı yerleşikler; 9 grup sağ tabloda, satıra tıklanınca o grup gelir
   $('legend').style.display=(mode==='s'||(mode==='c'&&gsel!=null))?'none':'';
   // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
-  if(mode==='c')$('legend').innerHTML=`<span><i style="background:${RC}"></i>Yurt içi yerleşikler</span><span><i style="background:${G[NR].c}"></i>${G[NR].n}</span>`;else $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
+  if(mode==='c')$('legend').innerHTML=`<span><i style="background:${RC}"></i>Yurt içi yerleşikler</span><span><i style="background:${FC}"></i>${G[NR].n}</span>`;else $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
   const L=ALL[ALL.length-1];const from=range.from??MIN,to=range.to??L.d;
   view=ALL.filter(r=>r.d>=from&&r.d<=to);open=refBefore(from)||view[0];
@@ -218,7 +218,7 @@ function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode
   const n=Math.max(v.length,16),X=i=>m.l+(i+.5)/n*w;
   const GS=mode==='c'?gsel:null,PP=o=>GS==null?o.x.p:o.x.p.map((x,j)=>j===GS?x:0);
   const AG=mode==='c'&&GS==null,resv=o=>o.x.p.slice(0,NR).reduce((a,x)=>a+x,0);
-  const SER=o=>AG?[{p:resv(o),c:RC},{p:o.x.p[NR],c:G[NR].c}]:PP(o).map((p,j)=>({p,c:G[j].c}));
+  const SER=o=>AG?[{p:resv(o),c:RC},{p:o.x.p[NR],c:FC}]:PP(o).map((p,j)=>({p,c:G[j].c}));
   const pos=o=>SER(o).reduce((a,x)=>a+Math.max(0,x.p),0),neg=o=>SER(o).reduce((a,x)=>a+Math.min(0,x.p),0);
   const LN=mode==='k';let ymax=Math.max(0,...v.map(pos),...(LN?v.map(o=>o.x.t):[])),ymin=Math.min(0,...v.map(neg),...(LN?v.map(o=>o.x.t):[]));const sp=(ymax-ymin)||1;ymax+=sp*.06;if(ymin<0)ymin-=sp*.06;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1e3,narrow?4:7)*1e3;let s='';
@@ -237,7 +237,7 @@ function draw(){document.querySelector('.chartwrap').classList.toggle('one',mode
   const P2=two?draw2(v,X,m,w,n):null;
   hov.addEventListener('mousemove',e=>{const i=near(e),o=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');if(P2)P2.show(i);
     const f=mode==='s'?fm:sv,res=o.x.p.slice(0,NR).reduce((a,x)=>a+x,0);
-    tip.innerHTML=`<b>${df.format(new Date(o.r.d))}</b>${mode==='k'?` <span style="color:var(--mut)">· ${df.format(new Date(open.d))}'den beri</span>`:''}`+(AG?`<br><span style="color:${RC}">■</span> Yurt içi yerleşikler: <b>${f(res)}</b><br><span style="color:${G[NR].c}">■</span> ${G[NR].n}: <b>${f(o.x.p[NR])}</b>`:G.map((x,j)=>GS!=null&&j!==GS?'':`<br><span style="color:${x.c}">■</span> ${x.n}: <b>${f(o.x.p[j])}</b>`).join('')+`<br>Yurt içi yerleşikler: <b>${f(res)}</b>`)+`<br>Toplam: <b>${f(o.x.t)}</b> milyar TL`;
+    tip.innerHTML=`<b>${df.format(new Date(o.r.d))}</b>${mode==='k'?` <span style="color:var(--mut)">· ${df.format(new Date(open.d))}'den beri</span>`:''}`+(AG?`<br><span style="color:${RC}">■</span> Yurt içi yerleşikler: <b>${f(res)}</b><br><span style="color:${FC}">■</span> ${G[NR].n}: <b>${f(o.x.p[NR])}</b>`:G.map((x,j)=>GS!=null&&j!==GS?'':`<br><span style="color:${x.c}">■</span> ${x.n}: <b>${f(o.x.p[j])}</b>`).join('')+`<br>Yurt içi yerleşikler: <b>${f(res)}</b>`)+`<br>Toplam: <b>${f(o.x.t)}</b> milyar TL`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   const hide1=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
   hov.addEventListener('mouseleave',()=>{hide1();if(P2)P2.hide()});
@@ -307,7 +307,7 @@ function panel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>DİBS</h3>
   if(!A||!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Önceki hafta verisi yok.</div>`;return}
   const pk=mode==='c';const row=(nm,c,a,b,cls,gi)=>`<tr${(cls||(pk&&gi!=null))?` class="${[cls||'',pk&&gi!=null?'gr':'',pk&&gi!=null&&gi===gsel?'gs':''].join(' ').trim()}"`:''}${pk&&gi!=null?` data-g="${gi}"`:''}><td>${c?`<span class="k" style="background:${c}"></span>`:''}${nm}</td><td>${fm(b)}</td><td class="${cl(b-a)}">${sv(b-a)}</td><td>%${p1.format(b/B.st*100)}</td></tr>`;
   let t=G.slice(0,NR).map((x,j)=>row(x.n,x.c,A.v[j],B.v[j],'',j)).join('');
-  t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 8 kalem)</span>',pk?RC:null,A.s1,B.s1,'sum')+row(G[NR].n,G[NR].c,A.s2,B.s2,'',NR)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
+  t+=row('<b>= Yurt içi yerleşikler</b> <span class="g">(üstteki 8 kalem)</span>',pk?RC:null,A.s1,B.s1,'sum')+row(G[NR].n,pk&&gsel==null?FC:G[NR].c,A.s2,B.s2,'',NR)+row('<b>= Toplam DİBS stoku</b> <span class="g">(yurt içi + yurt dışı)</span>',null,A.st,B.st,'sum');
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.d))} → ${df.format(new Date(B.d))} · milyar TL</div><table style="margin-top:8px"${pk&&gsel!=null?' class="hasg"':''}><tr><th></th><th>Stok</th><th>Değişim</th><th>Pay</th></tr>${t}</table>`;
   for(const tr of el.querySelectorAll('tr.gr'))tr.addEventListener('click',()=>{const j=+tr.dataset.g;gsel=gsel===j?null:j;render()})}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);ro.observe($('svg2'));
