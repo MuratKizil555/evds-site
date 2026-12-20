@@ -125,7 +125,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <div id="kwrap"><svg id="klink" aria-hidden="true"></svg><button id="kir" aria-pressed="false">Kırılım</button></div>
   <div class="mode" id="freq" role="group" aria-label="Sıklık" style="margin-top:4px"><button data-f="d" aria-pressed="true">Günlük</button><button data-f="m" aria-pressed="false">Aylık</button></div>
   <div class="tiles">
-    <div class="tile"><b id="t1b">Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div id="u1" style="display:none;color:#5fbf8a;font-weight:700;font-size:clamp(17px,2vw,22px);margin-top:2px"></div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t1b">Üretim · son gün</b><div class="big" id="k1">—<small>GWh</small></div><div id="u1" style="display:none;margin-top:4px;line-height:1.35"></div><div class="date" id="d1"></div></div>
     <div class="tile"><b id="t2b">Tüketim · son gün</b><div class="big" id="k2">—<small>GWh</small></div><div class="date" id="d2"></div></div>
   </div>
 </header>
@@ -162,6 +162,7 @@ const SN=new Map();
 // Tahmini USD karşılığı (kullanıcı isteği 20.12.2026): MWh × aylık ortalama piyasa takas fiyatı (EPİAŞ günlük bülteni, TL/MWh) ÷ aylık ortalama USD/TL (TP.DK.USD.A.YTL).
 // Her ay elle güncellenir: 'YYYY-AA':[PTF, kur]; ay yoksa son ay kullanılır. Aralık 2026 değerleri 18.12 itibarıyla.
 const PTF=/*PTF-JSON*/{"2025-01":[2508.8,35.456],"2025-02":[2478.28,36.094],"2025-03":[2183.83,36.9707],"2025-04":[2452.67,38.0218],"2025-05":[2458.15,38.6854],"2025-06":[2202.23,39.3392],"2025-07":[2965.16,40.1061],"2025-08":[2939.24,40.7283],"2025-09":[2729.02,41.2192],"2025-10":[2739.5,41.7303],"2025-11":[2784.1,42.1792],"2025-12":[2973.04,42.5861],"2026-01":[2894.92,43.1125],"2026-02":[2078.2,43.5857],"2026-03":[1620.32,44.0737],"2026-04":[921.06,44.6497],"2026-05":[590.9,45.3151],"2026-06":[1240.16,46.1353],"2026-07":[2699.61,46.9494],"2026-08":[2907.81,47.7388],"2026-09":[2742.43,48.5187],"2026-10":[2925.47,49.3112],"2026-11":[2850.88,50.2238],"2026-12":[3102.83,50.9769]}/*PTF-END*/;
+const um=v=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
 function usdMwh(t){const k=new Date(t).toISOString().slice(0,7);let v=PTF[k];if(!v){const ks=Object.keys(PTF).sort();const q=ks.filter(x=>x<=k).pop()||ks[0];v=PTF[q]}return v[0]/v[1]}
 const EP=new Map();
 function epLoad(j){for(const [d,r] of Object.entries((j&&j.daily)||{})){const c=r.cons&&r.cons.consumption,ni=r.gen&&r.gen.importExport;if(c==null||ni==null||r.gen_saat!==24||r.cons_saat!==24)continue;EP.set(Date.parse(d+'T00:00:00Z'),{t:c,ni})}}
@@ -199,7 +200,7 @@ function render(){const dd=daily();
   if(dd.length){const L=dd[dd.length-1];const ds=df.format(new Date(L.d))+(L.ep?' · geçici (EPİAŞ)':'');
     $('k2').parentNode.style.display=view!=='u'?'none':'';$('u1').style.display=view==='d'?'':'none';
     if(view==='k'){const kd=kDaily();const K=kd[kd.length-1];if(K){const nb=K.bx-K.bm,ng=K.gx-K.gm,nt=nb+ng,sg=v=>(v>0?'+':v<0?'−':'')+fm(Math.abs(v));$('t1b').textContent=(nt>=0?'Bulgaristan ve Yunanistan\'a net ihracat':'Bulgaristan ve Yunanistan\'dan net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=df.format(new Date(K.d))+` · Bulgaristan ${sg(nb)} · Yunanistan ${sg(ng)}`}}
-    else if(view==='d'){const nt=(L.x||0)-(L.i||0);$('t1b').textContent=(nt>=0?'Net ihracat':'Net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=ds;$('u1').textContent='≈ '+new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(nt)*1000*usdMwh(L.d)/1e6)+' milyon $ · tahmini'}
+    else if(view==='d'){const nt=(L.x||0)-(L.i||0);$('t1b').textContent=(nt>=0?'Net ihracat':'Net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=ds;$('u1').innerHTML='<div style="font-size:12px;color:var(--mut)">USD karşılığı · tahmini</div><div style="font-size:15px;font-weight:700;color:#5fbf8a">'+um(Math.abs(nt)*1000*usdMwh(L.d)/1e6)+' milyon $</div>'}
     else{$('t1b').textContent='Üretim · son gün';$('t2b').textContent='Tüketim · son gün';$('k1').innerHTML=fm(L.u)+'<small>GWh</small>';$('k2').innerHTML=fm(L.t)+'<small>GWh</small>';
     $('d1').textContent=ds+(L.n!=null&&L.u?` · yenilenebilir payı ${pc(L.y/(L.n+L.y)*100)}`:'');$('d2').textContent=ds}}
   const all=rows();legend();if(!all.length){svg.innerHTML='';return}
@@ -267,7 +268,7 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   else pie=`<div class="g" style="font-size:13px;margin:6px 0">${set.every(r=>r.ep)?'Geçici veride (EPİAŞ) kaynak kırılımı yok.':'Yenilenebilir / yenilenemez kırılımı Şubat 2026\'dan itibaren yayımlanıyor.'}</div>`;
   let tb=`<tr><td><b>Üretim</b></td><td><b>${fm(u)}</b></td></tr>`;
   tb+=`<tr><td>İthalat</td><td>+${fm(i)}</td></tr><tr><td>İhracat</td><td>−${fm(x)}</td></tr><tr class="sum"><td>Tüketim</td><td>${fm(t)}</td></tr><tr><td>Üretim − tüketim</td><td class="${u-t>0?'up':u-t<0?'dn':'fl'}">${(u-t>0?'+':u-t<0?'−':'')+fm(Math.abs(u-t))}</td></tr>`;
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div>${pie}<div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh</div>${(q=>q?`<div class="g" style="font-size:12px;margin-top:4px">Son ${q} gün geçici veri (EPİAŞ); bu günlerde ithalat ve ihracat net yazılır.</div>`:'')(set.filter(r=>r.ep).length)}</div>`}
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div>${pie}<div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh</div>${view==='d'?`<table style="margin-top:8px"><tr><td>İhracatın USD karşılığı · tahmini</td><td style="color:#5fbf8a;font-weight:700">${um(set.reduce((a,r)=>a+(r.x||0)*1000*usdMwh(r.d),0)/1e6)} mn $</td></tr></table>`:''}${(q=>q?`<div class="g" style="font-size:12px;margin-top:4px">Son ${q} gün geçici veri (EPİAŞ); bu günlerde ithalat ve ihracat net yazılır.</div>`:'')(set.filter(r=>r.ep).length)}</div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const dd=view==='k'?kDaily():daily();const end=dd.length?dd[dd.length-1].d:today.getTime();const d=new Date(end);
