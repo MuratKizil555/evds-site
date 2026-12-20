@@ -209,7 +209,8 @@ function render(){const all=rows(),W=freq==='w';
   $('lg').innerHTML=W?KEYS.map(k=>`<span><i style="background:var(${k[2]})"></i>${k[1]}</span>`).join('')+'<span><i style="background:var(--unk)"></i>Alım-satım ve yurt dışı swap ayrılamadı</span>':'<span><i style="background:var(--gi)"></i>Bankalarla swap · yukarı: altın geri geldi, aşağı: swapla verildi</span>';
   $('src').textContent=W?'Kaynak: EVDS, TCMB, LBMA':'Kaynak: EVDS, LBMA';
   if(!all.length){for(const n of [1,2,3]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
-  const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;const v=all.filter(r=>r.d>=from&&r.d<=to);
+  const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;// Haftalık standart (kullanıcı isteği 20.12.2026): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü) seçili dönemde olan hafta sayılır → 1M = 4 hafta, 3M = 13 hafta
+  const DAY=864e5,inW=r=>(Math.min(r.d,to)-Math.max(r.d-6*DAY,from))/DAY+1>=4;const v=all.filter(r=>W?inW(r):(r.d>=from&&r.d<=to));
   // Orta kutular her zaman son veri (seçili aralığın son haftası/günü; kullanıcı isteği 19.12.2026); dönem toplamı sağ tabloda
   const K=v.length?v[v.length-1]:L,kv=[K],per=df.format(new Date(K.d));
   if(W){const a=tot(kv,'ftr'),b=tot(kv,'fdom'),c=tot(kv,'fab');
@@ -217,7 +218,7 @@ function render(){const all=rows(),W=freq==='w';
     setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
     setTile(3,'Yurt dışı swap',c,per+(K.ab==null?' · bu dönemde bilinmiyor':' · swapta duran '+F(V(K.ab,K.px))+' '+U()))}
   else{setTile(1,'Bankalarla swap',V(K.fdom,K.px),df.format(new Date(K.d)));setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),df.format(new Date(K.d)),false)}
-  cur=v;draw(v);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
+  cur=v;draw(v);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(W?v[0].d-6*864e5:v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 const parts=r=>freq==='d'?[[V(r.fdom,r.px),'--gi','Bankalarla swap']]:r.ftr!=null?KEYS.map(k=>[V(r[k[0]],r.px),k[2],k[1]]):[[V(r.fdom,r.px),'--gi','Bankalarla swap'],[V(r.funk,r.px),'--unk','Alım-satım + yurt dışı swap']];
 function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;if(!v.length){svg.innerHTML='';return}
@@ -245,7 +246,7 @@ function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;i
   hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function renderPanel(){const el=$('pie'),W=freq==='w';if(!cur.length){el.innerHTML='<h3>—</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
   const one=sel==null?null:cur.find(r=>r.d===sel),v=one?[one]:cur,B=v[v.length-1];
-  const title=one?(W?'Seçili hafta':'Seçili gün'):'Seçili dönem',dt=one?df.format(new Date(one.d)):df.format(new Date(v[0].d))+' – '+df.format(new Date(B.d))+' · '+v.length+(W?' hafta':' iş günü');
+  const title=one?(W?'Seçili hafta':'Seçili gün'):'Seçili dönem',dt=one?(W?df.format(new Date(one.d-6*864e5))+' – ':'')+df.format(new Date(one.d)):df.format(new Date(W?v[0].d-6*864e5:v[0].d))+' – '+df.format(new Date(B.d))+' · '+v.length+(W?' hafta':' iş günü');
   const tr=(l,x,c,k)=>`<tr${k?' class="sum"':''}><td>${c?`<i class="k" style="background:var(${c})"></i>`:''}${l}</td><td class="${x==null?'fl':cls(x)}">${FS(x)}</td></tr>`;
   const tn=(l,x)=>`<tr><td>${l}</td><td>${x==null?'bilinmiyor':F(x)}</td></tr>`;let h='';
   if(W){const a=tot(v,'ftr'),b=tot(v,'fdom'),c=tot(v,'fab'),bk=tot(v,'fbank'),fa=tot(v,'fa');

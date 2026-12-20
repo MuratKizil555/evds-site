@@ -21,3 +21,23 @@ for name, keep in (("sinir", None), ("epias", 120)):
     with open(dst, "w", encoding="utf-8") as f:
         json.dump({"daily": {k: daily[k] for k in keys}}, f, separators=(",", ":"), ensure_ascii=False)
     print(f"SEED {name}: {n0} → {len(keys)} gün, son {keys[-1] if keys else '-'}")
+
+
+# URDL (haftalık uluslararası rezervler tablosu) ve LBMA AM/PM: aynı anahtarlarla birleştir, eski kayıtlar korunur
+for src, dst, keys in (("data/urdl.json", "seed/urdl_haftalik.json", ("w", "m")), ("data/lbma.json", "seed/lbma_altin.json", ("am", "pm"))):
+    if not os.path.exists(src):
+        print(f"SEED {dst}: {src} yok, atlandı"); continue
+    try:
+        with open(dst) as f:
+            old = json.load(f)
+    except Exception:
+        old = {}
+    with open(src) as f:
+        new = json.load(f)
+    info = []
+    for k in keys:
+        m = dict(old.get(k, {})); n0 = len(m); m.update(new.get(k, {}))
+        old[k] = dict(sorted(m.items())); info.append(f"{k} {n0} → {len(m)}, son {max(m) if m else '-'}")
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump(old, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"SEED {dst}:", "; ".join(info))
