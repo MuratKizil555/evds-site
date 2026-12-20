@@ -133,6 +133,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     <div class="tile" id="tl3"><b id="t3">—</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
     <div class="tile"><b id="t4">—</b><div class="big" id="k4">—</div><div class="date" id="d4"></div></div>
   </div>
+  <div class="date" id="tdate" style="margin-top:10px"></div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -456,18 +457,20 @@ function render(){const all=rows(),W=freq==='w';
   $('tl3').style.display=W?'':'none';
   $('lg').innerHTML=W?KEYS.map(k=>`<span><i style="background:var(${k[2]})"></i>${k[1]}</span>`).join('')+'<span><i style="background:var(--unk)"></i>Alım-satım ve yurt dışı swap ayrılamadı</span>':'<span><i style="background:var(--gi)"></i>Bankalarla swap · yukarı: altın geri geldi, aşağı: swapla verildi</span>';
   $('src').textContent=W?'Kaynak: EVDS, TCMB, LBMA':'Kaynak: EVDS, LBMA';
-  if(!all.length){for(const n of [1,2,3,4]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
+  if(!all.length){$('tdate').textContent='';for(const n of [1,2,3,4]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
   const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;// Haftalık standart (kullanıcı isteği 20.12.2026): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü) seçili dönemde olan hafta sayılır → 1M = 4 hafta, 3M = 13 hafta
   const DAY=864e5,inW=r=>(Math.min(r.d,to)-Math.max(r.d-6*DAY,from))/DAY+1>=4;const v=all.filter(r=>W?inW(r):(r.d>=from&&r.d<=to));
   // Orta kutular her zaman SON VERİ (seçili aralıktan bağımsız; kullanıcı isteği 20.12.2026); dönem toplamı sağ tabloda
   const K=L,kv=[K],per=df.format(new Date(K.d));
   // TCMB net altın stoku = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat); haftalık vaziyet, son Cuma
-  {const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB net altın stoku',V(N.a-N.bank,N.px),df.format(new Date(N.d))+' · fiziki '+F(V(N.a,N.px))+' − bankalara ait '+F(V(N.bank,N.px)),false);else{$('t4').textContent='TCMB net altın stoku';$('k4').textContent='—';$('d4').textContent=''}}
+  {const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB net altın stoku',V(N.a-N.bank,N.px),(W?'':df.format(new Date(N.d))+' (haftalık veri) · ')+'fiziki '+F(V(N.a,N.px))+' − bankalara ait '+F(V(N.bank,N.px)),false);else{$('t4').textContent='TCMB net altın stoku';$('k4').textContent='—';$('d4').textContent=''}}
   if(W){const a=tot(kv,'ftr'),b=tot(kv,'fdom'),c=tot(kv,'fab');
-    setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,per+(a==null?' · yurt dışı swaptan ayrılamıyor':''));
-    setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
-    setTile(3,'Yurt dışı swap',c,per+(K.ab==null?' · bu dönemde bilinmiyor':' · swapta duran '+F(V(K.ab,K.px))+' '+U()))}
-  else{setTile(1,'Bankalarla swap',V(K.fdom,K.px),df.format(new Date(K.d)));setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),df.format(new Date(K.d)),false)}
+    setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,a==null?'yurt dışı swaptan ayrılamıyor':'');
+    setTile(2,'Bankalarla swap',b,'swapta duran '+F(V(K.dom,K.px))+' '+U());
+    setTile(3,'Yurt dışı swap',c,K.ab==null?'bu dönemde bilinmiyor':'swapta duran '+F(V(K.ab,K.px))+' '+U())}
+  else{setTile(1,'Bankalarla swap',V(K.fdom,K.px),'');setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),'',false)}
+  // Kutuların tarihi tek yerde, kutuların altında (kullanıcı isteği 20.12.2026). Haftalıkta dört kutu da aynı haftadan (L); Günlükte net altın stoku haftalık veriden geldiği için kendi tarihini taşır.
+  $('tdate').textContent=W?'Son veri: '+df.format(new Date(K.d-6*864e5))+' – '+per+' haftası':'Son veri: '+per;
   const pv=W&&to>=L.d?PV:[];if(pv.length)$('lg').innerHTML+='<span><i style="background:var(--gi);opacity:.45"></i>Geçici · bankalarla swap, günlük veriden</span>';
   cur=v.concat(pv);draw(cur);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(W?v[0].d-6*864e5:v[0].d))} – ${df.format(new Date(v[v.length-1].d))}${pv.length?' · geçici: '+df.format(new Date(pv[pv.length-1].as))+"'a kadar":''} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
