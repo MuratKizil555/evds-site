@@ -105,6 +105,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 .hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:12.5px}.hb .bar{height:10px;background:var(--fx);border-radius:2px}.hb .n{text-align:right;font-variant-numeric:tabular-nums}.hb .h{color:var(--mut);font-size:11.5px}
+.tiles .big{font-size:clamp(26px,3.2vw,36px)}.tiles .big .an{font-size:15px;font-weight:600;font-stretch:100%;margin-left:12px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -118,7 +119,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   </div>
   <div class="tiles">
     <div class="tile"><b id="t1b">Son hafta</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
-    <div class="tile"><b>Geçen yılın aynı haftasına göre</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile"><b id="t2b">Önceki haftaya göre</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -173,7 +174,12 @@ function render(){const all=rows();$('sub').textContent=SUB[msr]+' · '+UNIT[msr
   $('legend').innerHTML=vw==='duz'?`<span><i style="background:var(--fx)"></i>Haftalık</span><span><i style="background:#d08c2e;height:3px;vertical-align:4px"></i>4 haftalık hareketli ortalama</span>`:`<span><i style="background:#c2185b;height:3px;vertical-align:4px"></i>Yıllık değişim % (geçen yılın aynı haftasına göre)</span>`;
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1];$('t1b').textContent='Son hafta ('+UNIT[msr]+')';$('k1').textContent=fmt(L.v);$('d1').textContent=df.format(new Date(L.d))+' haftası';
-  $('k2').textContent=pct(L.y);$('k2').className='big '+(L.y>0?'up':L.y<0?'dn':'');$('d2').textContent=df.format(new Date(L.d-364*864e5))+' haftasına göre';
+  if(vw==='duz'){const P=all.length>1?all[all.length-2]:null;
+    // Önceki haftaya göre % = (X_t ÷ X_{t−1} − 1) × 100 · yıllıklandırılmış (basit) = haftalık % × 52
+    const w=P&&P.v?((L.v/P.v)-1)*100:null,an=w==null?null:w*52,c=w>0?'up':w<0?'dn':'';
+    $('t2b').textContent='Önceki haftaya göre';$('k2').className='big '+c;
+    $('k2').innerHTML=pct(w)+(an==null?'':`<span class="an">yıllıklandırılmış ${pct(an)}</span>`);$('d2').textContent=P?df.format(new Date(P.d))+' haftasına göre':''}
+  else{$('t2b').textContent='Geçen yılın aynı haftasına göre';$('k2').textContent=pct(L.y);$('k2').className='big '+(L.y>0?'up':L.y<0?'dn':'');$('d2').textContent=df.format(new Date(L.d-364*864e5))+' haftasına göre'}
   const [from,to]=wkSnap(range.from??MIN,range.to??L.d);view=all.filter(r=>r.d>=from&&r.d<=to);draw();renderPanel();
   $('rng').textContent=view.length?`Grafik ve sektörler: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} haftaları · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
