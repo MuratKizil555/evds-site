@@ -357,6 +357,10 @@ const data={};for(const k in NS)data[k]=new Map();
 // Sınır hatları (Energy-Charts / ENTSO-E fiziksel akış, MWh): [Bulgaristan'a ihracat, Bulgaristan'dan ithalat, Yunanistan'a ihracat, Yunanistan'dan ithalat]
 // Diğer hatlar = EVDS ihracat (ithalat) − Bulgaristan − Yunanistan (Irak, Suriye, Gürcistan vb.; EVDS yayımlanınca hesaplanır)
 const SN=new Map();
+// Geçici güncel veri — EPİAŞ Şeffaflık (kullanıcı onayı 20.12.2026): EVDS'in henüz yayımlamadığı son günler için tüketim ve net ithalat (importExport = ithalat − ihracat),
+// Üretim = Tüketim − Net ithalat (EVDS ile 09.11–10.12.2026 arası 32 günde en çok 0,04 MWh fark). Yalnızca 24 saati tam günler; kaynak kırılımı yok.
+const EP=new Map();
+function epLoad(j){for(const [d,r] of Object.entries((j&&j.daily)||{})){const c=r.cons&&r.cons.consumption,ni=r.gen&&r.gen.importExport;if(c==null||ni==null||r.gen_saat!==24||r.cons_saat!==24)continue;EP.set(Date.parse(d+'T00:00:00Z'),{t:c,ni})}}
 const MIN=Date.UTC(2016,0,1);
 const n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const fm=v=>v==null?'—':(Math.abs(v)>=100?n0:n1).format(v);const pc=v=>'%'+n1.format(v);
@@ -368,11 +372,13 @@ let view='u',freq='d',range={from:null,to:null},preset='q',cur=[],sel=null,rA=nu
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 const G=(k,d)=>{const v=data[k].get(d);return v==null?null:v/1000};
-function daily(){const out=[];for(const d of [...data.u.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,days:1,u:G('u',d),n:G('n',d),y:G('y',d),i:G('i',d)??0,x:G('x',d)??0,t:G('t',d)})}for(let j=0;j<out.length;j++){if(j<6){out[j].um=null;out[j].tm=null;continue}let su=0,stt=0;for(let q=j-6;q<=j;q++){su+=out[q].u||0;stt+=out[q].t||0}out[j].um=su/7;out[j].tm=stt/7}return out}
-function monthly(){const m=new Map();for(const r of daily()){const dd=new Date(r.d),k=Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),1);let a=m.get(k);if(!a){a={d:k,days:0,u:0,n:0,y:0,i:0,x:0,t:0,nk:true,last:r.d};m.set(k,a)}
+function daily(){const out=[];for(const d of [...data.u.keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,days:1,u:G('u',d),n:G('n',d),y:G('y',d),i:G('i',d)??0,x:G('x',d)??0,t:G('t',d)})}
+  {let le=-1;for(const r of out)if(r.u!=null&&r.t!=null)le=r.d;if(le>0)for(const d of [...EP.keys()].sort((a,b)=>a-b)){if(d<=le||d>=today.getTime())continue;const e=EP.get(d);out.push({d,days:1,ep:1,u:(e.t-e.ni)/1000,n:null,y:null,i:Math.max(e.ni,0)/1000,x:Math.max(-e.ni,0)/1000,t:e.t/1000})}}
+  for(let j=0;j<out.length;j++){if(j<6){out[j].um=null;out[j].tm=null;continue}let su=0,stt=0;for(let q=j-6;q<=j;q++){su+=out[q].u||0;stt+=out[q].t||0}out[j].um=su/7;out[j].tm=stt/7}return out}
+function monthly(){const m=new Map();for(const r of daily()){if(r.ep)continue;const dd=new Date(r.d),k=Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),1);let a=m.get(k);if(!a){a={d:k,days:0,u:0,n:0,y:0,i:0,x:0,t:0,nk:true,last:r.d};m.set(k,a)}
   a.days++;a.u+=r.u||0;a.i+=r.i;a.x+=r.x;a.t+=r.t||0;a.last=r.d;if(r.n==null||r.y==null)a.nk=false;else{a.n+=r.n;a.y+=r.y}}
   return [...m.values()].map(a=>{const dd=new Date(a.d);a.full=new Date(Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth()+1,0)).getUTCDate();if(!a.nk){a.n=null;a.y=null}return a})}
-function kDaily(){const ev=new Map(daily().map(r=>[r.d,r]));const ds=new Set([...ev.keys(),...SN.keys()]);const out=[];
+function kDaily(){const ev=new Map(daily().filter(r=>!r.ep).map(r=>[r.d,r]));const ds=new Set([...ev.keys(),...SN.keys()]);const out=[];
   for(const d of [...ds].sort((a,b)=>a-b)){if(d>=today.getTime()&&!ev.has(d))continue;const s=SN.get(d),e=ev.get(d);if(!s)continue;
     const r={d,days:1,bx:s[0]/1000,bm:s[1]/1000,gx:s[2]/1000,gm:s[3]/1000,x:e?e.x:null,i:e?e.i:null,ev:e?1:0};
     r.ox=r.x==null?null:r.x-r.bx-r.gx;r.om=r.i==null?null:r.i-r.bm-r.gm;out.push(r)}return out}
@@ -384,9 +390,9 @@ const rows=()=>view==='k'?(freq==='m'?kMonthly():kDaily()):freq==='m'?monthly():
 const P0=v=>Math.max(0,v||0);
 const dl=r=>freq==='m'?mf.format(new Date(r.d))+(r.days<r.full?` (${r.days} gün)`:''):df.format(new Date(r.d));
 function legend(){const L={u:[['--nr','Yenilenemez üretim'],['--rn','Yenilenebilir üretim']],d:[['--ex','İhracat (+)'],['--im','İthalat (−)']],k:[['--cb','Bulgaristan'],['--cg','Yunanistan'],['--co','Diğer hatlar (Irak, Suriye, Gürcistan vb.)']]}[view];
-  $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')+(view==='k'?'<span>Yukarı ihracat · aşağı ithalat</span>':'')+(view==='u'?(cur.some(r=>r.u!=null&&(r.n==null||r.y==null))?`<span><i style="background:var(--pr)"></i>Üretim (kaynak kırılımı yok)</span>`:'')+`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Tüketim</span>`:'');$('src').textContent=view==='k'?'Kaynak: EVDS, Energy-Charts (ENTSO-E)':'Kaynak: EVDS'}
+  $('legend').innerHTML=L.map(([c,t])=>`<span><i style="background:var(${c})"></i>${t}</span>`).join('')+(view==='k'?'<span>Yukarı ihracat · aşağı ithalat</span>':'')+(view==='u'?(cur.some(r=>!r.ep&&r.u!=null&&(r.n==null||r.y==null))?`<span><i style="background:var(--pr)"></i>Üretim (kaynak kırılımı yok)</span>`:'')+`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Tüketim</span>`:'');const he=view!=='k'&&cur.some(r=>r.ep);if(he)$('legend').innerHTML+=`<span><i style="background:var(${view==='u'?'--pr':'--ex'});opacity:.45"></i>Geçici veri (EPİAŞ)</span>`;$('src').textContent=view==='k'?'Kaynak: EVDS, Energy-Charts (ENTSO-E)':he?'Kaynak: EVDS, EPİAŞ':'Kaynak: EVDS'}
 function render(){const dd=daily();
-  if(dd.length){const L=dd[dd.length-1];const ds=df.format(new Date(L.d));
+  if(dd.length){const L=dd[dd.length-1];const ds=df.format(new Date(L.d))+(L.ep?' · geçici (EPİAŞ)':'');
     $('k2').parentNode.style.display=view!=='u'?'none':'';
     if(view==='k'){const kd=kDaily();const K=kd[kd.length-1];if(K){const nb=K.bx-K.bm,ng=K.gx-K.gm,nt=nb+ng,sg=v=>(v>0?'+':v<0?'−':'')+fm(Math.abs(v));$('t1b').textContent=(nt>=0?'Bulgaristan ve Yunanistan\'a net ihracat':'Bulgaristan ve Yunanistan\'dan net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=df.format(new Date(K.d))+` · Bulgaristan ${sg(nb)} · Yunanistan ${sg(ng)}`}}
     else if(view==='d'){const nt=(L.x||0)-(L.i||0);$('t1b').textContent=(nt>=0?'Net ihracat':'Net ithalat')+' · son gün';$('k1').innerHTML=fm(Math.abs(nt))+'<small>GWh</small>';$('d1').textContent=ds}
@@ -409,7 +415,7 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
   let last=null,lx=-1e9;const gap=narrow?48:64;for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}}
   const bw=Math.min(freq==='m'?40:18,Math.max(1,w/n*.75));const rect=(x,a,b,c,o)=>{const y1=Y(Math.max(a,b)),y2=Y(Math.min(a,b));return `<rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.5,y2-y1)}" fill="${c}"${o?` opacity="${o}"`:''}/>`};
   const cP=css('--pr'),cN=css('--nr'),cR=css('--rn'),cE=css('--ex'),cI=css('--im');
-  for(const r of v){const x=X(r.d),op=freq==='m'&&r.days<r.full?.55:null;
+  for(const r of v){const x=X(r.d),op=r.ep?.45:freq==='m'&&r.days<r.full?.55:null;
     if(view==='u'){ // Üretim-tüketim (kullanıcı isteği 20.12.2026, 1. öneri): üretim kaynağa göre yığılmış çubuk (kırılım yoksa tek renk), tüketim çizgi
       if(r.n!=null&&r.y!=null)g+=rect(x,0,r.n,cN,op)+rect(x,r.n,r.n+r.y,cR,op);else if(r.u!=null)g+=rect(x,0,r.u,cP,op)}
     else if(view==='k'){const cb=css('--cb'),cg=css('--cg'),co=css('--co');let a=0;for(const [v1,c] of [[r.bx,cb],[r.gx,cg],[P0(r.ox),co]]){if(v1>0)g+=rect(x,a,a+v1,c,op);a+=v1}a=0;for(const [v1,c] of [[r.bm,cb],[r.gm,cg],[P0(r.om),co]]){if(v1>0)g+=rect(x,-a,-(a+v1),c,op);a+=v1}}
@@ -429,7 +435,9 @@ function draw(v){cur=v;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
     else if(view==='k'){const ln=(c,t,v1)=>`<br><span style="color:var(${c})">■</span> ${t}: <b>${v1==null?'<span style="color:var(--mut);font-weight:400">EVDS\'te henüz yok</span>':fm(v1)}</b>`;
       s+=`<br><b>İhracat</b>`+ln('--cb','Bulgaristan',b.bx)+ln('--cg','Yunanistan',b.gx)+ln('--co','Diğer hatlar',b.ox)+`<br><span style="color:var(--mut)">Toplam ${b.x==null?'—':fm(b.x)} GWh</span>`;
       s+=`<br><b>İthalat</b>`+ln('--cb','Bulgaristan',b.bm)+ln('--cg','Yunanistan',b.gm)+ln('--co','Diğer hatlar',b.om)+`<br><span style="color:var(--mut)">Toplam ${b.i==null?'—':fm(b.i)} GWh</span>`}
+    else if(b.ep)s+=`<br><span style="color:var(${b.x>=b.i?'--ex':'--im'})">■</span> ${b.x>=b.i?'Net ihracat':'Net ithalat'}: <b>${fm(Math.abs(b.x-b.i))}</b> GWh`;
     else s+=`<br><span style="color:var(--ex)">■</span> İhracat: <b>${fm(b.x)}</b> GWh<br><span style="color:var(--im)">■</span> İthalat: <b>${fm(b.i)}</b> GWh`;
+    if(b.ep&&view!=='k')s+=`<br><span style="color:var(--mut)">Geçici veri · EPİAŞ</span>`;
     tip.innerHTML=s;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'};
   HD1=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
 }
@@ -452,11 +460,11 @@ function renderPanel(){const el=$('pie');let set,title,dt;
   const S=k=>set.reduce((a,r)=>a+(r[k]||0),0),u=S('u'),t=S('t'),i=S('i'),x=S('x'),ks=set.filter(r=>r.n!=null),hasK=ks.length>0,nn=ks.reduce((a,r)=>a+r.n,0),yy=ks.reduce((a,r)=>a+r.y,0),days=set.reduce((a,r)=>a+r.days,0);
   let pie='';if(hasK&&nn+yy>0){const a=yy/(nn+yy),R=60,c=65,ang=a*2*Math.PI,px=c+R*Math.sin(ang),py=c-R*Math.cos(ang),lg=a>.5?1:0;
     const arc=a>=.9999?`<circle cx="${c}" cy="${c}" r="${R}" fill="${css('--rn')}"/>`:a<=.0001?`<circle cx="${c}" cy="${c}" r="${R}" fill="${css('--nr')}"/>`:`<circle cx="${c}" cy="${c}" r="${R}" fill="${css('--nr')}"/><path d="M${c} ${c} L${c} ${c-R} A${R} ${R} 0 ${lg} 1 ${px.toFixed(2)} ${py.toFixed(2)} Z" fill="${css('--rn')}"/>`;
-    pie=(ks.length<set.length?`<div class="g" style="font-size:12px;margin-top:6px">Kaynak dağılımı yalnızca ${dl(ks[0])} – ${dl(ks[ks.length-1])} için (kırılım Şubat 2026'dan itibaren)</div>`:'')+`<div class="pierow"><svg viewBox="0 0 130 130" role="img" aria-label="Üretimin kaynak dağılımı">${arc}</svg><div style="font-size:14px;line-height:1.7"><div><span class="k" style="background:var(--rn)"></span>Yenilenebilir <b>${pc(yy/(nn+yy)*100)}</b><div class="g" style="padding-left:16px">${fm(yy)} GWh</div></div><div><span class="k" style="background:var(--nr)"></span>Yenilenemez <b>${pc(nn/(nn+yy)*100)}</b><div class="g" style="padding-left:16px">${fm(nn)} GWh</div></div></div></div>`}
-  else pie=`<div class="g" style="font-size:13px;margin:6px 0">Yenilenebilir / yenilenemez kırılımı Şubat 2026'dan itibaren yayımlanıyor.</div>`;
+    pie=(ks.length<set.length?`<div class="g" style="font-size:12px;margin-top:6px">Kaynak dağılımı yalnızca ${dl(ks[0])} – ${dl(ks[ks.length-1])} için (${set.every(r=>r.n!=null||r.ep)?'geçici veride kırılım yok':'kırılım Şubat 2026\'dan itibaren'})</div>`:'')+`<div class="pierow"><svg viewBox="0 0 130 130" role="img" aria-label="Üretimin kaynak dağılımı">${arc}</svg><div style="font-size:14px;line-height:1.7"><div><span class="k" style="background:var(--rn)"></span>Yenilenebilir <b>${pc(yy/(nn+yy)*100)}</b><div class="g" style="padding-left:16px">${fm(yy)} GWh</div></div><div><span class="k" style="background:var(--nr)"></span>Yenilenemez <b>${pc(nn/(nn+yy)*100)}</b><div class="g" style="padding-left:16px">${fm(nn)} GWh</div></div></div></div>`}
+  else pie=`<div class="g" style="font-size:13px;margin:6px 0">${set.every(r=>r.ep)?'Geçici veride (EPİAŞ) kaynak kırılımı yok.':'Yenilenebilir / yenilenemez kırılımı Şubat 2026\'dan itibaren yayımlanıyor.'}</div>`;
   let tb=`<tr><td><b>Üretim</b></td><td><b>${fm(u)}</b></td></tr>`;
   tb+=`<tr><td>İthalat</td><td>+${fm(i)}</td></tr><tr><td>İhracat</td><td>−${fm(x)}</td></tr><tr class="sum"><td>Tüketim</td><td>${fm(t)}</td></tr><tr><td>Üretim − tüketim</td><td class="${u-t>0?'up':u-t<0?'dn':'fl'}">${(u-t>0?'+':u-t<0?'−':'')+fm(Math.abs(u-t))}</td></tr>`;
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div>${pie}<div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh</div></div>`}
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}${set.length>1?` · ${days} gün`:''}</div>${pie}<div class="side" style="margin:8px 0 10px"><table>${tb}</table><div class="g" style="font-size:12px;margin-top:4px">GWh</div>${(q=>q?`<div class="g" style="font-size:12px;margin-top:4px">Son ${q} gün geçici veri (EPİAŞ); bu günlerde ithalat ve ihracat net yazılır.</div>`:'')(set.filter(r=>r.ep).length)}</div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const dd=view==='k'?kDaily():daily();const end=dd.length?dd[dd.length-1].d:today.getTime();const d=new Date(end);
@@ -484,6 +492,8 @@ function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC
 function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))x.forEach(y=>strs(y,o));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strs(y,o));return o}
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
 // Sınır hatları verisi artifact'e gömülür (build_artifact.py, CI çıktısı ya da seed)
+{const EJ={"updated":"2026-12-19T22:23:38.854685+00:00","daily":{"2026-12-08":{"gen":{"importExport":-13594.4},"gen_saat":24,"cons":{"consumption":1136849.09},"cons_saat":24},"2026-12-09":{"gen":{"importExport":-13884.51},"gen_saat":24,"cons":{"consumption":1142028.48},"cons_saat":24},"2026-12-10":{"gen":{"importExport":-14183.09},"gen_saat":24,"cons":{"consumption":1130374.46},"cons_saat":24},"2026-12-11":{"gen":{"importExport":-14097.54},"gen_saat":24,"cons":{"consumption":1113218.58},"cons_saat":24},"2026-12-12":{"gen":{"importExport":-33261.57},"gen_saat":24,"cons":{"consumption":1043843.85},"cons_saat":24},"2026-12-13":{"gen":{"importExport":-36321.24},"gen_saat":24,"cons":{"consumption":930877.31},"cons_saat":24},"2026-12-14":{"gen":{"importExport":-28266.01},"gen_saat":24,"cons":{"consumption":1080495.89},"cons_saat":24},"2026-12-15":{"gen":{"importExport":-26607.52},"gen_saat":24,"cons":{"consumption":1111641.97},"cons_saat":24},"2026-12-16":{"gen":{"importExport":-26377.56},"gen_saat":24,"cons":{"consumption":1113545.82},"cons_saat":24},"2026-12-17":{"gen":{"importExport":-28014.42},"gen_saat":24,"cons":{"consumption":1119016.97},"cons_saat":24},"2026-12-18":{"gen":{"importExport":-26616.4},"gen_saat":24,"cons":{"consumption":1103977.59},"cons_saat":24},"2026-12-19":{"gen":{"importExport":-32738.9},"gen_saat":23,"cons":{"consumption":1019292.44},"cons_saat":24}}}
+;if(EJ)epLoad(EJ)}
 {const SJ=/*SINIR-JSON*/null;if(SJ)for(const [d,v] of Object.entries(SJ.daily||{}))SN.set(Date.parse(d+'T00:00:00Z'),v)}
 let first=true;
 function watch(k,s,e){const tag=k+s;pending.add(tag);

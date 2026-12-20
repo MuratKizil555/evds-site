@@ -82,6 +82,12 @@ for page, (loader_file, _) in PAGES.items():
             sp = sp if os.path.exists(sp) else os.path.join(ROOT, "seed", "sinir.json")
             if os.path.exists(sp):
                 loader = loader.replace("/*SINIR-JSON*/null", open(sp, encoding="utf-8").read())
+        if "/*EPIAS-JSON*/" in loader:
+            # EPİAŞ geçici güncel veri (fetch_epias.py çıktısı ya da tarayıcıdan alınan seed) gömülür; artifact'te yeniden yayına kadar donar
+            ep = os.path.join(ROOT, "data", "epias.json")
+            ep = ep if os.path.exists(ep) else os.path.join(ROOT, "seed", "epias.json")
+            if os.path.exists(ep):
+                loader = loader.replace("/*EPIAS-JSON*/null", open(ep, encoding="utf-8").read())
         html = re.sub(r"/\*LOADER-START\*/.*?/\*LOADER-END\*/\n", lambda m: loader, html, flags=re.S)
     nav = nav_src
     for p, (_, url) in PAGES.items():
