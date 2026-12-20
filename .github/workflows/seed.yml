@@ -1,0 +1,49 @@
+name: Tohum verisini güncelle (sınır hatları, EPİAŞ)
+
+# Artifact sürümleri Energy-Charts ve EPİAŞ'a bağlanamaz; build_artifact.py bu veriyi seed/ klasöründen gömer.
+# Bu iş akışı seed/sinir.json ve seed/epias.json dosyalarını her gün yeniler ve depoya işler.
+# GITHUB_TOKEN ile yapılan push başka iş akışını (yayın) tetiklemez.
+
+on:
+  schedule:
+    - cron: "23 4 * * *"   # her gün 07:23 Türkiye saati
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seed
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sınır hatları (Energy-Charts / ENTSO-E)
+        continue-on-error: true
+        run: python scripts/fetch_sinir.py > /dev/null
+      - name: EPİAŞ gerçek zamanlı üretim/tüketim
+        continue-on-error: true
+        env:
+          EPIAS_USER: ${{ secrets.EPIAS_USER }}
+          EPIAS_PASS: ${{ secrets.EPIAS_PASS }}
+        run: |
+          pip install --quiet eptr2
+          mkdir -p data
+          python scripts/fetch_epias.py
+      - name: seed/ klasörüne yaz
+        run: python scripts/update_seed.py
+      - name: Değiştiyse depoya işle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seed/sinir.json seed/epias.json
+          if git diff --cached --quiet; then echo "SEED: değişiklik yok"; exit 0; fi
+          git commit -q -m "Tohum verisi: sınır hatları ve EPİAŞ ($(date -u +%F))"
+          git pull -q --rebase
+          git push -q
