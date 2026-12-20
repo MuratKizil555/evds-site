@@ -172,7 +172,7 @@ function render(){const all=rows();$('legend').innerHTML=mode==='c'?'<span><i st
   document.querySelector('.tiles').style.display=mode==='p'?'none':'';$('gbox').style.display=mode==='p'?'':'none';
   // Güncel kutusu: son haftanın oransal dağılımı (hisse ve DİBS stokunun toplam içindeki payı)
   {const h=data[SER.s[0]],b=data[SER.s[1]];const ds=[...h.keys()].filter(d=>b.has(d)&&d<=today.getTime()).sort((a,b)=>a-b);const d=ds[ds.length-1];if(d!=null){const x=h.get(d),y=b.get(d),t=x+y;$('g1').textContent='%'+n1.format(x/t*100);$('g2').textContent='%'+n1.format(y/t*100);$('gd').textContent=df.format(new Date(d))+' haftası'}}
-  const from=range.from??MIN,to=range.to??L.d;
+  const [from,to]=wkSnap(range.from??MIN,range.to??L.d);
   if(mode==='s'){const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to)}else view=all.filter(r=>r.d>=from&&r.d<=to);
   draw();renderPanel();
   $('rng').textContent=view.length?`${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}

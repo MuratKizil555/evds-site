@@ -281,6 +281,15 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
 </script>
 <script>
 // LBMA Gold Price AM (Londra 10:30 ihalesi, $/ons) — TCMB altını analitik bilançoda ve rezervde
@@ -397,7 +406,7 @@ function weekly(v){const m=new Map();for(const r of v){const dt=new Date(r.d),fr
 const lbl=r=>freq==='w'?`${df.format(new Date(r.s))} – ${df.format(new Date(r.od))}${r.n<5?` · ${r.n} iş günü`:''}`:df.format(new Date(r.d));
 function render(){const all=rows();if(!all.length){svg.innerHTML='';return}
   const LW=freq==='w'?weekly(all.filter(r=>{const dt=new Date(all[all.length-1].d),fri=all[all.length-1].d+((5-dt.getUTCDay()+7)%7)*864e5;return r.d>fri-7*864e5&&r.d<=fri})):null;const L=LW?LW[LW.length-1]:all[all.length-1];$('t1b').textContent=freq==='w'?'Son hafta tahmini':'Son gün tahmini';$('k1').textContent=mr(L.e);$('k1').className='big '+(L.e>0?'up':L.e<0?'dn':'');$('d1').textContent=lbl(L);
-  const from=range.from??MIN,to=range.to??L.d;const vd=all.filter(r=>r.d>=from&&r.d<=to),v=freq==='w'?weekly(vd):vd;
+  const [from,to]=freq==='w'?wkSnap(range.from??MIN,range.to??L.d):[range.from??MIN,range.to??L.d];const vd=all.filter(r=>r.d>=from&&r.d<=to),v=freq==='w'?weekly(vd):vd;
   // Orta kutular (kullanıcı isteği 14.12.2026): tarih seçilmediyse son veriler; seçildiyse seçili dönem toplamı
   if(usr){const s=v.reduce((a,r)=>a+r.e,0);$('t2b').textContent='Seçili dönem toplamı';$('k2').textContent=v.length?mr(s):'—';$('k2').className='big '+(s>0?'up':s<0?'dn':'');$('d2').textContent=vd.length?`${df.format(new Date(vd[0].d))} – ${df.format(new Date(vd[vd.length-1].d))} · ${vd.length} iş günü`+(freq==='w'?` · ${v.length} hafta`:''):'';}
   else{const Ld=all[all.length-1],fri=Ld.d+((5-new Date(Ld.d).getUTCDay()+7)%7)*864e5;let P,lab;
@@ -451,7 +460,7 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
   const d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='d1')d.setUTCDate(d.getUTCDate()-1);else if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='w3')d.setUTCDate(d.getUTCDate()-21);else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&y!=='ytd')d.setUTCDate(d.getUTCDate()+1); // dönem başı günü dahil değil: 1W = son 7 takvim günü (04.12–10.12)
-  if(WK){d.setUTCDate(d.getUTCDate()+((5-d.getUTCDay()+7)%7)-6)} // ilk Cuma ≥ başlangıç, onun haftasının Cumartesi'si
+  // hafta seçimi render'da wkSnap ile (20.12.2026): günlerinin çoğu dönemde olan haftalar — Brüt rezervle aynı
   const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;if(range.from===Math.min(f,t)&&range.to===Math.max(f,t)&&preset==null)return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}

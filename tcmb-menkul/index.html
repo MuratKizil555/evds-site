@@ -161,7 +161,7 @@ function rows(){if(vw==='ic')return rowsI();const out=[];let p=null;for(const d 
 function render(){const all=rows();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],P=all[all.length-2];
-  const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const [from,to]=vw==='ic'?wkSnap(range.from??MIN,range.to??L.d):[range.from??MIN,range.to??L.d];const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];
   $('t3').style.display=vw==='ic'?'':'none';$('tiles').classList.toggle('ic',vw==='ic');
   if(vw==='ic'){const E=usr&&rB?rB:L,A=usr&&rA&&rA!==rB?rA:P;const pc=x=>E.v?'Pay %'+pf(x/E.v*100):'';const ch=(a,b)=>A?'<br>'+(usr?'Seçili dönemde ':'Önceki haftaya göre ')+sv(b-a):'';

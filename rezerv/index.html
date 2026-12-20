@@ -207,7 +207,7 @@ const SG=v=>sign(v)+mr(Math.abs(v)),t1f=new Intl.NumberFormat('tr-TR',{minimumFr
 function setTile(n,t,val,sub){$('t'+n).textContent=t;$('k'+n).innerHTML=val==null?'—':SG(val)+'<small>mr $</small>';$('k'+n).className='big '+(val==null?'':val>0?'up':val<0?'dn':'');$('d'+n).textContent=sub||''}
 function render(){if(mode==='net'){renderNet();return}
   const all=series();if(all.length<2)return;tahDaily();
-  const L=all[all.length-1],from=range.from??(L.d-365*864e5),to=range.to??L.d;detEnsure(Math.max(from-14*864e5,DMIN));
+  const L=all[all.length-1],[from,to]=wkSnap(range.from??(L.d-365*864e5),range.to??L.d);detEnsure(Math.max(from-14*864e5,DMIN));
   const v=weekRows(all,from,to);cur=v;draw(v.length?[v[0].A,...v]:[]);renderPie();
   // Orta kutular her zaman son hafta (seçili aralığın son haftası); dönem toplamı sağ tabloda
   const K=v.length?v[v.length-1]:weekRows(all,L.d,L.d)[0];if(!K)return;const D=df.format(new Date(K.d));

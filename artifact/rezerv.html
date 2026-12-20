@@ -276,6 +276,15 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
 </script>
 <script>
 // LBMA Gold Price AM (Londra 10:30 ihalesi, $/ons) — TCMB altını analitik bilançoda ve rezervde
@@ -429,7 +438,7 @@ const SG=v=>sign(v)+mr(Math.abs(v)),t1f=new Intl.NumberFormat('tr-TR',{minimumFr
 function setTile(n,t,val,sub){$('t'+n).textContent=t;$('k'+n).innerHTML=val==null?'—':SG(val)+'<small>mr $</small>';$('k'+n).className='big '+(val==null?'':val>0?'up':val<0?'dn':'');$('d'+n).textContent=sub||''}
 function render(){if(mode==='net'){renderNet();return}
   const all=series();if(all.length<2)return;tahDaily();
-  const L=all[all.length-1],from=range.from??(L.d-365*864e5),to=range.to??L.d;detEnsure(Math.max(from-14*864e5,DMIN));
+  const L=all[all.length-1],[from,to]=wkSnap(range.from??(L.d-365*864e5),range.to??L.d);detEnsure(Math.max(from-14*864e5,DMIN));
   const v=weekRows(all,from,to);cur=v;draw(v.length?[v[0].A,...v]:[]);renderPie();
   // Orta kutular her zaman son hafta (seçili aralığın son haftası); dönem toplamı sağ tabloda
   const K=v.length?v[v.length-1]:weekRows(all,L.d,L.d)[0];if(!K)return;const D=df.format(new Date(K.d));

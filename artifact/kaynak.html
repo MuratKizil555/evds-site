@@ -285,6 +285,15 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
 </script>
 <script>
 // EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
@@ -382,7 +391,7 @@ function subTxt(){return 'TCMB analitik bilançosu: dış varlıklar eksi toplam
 function render(){const all=rows();
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
   const L=all[all.length-1];
-  const from=range.from??(L.d-365*864e5),to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const [from,to]=freq==='w'?wkSnap(range.from??(L.d-365*864e5),range.to??L.d):[range.from??(L.d-365*864e5),range.to??L.d];const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&(r.od??r.d)<=to);rA=view[0];rB=view[view.length-1];tiles(all,L);draw(view);renderPie();
   $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar net rezerv':`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 // Üst kutular (kullanıcı isteği 11.12.2026): tarih aralığı kullanıcı tarafından seçildiyse o dönemin verileri

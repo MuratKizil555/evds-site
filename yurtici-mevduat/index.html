@@ -175,7 +175,7 @@ function render(){const all=rows();$('legend').innerHTML=mode==='c'?'<span><i st
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],u=U();
   for(const i of [0,1]){$('t'+(i+1)+'b').textContent=NAMES[i]+(mode==='s'?' stoku ('+u.unit+')':' · haftalık değişim'+(adj==='u'?', arındırılmamış':'')+' ('+u.unit+')');const k=$('k'+(i+1));k.textContent=mode==='c'?sv(L.p[i]):fm(L.p[i]);k.className='big '+(mode==='c'?cl(L.p[i]):'');$('d'+(i+1)).textContent=df.format(new Date(L.d))+' haftası'}
-  const from=range.from??MIN,to=range.to??L.d;
+  const [from,to]=wkSnap(range.from??MIN,range.to??L.d);
   if(mode==='s'){const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to)}else view=all.filter(r=>r.d>=from&&r.d<=to);
   draw();renderPanel();
   $('rng').textContent=view.length?`${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · ${mode==='c'&&adj==='u'?SRC.u:SRC[mode]}`:'Seçili aralıkta veri yok.'}

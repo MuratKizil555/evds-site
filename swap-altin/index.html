@@ -190,7 +190,14 @@ function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=
     if(u&&u.f!=null)abu=u.f-dm;else{const t=new Date(d),a1=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)),a0=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1));if(a1===0&&a0===0)abu=0}
     r.ab=abu==null?null:T(Math.abs(abu)<thr(dm)?0:abu);r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab;
     if(p){r.fa=r.a-p.a;r.fbank=r.bank-p.bank;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.ftr=r.E!=null&&p.E!=null?r.E-p.E:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom:null}
-    r.prev=p;if(p)out.push(r);p=r}return out}
+    r.prev=p;if(p)out.push(r);p=r}
+  // Geçici hafta (kullanıcı onayı 20.12.2026): haftalık vaziyet yayımlanmadan, son Cuma'dan sonraki günlerin bankalarla swap kısmı günlük stoktan
+  //   (aynı formül: −Δ(g16 − g6 − g14) ton; son günün fiyatıyla). Alım-satım ve yurt dışı swap o hafta için bilinmez.
+  PV=[];if(p&&G.g16.length){const lastD=G.g16[G.g16.length-1][0];let q=p;
+    for(let f=p.d+7*864e5;q.d<lastD&&PV.length<3;f+=7*864e5){const as=Math.min(f,lastD),px=at(ps,as);if(px==null)break;
+      const r={d:f,as,px,prov:true,dom:(ga('g16',as)-ga('g6',as)-ga('g14',as))/px*OZ,prev:q};r.fdom=-(r.dom-q.dom);PV.push(r);q=r;if(f>=lastD)break}}
+  return out}
+let PV=[];
 // Günlük (iş günü): yalnızca bankalarla altın swapı ölçülebilir. Akım = −Δ(g16 − g6 − g14) mn $ ÷ o günün ons fiyatı × 31,1035 (ton); stok = aynı gün fiyatıyla ton
 function rowsD(){const ps=lbmaPx(S('px')),g6=S('g6'),g14=S('g14');const out=[];let p=null;
   for(const [d,v] of S('g16')){if(d<MINS.d)continue;const px=at(ps,d);if(px==null)continue;const u=v-(at(g6,d)||0)-(at(g14,d)||0),r={d,px,u,dom:u/px*OZ};
@@ -218,9 +225,10 @@ function render(){const all=rows(),W=freq==='w';
     setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
     setTile(3,'Yurt dışı swap',c,per+(K.ab==null?' · bu dönemde bilinmiyor':' · swapta duran '+F(V(K.ab,K.px))+' '+U()))}
   else{setTile(1,'Bankalarla swap',V(K.fdom,K.px),df.format(new Date(K.d)));setTile(2,'Swapla bankalarda duran altın',V(K.dom,K.px),df.format(new Date(K.d)),false)}
-  cur=v;draw(v);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(W?v[0].d-6*864e5:v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
+  const pv=W&&to>=L.d?PV:[];if(pv.length)$('lg').innerHTML+='<span><i style="background:var(--gi);opacity:.45"></i>Geçici · bankalarla swap, günlük veriden</span>';
+  cur=v.concat(pv);draw(cur);renderPanel();$('rng').textContent=v.length?`${df.format(new Date(W?v[0].d-6*864e5:v[0].d))} – ${df.format(new Date(v[v.length-1].d))}${pv.length?' · geçici: '+df.format(new Date(pv[pv.length-1].as))+"'a kadar":''} · + TCMB'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
-const parts=r=>freq==='d'?[[V(r.fdom,r.px),'--gi','Bankalarla swap']]:r.ftr!=null?KEYS.map(k=>[V(r[k[0]],r.px),k[2],k[1]]):[[V(r.fdom,r.px),'--gi','Bankalarla swap'],[V(r.funk,r.px),'--unk','Alım-satım + yurt dışı swap']];
+const parts=r=>freq==='d'||r.prov?[[V(r.fdom,r.px),'--gi','Bankalarla swap']]:r.ftr!=null?KEYS.map(k=>[V(r[k[0]],r.px),k[2],k[1]]):[[V(r.fdom,r.px),'--gi','Bankalarla swap'],[V(r.funk,r.px),'--unk','Alım-satım + yurt dışı swap']];
 function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;if(!v.length){svg.innerHTML='';return}
   const narrow=Wd<520,m={l:narrow?40:58,r:12,t:22,b:28},w=Wd-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,12),X=i=>m.l+(i+.5)/n*w;
@@ -233,19 +241,23 @@ function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;i
   const lab=spanY>3?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}});
   const bw=Math.min(26,Math.max(1,w/n*.75));
-  v.forEach((r,i)=>{const x=X(i);let ps=0,ng=0;for(const [val,col] of parts(r)){if(!val)continue;const c=css(col);if(val>0){g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ps+val).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ps)-Y(ps+val)).toFixed(1)}" fill="${c}"/>`;ps+=val}else{g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ng).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ng+val)-Y(ng)).toFixed(1)}" fill="${c}"/>`;ng+=val}}});
+  v.forEach((r,i)=>{const x=X(i),op=r.prov?' opacity=".45"':'';let ps=0,ng=0;for(const [val,col] of parts(r)){if(!val)continue;const c=css(col);if(val>0){g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ps+val).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ps)-Y(ps+val)).toFixed(1)}" fill="${c}"${op}/>`;ps+=val}else{g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ng).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ng+val)-Y(ng)).toFixed(1)}" fill="${c}"${op}/>`;ng+=val}}});
   const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0)g+=`<rect x="${X(si)-bw/2-3}" y="${m.t}" width="${bw+6}" height="${h}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();return Math.max(0,Math.min(v.length-1,Math.round((e.clientX-rc.left-m.l)/w*n-.5)))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+parts(b).map(([x,c,l])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${l}: <b>${FS(x)}</b> ${U()}`).join('')+(freq==='w'?`<br>Fiziki altın değişimi: <b>${FS(V(b.fa,b.px))}</b> ${U()}`:`<br>Swapta duran: ${F(V(b.dom,b.px))} ${U()}`);
+    tip.innerHTML=(b.prov?`<b>${df.format(new Date(b.prev.d+864e5))} – ${df.format(new Date(b.as))}</b><br>Geçici · günlük veriden`:`<b>${df.format(new Date(b.d))}</b>`)+parts(b).map(([x,c,l])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${l}: <b>${FS(x)}</b> ${U()}`).join('')+(freq==='w'&&!b.prov?`<br>Fiziki altın değişimi: <b>${FS(V(b.fa,b.px))}</b> ${U()}`:`<br>Swapta duran: ${F(V(b.dom,b.px))} ${U()}`);
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>Wd?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
 function renderPanel(){const el=$('pie'),W=freq==='w';if(!cur.length){el.innerHTML='<h3>—</h3><div class="dt">Seçili aralıkta veri yok.</div>';return}
-  const one=sel==null?null:cur.find(r=>r.d===sel),v=one?[one]:cur,B=v[v.length-1];
+  const one=sel==null?null:cur.find(r=>r.d===sel),pv=cur.filter(r=>r.prov);
+  const pvT=q=>{const e=q[q.length-1],x=V(-(e.dom-q[0].prev.dom),e.px);return `<table><tr><th></th><th>${U()}</th></tr><tr><td><i class="k" style="background:var(--gi);opacity:.45"></i>Bankalarla swap</td><td class="${cls(x)}">${FS(x)}</td></tr><tr><td>Swapla bankalarda duran altın</td><td>${F(V(e.dom,e.px))}</td></tr><tr><td>Alım-satım, yurt dışı swap</td><td>bekleniyor</td></tr></table>`};
+  const pvD=q=>df.format(new Date(q[0].prev.d+864e5))+' – '+df.format(new Date(q[q.length-1].as));
+  if(one&&one.prov){el.innerHTML=`<h3>Geçici hafta</h3><div class="dt">${pvD([one])} · günlük veriden</div>${pvT([one])}`;return}
+  const v=one?[one]:cur.filter(r=>!r.prov),B=v[v.length-1];if(!v.length){el.innerHTML=`<h3>Geçici hafta</h3><div class="dt">${pvD(pv)} · günlük veriden</div>${pvT(pv)}`;return}
   const title=one?(W?'Seçili hafta':'Seçili gün'):'Seçili dönem',dt=one?(W?df.format(new Date(one.d-6*864e5))+' – ':'')+df.format(new Date(one.d)):df.format(new Date(W?v[0].d-6*864e5:v[0].d))+' – '+df.format(new Date(B.d))+' · '+v.length+(W?' hafta':' iş günü');
   const tr=(l,x,c,k)=>`<tr${k?' class="sum"':''}><td>${c?`<i class="k" style="background:var(${c})"></i>`:''}${l}</td><td class="${x==null?'fl':cls(x)}">${FS(x)}</td></tr>`;
   const tn=(l,x)=>`<tr><td>${l}</td><td>${x==null?'bilinmiyor':F(x)}</td></tr>`;let h='';
@@ -254,6 +266,7 @@ function renderPanel(){const el=$('pie'),W=freq==='w';if(!cur.length){el.innerHT
     h+=`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+tn('Swapla yurt dışında duran altın',V(B.ab,B.px))+tn('Fiziki altın',V(B.a,B.px))+tn('Bunun bankalara ait kısmı',V(B.bank,B.px))+'</table>'}
   else{let out=0,inn=0;for(const r of v){const x=V(r.fdom,r.px);if(x<0)out+=x;else inn+=x}
     const net=netD(v),pf=net-(out+inn),eps=unit==='t'?.05:.005;h=`<table><tr><th></th><th>${U()}</th></tr>`+tr('Swapla bankalara verilen',out)+tr('Bankalardan geri gelen',inn)+(Math.abs(pf)>=eps?tr('Fiyat farkı',pf):'')+tr('= Net',net,null,1)+'</table>'+`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+'</table>'}
+  if(W&&!one&&pv.length)h+=`<h4>Geçici · ${pvD(pv)} · günlük veriden</h4>`+pvT(pv);
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div>${h}`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));

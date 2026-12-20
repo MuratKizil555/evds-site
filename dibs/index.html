@@ -203,7 +203,7 @@ function render(){build();
   // Stok görünümünde lejant yok: satır adları ve renkleri zaten grafikte (kullanıcı isteği 20.12.2026)
   if(mode==='c')$('legend').innerHTML=`<span><i style="background:${RC}"></i>Yurt içi yerleşikler</span><span><i style="background:${FC}"></i>${G[NR].n}</span>`;else $('legend').innerHTML=G.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')+(mode==='k'?`<span><i style="background:var(--ink);height:2px;vertical-align:4px"></i>Toplam stoktaki değişim</span>`:'');
   if(!ALL.length){svg.innerHTML='';return}
-  const L=ALL[ALL.length-1];const from=range.from??MIN,to=range.to??L.d;
+  const L=ALL[ALL.length-1];const [from,to]=wkSnap(range.from??MIN,range.to??L.d);
   view=ALL.filter(r=>r.d>=from&&r.d<=to);open=refBefore(from)||view[0];
   tiles();draw();panel();
   $('rng').textContent=view.length?`${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}

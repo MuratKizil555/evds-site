@@ -254,7 +254,7 @@ function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+' · milya
   if(!all.length){$('k1').textContent='—';$('svg2').innerHTML='';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
   const L=all[all.length-1],P=all[all.length-2];$('k1').textContent=F(L.net);$('d1').textContent=tab==='c'&&cv==='a'?`${DL(L.d)} · swapların TL bacağı ${F(L.sw)} − TCMB ${F(L.a-L.s)}`:'Son veri: '+DL(L.d);
   $('k2').textContent=FS(L.c);$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('d2').textContent=P?DL(P.d)+' → '+DL(L.d):'';
-  const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const [from,to]=(tab==='w'||(tab==='c'&&cv!=='a'))?wkSnap(range.from??MIN,range.to??L.d):[range.from??MIN,range.to??L.d];const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
   $('rng').textContent=view.length>1?`${DL(rA.d)} – ${DL(rB.d)}`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let P1=null,P2=null;const two=()=>(tab==='d'||tab==='m')&&!chg();

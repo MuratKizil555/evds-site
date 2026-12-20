@@ -290,6 +290,15 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
 </script>
 <script>
 // EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
@@ -454,7 +463,7 @@ function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+' · milya
   if(!all.length){$('k1').textContent='—';$('svg2').innerHTML='';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
   const L=all[all.length-1],P=all[all.length-2];$('k1').textContent=F(L.net);$('d1').textContent=tab==='c'&&cv==='a'?`${DL(L.d)} · swapların TL bacağı ${F(L.sw)} − TCMB ${F(L.a-L.s)}`:'Son veri: '+DL(L.d);
   $('k2').textContent=FS(L.c);$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('d2').textContent=P?DL(P.d)+' → '+DL(L.d):'';
-  const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const [from,to]=(tab==='w'||(tab==='c'&&cv!=='a'))?wkSnap(range.from??MIN,range.to??L.d):[range.from??MIN,range.to??L.d];const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
   $('rng').textContent=view.length>1?`${DL(rA.d)} – ${DL(rB.d)}`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let P1=null,P2=null;const two=()=>(tab==='d'||tab==='m')&&!chg();

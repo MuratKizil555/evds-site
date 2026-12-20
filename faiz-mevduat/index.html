@@ -167,7 +167,7 @@ function strip(){const el=$('wk');const all=rows();const i=selOff?-1:all.findInd
   el.innerHTML=`<b style="font-size:15px">${df.format(new Date(B.d))}</b>`+SER.map(([,nm,col],j)=>!isOn(j)?'':`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
   if(!all.length){svg.innerHTML='';return}
-  const L=all[all.length-1];const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from)||all.find(r=>r.d>=from);
+  const L=all[all.length-1];const [from,to]=wkSnap(range.from??MIN,range.to??L.d);const a0=all.find(r=>r.d>=from);
   view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();strip();
   $('rng').textContent=view.length>1?`Grafik: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');

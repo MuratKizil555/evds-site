@@ -281,6 +281,15 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   new MutationObserver(scan).observe(document.documentElement, { childList: true });
 })();
 
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
 </script>
 <script>
 // EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
@@ -374,7 +383,7 @@ function render(){const all=rows();$('sub').textContent=SUB[msr]+' · '+UNIT[msr
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1];$('t1b').textContent='Son hafta ('+UNIT[msr]+')';$('k1').textContent=fmt(L.v);$('d1').textContent=df.format(new Date(L.d))+' haftası';
   $('k2').textContent=pct(L.y);$('k2').className='big '+(L.y>0?'up':L.y<0?'dn':'');$('d2').textContent=df.format(new Date(L.d-364*864e5))+' haftasına göre';
-  const from=range.from??MIN,to=range.to??L.d;view=all.filter(r=>r.d>=from&&r.d<=to);draw();renderPanel();
+  const [from,to]=wkSnap(range.from??MIN,range.to??L.d);view=all.filter(r=>r.d>=from&&r.d<=to);draw();renderPanel();
   $('rng').textContent=view.length?`Grafik ve sektörler: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} haftaları · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!v.length){svg.innerHTML='';return}
