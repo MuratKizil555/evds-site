@@ -232,7 +232,7 @@ function render(){const all=rows(),W=freq==='w';
   // Orta kutular her zaman SON VERİ (seçili aralıktan bağımsız; kullanıcı isteği 20.12.2026); dönem toplamı sağ tabloda
   const K=L,kv=[K],per=df.format(new Date(K.d));
   // TCMB net altın stoku = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat); haftalık vaziyet, son Cuma
-  {const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB net altın stoku',V(N.a-N.bank,N.px),(W?'':df.format(new Date(N.d))+' (haftalık veri) · ')+'fiziki '+F(V(N.a,N.px))+' − bankalara ait '+F(V(N.bank,N.px)),false);else{$('t4').textContent='TCMB net altın stoku';$('k4').textContent='—';$('d4').textContent=''}}
+  {const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB net altın stoku',V(N.a-N.bank,N.px),W?'':df.format(new Date(N.d))+' (haftalık veri)',false);else{$('t4').textContent='TCMB net altın stoku';$('k4').textContent='—';$('d4').textContent=''}}
   if(W){const a=tot(kv,'ftr'),b=tot(kv,'fdom'),c=tot(kv,'fab');
     setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,a==null?'yurt dışı swaptan ayrılamıyor':'');
     setTile(2,'Bankalarla swap',b,'swapta duran '+F(V(K.dom,K.px))+' '+U());
