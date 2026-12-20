@@ -421,9 +421,17 @@ function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=
   const out=[];let p=null;
   for(const d of [...data.wa.keys()].sort((a,b)=>a-b)){if(d<MINS.w)continue;const px=at(ps,d);if(px==null||at(G.g16,d)==null)continue;const T=x=>x/px*OZ;
     const r={d,px,a:data.wa.get(d)/1e6,bank:((data.wz.get(d)||0)+(data.wb.get(d)||0)+(data.wt.get(d)||0))/1e6};
-    r.dom=T(ga('g16',d)-ga('g6',d)-ga('g14',d));const dm=ga('g16',d)+ga('g18',d),u=UR.w.get(d);let abu=null;
-    if(u&&u.f!=null)abu=u.f-dm;else{const t=new Date(d),a1=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)),a0=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1));if(a1===0&&a0===0)abu=0}
-    r.ab=abu==null?null:T(Math.abs(abu)<thr(dm)?0:abu);r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab;
+    r.dg=T(ga('g16',d)-ga('g6',d)-ga('g14',d));r.dom=r.dg;const dm=ga('g16',d)+ga('g18',d),u=UR.w.get(d)||(me(d)-d<=2*864e5?UR.m.get(me(d)):null);let abu=null;
+    if(u&&u.f!=null){
+      // Kullanıcı onayı 20.12.2026 ("çevir"): swaptaki altın, TCMB haftalık Uluslararası Rezervler tablosundaki "geri alınacak altın"dan (II.3.f, piyasa değeri)
+      //   toplam ton = f ÷ TCMB altın fiyatı (I.A.4 değer ÷ ons) × 31,1035. $ stoku (g16) açılış günü tutarıyla sabit olduğundan fiyat oynadıkça tonu kaydırıyordu.
+      //   Yurt dışı payı: geri ödenecek $ (II.3.e) 0 ise yok; değişmediyse ton aynı kalır; değiştiyse (f − g16 − g18) ÷ fiyat. Bankalarla = toplam − yurt dışı.
+      const pu=u.au&&u.oz?u.au/u.oz:px,tot=u.f/pu*OZ,al=T(ga('g6',d)+ga('g14',d));let ab;
+      if(u.e!=null)ab=Math.abs(u.e)<1?0:(p&&p.kq&&p.ue===u.e&&p.ab>0?p.ab:Math.max(0,(u.f-dm)/pu*OZ));
+      else ab=Math.abs(u.f-dm)<thr(dm)?0:(u.f-dm)/pu*OZ;
+      r.kq=true;r.ue=u.e;r.ab=ab;r.dom=tot-ab-al;r.E=r.a-r.bank+r.dom+r.ab}
+    else{const t=new Date(d),a1=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)),a0=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1));if(a1===0&&a0===0)abu=0;
+      r.ab=abu==null?null:T(Math.abs(abu)<thr(dm)?0:abu);r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab}
     if(p){r.fa=r.a-p.a;r.fbank=r.bank-p.bank;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.ftr=r.E!=null&&p.E!=null?r.E-p.E:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom:null}
     r.prev=p;if(p)out.push(r);p=r}
   // Geçici hafta (kullanıcı onayı 20.12.2026): haftalık vaziyet yayımlanmadan, son Cuma'dan sonraki günlerin bankalarla swap kısmı günlük stoktan
@@ -437,7 +445,7 @@ function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=
     return {v:(n1-n0)-(p.a-p.bank)*32150.7466*(p1-p0)/1e6,as:atD(X.A02,e)[0]}};
   PV=[];if(p&&G.g16.length){const lastD=G.g16[G.g16.length-1][0];let q=p;
     for(let f=p.d+7*864e5;q.d<lastD&&PV.length<3;f+=7*864e5){const as=Math.min(f,lastD),px=at(ps,as);if(px==null)break;
-      const r={d:f,as,px,prov:true,dom:(ga('g16',as)-ga('g6',as)-ga('g14',as))/px*OZ,prev:q};r.fdom=-(r.dom-q.dom);r.fx=fxg(q.d,f);PV.push(r);q=r;if(f>=lastD)break}}
+      const r={d:f,as,px,prov:true,dg:(ga('g16',as)-ga('g6',as)-ga('g14',as))/px*OZ,prev:q};r.fdom=-(r.dg-q.dg);r.dom=q.dom-r.fdom;r.fx=fxg(q.d,f);PV.push(r);q=r;if(f>=lastD)break}}
   return out}
 let PV=[];
 // Günlük (iş günü): yalnızca bankalarla altın swapı ölçülebilir. Akım = −Δ(g16 − g6 − g14) mn $ ÷ o günün ons fiyatı × 31,1035 (ton); stok = aynı gün fiyatıyla ton
