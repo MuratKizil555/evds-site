@@ -418,6 +418,7 @@ const at=(arr,d)=>{let lo=0,hi=arr.length-1,v=null;while(lo<=hi){const m=(lo+hi)
 function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=lbmaPx(S('px'));const ga=(k,d)=>at(G[k],d)||0;
   const me=ms=>{const t=new Date(ms);return Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)};
   const mAb=ms=>{const k=data.k44.get(ms);if(k==null||at(G.g16,me(ms))==null)return null;const dm=ga('g16',me(ms))+ga('g18',me(ms)),x=k-dm;return Math.abs(x)<thr(dm)?0:x};
+  const CF=[];{let cum=0,pv=null;for(const [dd,v] of G.g16){const q=at(ps,dd);if(pv!=null&&q)cum+=(v-pv)/q*OZ;pv=v;CF.push([dd,cum])}}
   const out=[];let p=null;
   for(const d of [...data.wa.keys()].sort((a,b)=>a-b)){if(d<MINS.w)continue;const px=at(ps,d);if(px==null||at(G.g16,d)==null)continue;const T=x=>x/px*OZ;
     const r={d,px,a:data.wa.get(d)/1e6,bank:((data.wz.get(d)||0)+(data.wb.get(d)||0)+(data.wt.get(d)||0))/1e6};
@@ -430,7 +431,12 @@ function rowsW(){const G={g6:S('g6'),g14:S('g14'),g16:S('g16'),g18:S('g18')},ps=
       if(u.e!=null)ab=Math.abs(u.e)<1?0:(p&&p.kq&&p.ue===u.e&&p.ab>0?p.ab:Math.max(0,(u.f-dm)/pu*OZ));
       else ab=Math.abs(u.f-dm)<thr(dm)?0:(u.f-dm)/pu*OZ;
       r.kq=true;r.ue=u.e;r.ab=ab;r.dom=tot-ab-al;r.E=r.a-r.bank+r.dom+r.ab}
-    else{const t=new Date(d),a1=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)),a0=mAb(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1));if(a1===0&&a0===0)abu=0;
+    else{const t=new Date(d),k1=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1),k0=Date.UTC(t.getUTCFullYear(),t.getUTCMonth()-1,1),a1=mAb(k1),a0=mAb(k0);if(a1===0&&a0===0)abu=0;
+      // Haftalık tablo yokken (yurt dışı swap 0): iki ay sonu tablosu (EVDS K44 ÷ ay sonu fiyatı = ton) arasında günlük akımla köprü.
+      //   ileri = önceki ay sonu tonu + Σ günlük Δg16 ÷ o günün fiyatı; geri = bu ay sonu tonu − sonraki günlerin akımı; ikisi ay sonuna uzaklıkla ağırlıklanır.
+      if(abu===0&&!ga('g18',d)){const A0=me(k0),A1=me(k1),p0=at(ps,A0),p1=at(ps,A1),c=at(CF,d),c0=at(CF,A0),c1=at(CF,A1);
+        if(p0&&p1&&c!=null&&c0!=null&&c1!=null&&!ga('g18',A0)&&!ga('g18',A1)){const w=(A1-d)/(A1-A0),fw=data.k44.get(k0)/p0*OZ+(c-c0),bw=data.k44.get(k1)/p1*OZ-(c1-c);
+          r.kq=true;r.ue=0;r.dom=w*fw+(1-w)*bw-T(ga('g6',d)+ga('g14',d))}}
       r.ab=abu==null?null:T(Math.abs(abu)<thr(dm)?0:abu);r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab}
     if(p){r.fa=r.a-p.a;r.fbank=r.bank-p.bank;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.ftr=r.E!=null&&p.E!=null?r.E-p.E:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom:null}
     r.prev=p;if(p)out.push(r);p=r}
