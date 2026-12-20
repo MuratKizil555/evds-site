@@ -112,7 +112,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 :root{--gi:light-dark(#1f7a8c,#5cc3d6);--go:light-dark(#c3921b,#e0b44a);--ab:light-dark(#5b2d8e,#b18ad8);--abl:light-dark(#b9a0d8,#7d62a6)}
 .tile .sm{font-size:14px;color:var(--mut);margin-top:4px}
 .sx{line-height:1.2}.sx .sxl{font-size:13px;color:var(--mut);font-weight:500}.sx .sxv{font-size:18px;font-weight:800;color:var(--ink)}.sx .sxv small{font-size:12px;font-weight:500;color:var(--mut)}
-.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles .big{font-size:clamp(24px,3.2vw,38px)}.tiles .big small{font-size:.45em}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.tiles .big{font-size:clamp(22px,2.7vw,34px)}@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}.tiles .big small{font-size:.45em}
 @media(max-width:700px){.tiles{grid-template-columns:1fr}}
 .pie tr.sum td{border-top:2px solid var(--ink);font-weight:700}.pie h4{font-size:13px;font-weight:500;color:var(--mut);margin:14px 0 2px}
 :root{--unk:light-dark(#b5b4ad,#5c5b57)}
@@ -131,6 +131,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     <div class="tile"><b id="t1">—</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b id="t2">—</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
     <div class="tile" id="tl3"><b id="t3">—</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
+    <div class="tile"><b id="t4">—</b><div class="big" id="k4">—</div><div class="date" id="d4"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -455,11 +456,13 @@ function render(){const all=rows(),W=freq==='w';
   $('tl3').style.display=W?'':'none';
   $('lg').innerHTML=W?KEYS.map(k=>`<span><i style="background:var(${k[2]})"></i>${k[1]}</span>`).join('')+'<span><i style="background:var(--unk)"></i>Alım-satım ve yurt dışı swap ayrılamadı</span>':'<span><i style="background:var(--gi)"></i>Bankalarla swap · yukarı: altın geri geldi, aşağı: swapla verildi</span>';
   $('src').textContent=W?'Kaynak: EVDS, TCMB, LBMA':'Kaynak: EVDS, LBMA';
-  if(!all.length){for(const n of [1,2,3]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
+  if(!all.length){for(const n of [1,2,3,4]){$('k'+n).textContent='—';$('d'+n).textContent=''}svg.innerHTML='';cur=[];renderPanel();return}
   const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;// Haftalık standart (kullanıcı isteği 20.12.2026): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü) seçili dönemde olan hafta sayılır → 1M = 4 hafta, 3M = 13 hafta
   const DAY=864e5,inW=r=>(Math.min(r.d,to)-Math.max(r.d-6*DAY,from))/DAY+1>=4;const v=all.filter(r=>W?inW(r):(r.d>=from&&r.d<=to));
-  // Orta kutular her zaman son veri (seçili aralığın son haftası/günü; kullanıcı isteği 19.12.2026); dönem toplamı sağ tabloda
-  const K=v.length?v[v.length-1]:L,kv=[K],per=df.format(new Date(K.d));
+  // Orta kutular her zaman SON VERİ (seçili aralıktan bağımsız; kullanıcı isteği 20.12.2026); dönem toplamı sağ tabloda
+  const K=L,kv=[K],per=df.format(new Date(K.d));
+  // TCMB net altın stoku = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat); haftalık vaziyet, son Cuma
+  {const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB net altın stoku',V(N.a-N.bank,N.px),df.format(new Date(N.d))+' · fiziki '+F(V(N.a,N.px))+' − bankalara ait '+F(V(N.bank,N.px)),false);else{$('t4').textContent='TCMB net altın stoku';$('k4').textContent='—';$('d4').textContent=''}}
   if(W){const a=tot(kv,'ftr'),b=tot(kv,'fdom'),c=tot(kv,'fab');
     setTile(1,a==null||Math.abs(a)<(unit==='t'?.05:.005)?'Altın alım-satımı':a>0?'Alınan altın':'Satılan altın',a,per+(a==null?' · yurt dışı swaptan ayrılamıyor':''));
     setTile(2,'Bankalarla swap',b,per+' · swapta duran '+F(V(K.dom,K.px))+' '+U());
