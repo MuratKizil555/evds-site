@@ -10,7 +10,7 @@ let first=true;
 // TCMB haftalık Uluslararası Rezervler tablosu (EVDS'te yok) yayın anında gömülür (build_artifact.py; urdl.json ya da seed)
 loadUR(/*URDL-JSON*/null);
 function watch(k,s,e){const tag=k+s;pending.add(tag);
-  mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+  mcp.watchTool(SERVER,TOOL,{series_code:NS[k]||NX[k],start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
     if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(tag);
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
       if(first&&!pending.size){first=false;setTab(tab)}else if(!first)render()}
@@ -18,4 +18,5 @@ function watch(k,s,e){const tag=k+s;pending.add(tag);
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   const t=today.getTime();let s=MIN;while(s<=t){const e=Math.min(Date.UTC(new Date(s).getUTCFullYear()+2,0,1)-864e5,t);for(const k in NS)if(!MON.has(k))watch(k,s,e);s=e+864e5}
-  for(const k of MON)watch(k,Date.UTC(2020,11,1),t)})();
+  for(const k of MON)watch(k,Date.UTC(2020,11,1),t);
+  for(const k in NX)watch(k,t-60*864e5,t)})(); // geçici hafta: yalnızca son 60 gün
