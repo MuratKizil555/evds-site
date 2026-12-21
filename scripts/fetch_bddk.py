@@ -175,6 +175,46 @@ def update_weekly(d):
     print(f"BDDK haftalık: {len(rows)} hafta yenilendi, son {d['d'][-1]}")
 
 
+BORC_K = ["kn", "ts", "ih", "kk", "tkn", "tts", "tih", "tkk"]
+BORC_KALEM = ["5690", "5691", "5692", "5694", "5867", "5868", "5869", "5711"]  # konut, taşıt, ihtiyaç, bireysel kredi kartı; aynı sırayla takipteki alacaklar
+SEED_B = os.path.join(ROOT, "seed", "bddk_borc.json")
+OUT_B = os.path.join(ROOT, "data", "bddkborc.json")
+
+
+def update_borc():
+    """Hanehalkı › Borçluluk › Haftalık: tüketici kredileri, bireysel kredi kartları ve takipteki alacakları
+    (haftalık bülten, gelişmiş gösterim, sektör, milyon TL → milyar TL). Seed ile birleştirip data/bddkborc.json yazar."""
+    d = json.load(open(SEED_B, encoding="utf-8"))
+    rows = dict(zip(d["d"], zip(*[d[k] for k in BORC_K])))
+    try:
+        page = get("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis")
+        m = re.search(r'action="/BultenHaftalik/tr/Gelismis/GelismisRaporGetir"[^>]*>\s*<input name="__RequestVerificationToken" type="hidden" value="([^"]+)"', page)
+        if not m:
+            raise RuntimeError("haftalık bülten anahtarı bulunamadı")
+        today = dt.date.today()
+        fields = {"__RequestVerificationToken": m.group(1), "BaslangicTarihi": "1.01.2021 00:00:00",
+                  "BitisTarihi": f"{today.day}.{today.month:02d}.{today.year} 00:00:00", "dil": "tr",
+                  "Kalemler": BORC_KALEM, "Taraflar": "10001", "SeciliParalar": "TL", "kalemSutun": ["Toplam"]}
+        html = post("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis/GelismisRaporGetir", fields)
+        got = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S):
+            cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S)]
+            if len(cells) == 9 and re.fullmatch(r"\d{1,2}\.\d{2}\.\d{4}", cells[0]):
+                v = [num(x) for x in cells[1:]]
+                if None in v or v[3] == 0:
+                    continue
+                dd, mm, yy = cells[0].split(".")
+                rows[f"{yy}-{int(mm):02d}-{int(dd):02d}"] = tuple(round(x / 1000, 1 if i < 4 else 2) for i, x in enumerate(v))
+                got += 1
+        print(f"BDDK borç: {got} satır okundu, {len(rows)} hafta, son {max(rows)}")
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI: BDDK borç verisi güncellenemedi, kayıtlı veriyle devam: {e}")
+    keys = sorted(rows)
+    out = {"d": keys, **{k: [rows[x][i] for x in keys] for i, k in enumerate(BORC_K)}}
+    os.makedirs(os.path.dirname(OUT_B), exist_ok=True)
+    json.dump(out, open(OUT_B, "w", encoding="utf-8"), separators=(",", ":"))
+
+
 def main():
     mo = json.load(open(SEED_M, encoding="utf-8"))
     wk = json.load(open(SEED_W, encoding="utf-8"))
@@ -191,6 +231,10 @@ def main():
             fn(d)
         except Exception as e:  # noqa: BLE001
             print(f"UYARI: BDDK {name} bülteni güncellenemedi, kayıtlı veriyle devam: {e}")
+    try:
+        update_borc()
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI: BDDK borç dosyası yazılamadı: {e}")
     # denklik: bilanço dışı YP pozisyonu = varlıklar − yükümlülükler
     for i, day in enumerate(wk["d"]):
         p, a, l = wk["p"][i], wk["a"][i], wk["l"][i]

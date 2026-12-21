@@ -41,3 +41,23 @@ for src, dst, keys in (("data/urdl.json", "seed/urdl_haftalik.json", ("w", "m"))
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(old, f, separators=(",", ":"), ensure_ascii=False)
     print(f"SEED {dst}:", "; ".join(info))
+
+
+# BDDK haftalık borç verisi (Hanehalkı › Borçluluk): tarih anahtarıyla birleştir, eski haftalar korunur
+src, dst = "data/bddkborc.json", "seed/bddk_borc.json"
+if os.path.exists(src):
+    K = ["kn", "ts", "ih", "kk", "tkn", "tts", "tih", "tkk"]
+    rows = {}
+    for path in (dst, src):
+        try:
+            with open(path) as f:
+                j = json.load(f)
+            rows.update(dict(zip(j["d"], zip(*[j[k] for k in K]))))
+        except Exception:
+            pass
+    keys = sorted(rows)
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump({"d": keys, **{k: [rows[x][i] for x in keys] for i, k in enumerate(K)}}, f, separators=(",", ":"))
+    print(f"SEED {dst}: {len(keys)} hafta, son {keys[-1] if keys else '-'}")
+else:
+    print(f"SEED {dst}: {src} yok, atlandı")

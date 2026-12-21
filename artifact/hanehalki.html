@@ -106,7 +106,11 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
-:root{--f1:light-dark(#3a8fb7,#6cb8dc);--zk:light-dark(#c9b37e,#d9c79a);--em:light-dark(#2e6b4f,#5fb08a);--hp:light-dark(#2b6a9e,#6ea3d1);--hh:light-dark(#8b2a5b,#c9648f);--hf:light-dark(#e39a3b,#eeb465);--hs:light-dark(#2a9d8f,#5cc3b6);--hb:light-dark(#6b3f7d,#a67bb8);--ho:light-dark(#a3a29b,#8c8b85);--y1:light-dark(#24527a,#6fa3d0);--y2:light-dark(#e07a5f,#ec9a84);--fh:light-dark(#9c6ad0,#c19ce6);--bd:light-dark(#d9667f,#ee93a6);--rp:light-dark(#2e6b4f,#5fb08a);--ap:light-dark(#f2a541,#f6c27a);--km:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc)}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 16px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px 8px;border-top:4px solid var(--c)}
+.card b{font-size:13px;color:var(--mut);font-weight:500}.card .v{font-size:24px;font-weight:700;margin:2px 0 0}.card .s{font-size:12px;color:var(--mut);line-height:1.5}.card svg{display:block;width:100%;height:46px;margin-top:6px}
+.bl{margin:12px 0 16px}.bl .t{display:flex;justify-content:space-between;gap:8px;font-size:13px}.bl .t b{font-size:15px}.bl .bar{position:relative;height:12px;background:var(--line);border-radius:6px;margin-top:6px}.bl .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.bl .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.bl .n{font-size:12px;color:var(--mut);margin-top:4px}
+:root{--f1:light-dark(#3a8fb7,#6cb8dc);--zk:light-dark(#c9b37e,#d9c79a);--em:light-dark(#2e6b4f,#5fb08a);--hp:light-dark(#2b6a9e,#6ea3d1);--hh:light-dark(#8b2a5b,#c9648f);--hf:light-dark(#e39a3b,#eeb465);--hs:light-dark(#2a9d8f,#5cc3b6);--hb:light-dark(#6b3f7d,#a67bb8);--ho:light-dark(#a3a29b,#8c8b85);--bo1:light-dark(#b5532f,#e08a66);--bo2:light-dark(#24527a,#6fa3d0);--y1:light-dark(#24527a,#6fa3d0);--y2:light-dark(#e07a5f,#ec9a84);--fh:light-dark(#9c6ad0,#c19ce6);--bd:light-dark(#d9667f,#ee93a6);--rp:light-dark(#2e6b4f,#5fb08a);--ap:light-dark(#f2a541,#f6c27a);--km:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc)}
 </style>
 </head>
 <body>
@@ -114,11 +118,13 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1>Hanehalkı</h1>
   <p class="sub" id="sub">Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL</p>
-  <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="va" aria-pressed="true">Varlık</button><button data-t="yd" aria-pressed="false">Yurtdışı Pozisyon</button></div>
+  <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="va" aria-pressed="true">Varlık</button><button data-t="yd" aria-pressed="false">Yurtdışı Pozisyon</button><button data-t="bo" aria-pressed="false">Borçluluk</button></div>
+  <div class="mode" id="bm" role="group" aria-label="Borçluluk görünümü" style="margin-top:8px;display:none"><button data-b="g" aria-pressed="true">Genel</button><button data-b="h" aria-pressed="false">Haftalık</button><button data-b="k" aria-pressed="false">Takibe girenler</button></div>
   <div class="mode" id="vm" role="group" aria-label="Varlık görünümü" style="margin-top:8px"><button data-v="s" aria-pressed="true">Stok</button><button data-v="n" aria-pressed="false">Net alım</button><button data-v="d" aria-pressed="false">Değer etkisi</button></div>
   <div class="tiles">
     <div class="tile"><b id="t1b">Toplam finansal varlık (trilyon TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile" id="tl2"><b id="t2b">Net finansal değer (trilyon TL)</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile" id="tl3" style="display:none"><b id="t3b"></b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -129,6 +135,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="9m">9M</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
+  <div id="cards" style="display:none"></div>
   <div class="legend" id="legend"></div>
   <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Hanehalkı finansal varlıkları grafiği"></svg><div class="tip" id="tip"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ink)"><h3>Finansal varlıklar</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
@@ -299,7 +306,8 @@ const $=id=>document.getElementById(id);
 // Toplam varlıklar (ZP23) = para ve mevduat (ZP5) + borçlanma senetleri (ZP9) + krediler (ZP12) + hisse senetleri ve özkaynaklar (ZP16) + yatırım fonları (ZP17)
 //   + sigorta ve emeklilik (ZP20) + finansal türevler (ZP21) + diğer alacaklar (ZP22); net finansal değer (ZP1) = toplam varlıklar − toplam yükümlülükler (ZP45)
 const NS={p:'TP.FINHESTNKS14.ZP5',b:'TP.FINHESTNKS14.ZP9',k:'TP.FINHESTNKS14.ZP12',h:'TP.FINHESTNKS14.ZP16',f:'TP.FINHESTNKS14.ZP17',s:'TP.FINHESTNKS14.ZP20',t:'TP.FINHESTNKS14.ZP21',da:'TP.FINHESTNKS14.ZP22',tv:'TP.FINHESTNKS14.ZP23',ty:'TP.FINHESTNKS14.ZP45',nf:'TP.FINHESTNKS14.ZP1',yh:'TP.PYASENS.K8',yb:'TP.PYASENS.K15',
-  a_p:'TP.FINHESTNKS62014.ZP5',a_b:'TP.FINHESTNKS62014.ZP9',a_k:'TP.FINHESTNKS62014.ZP12',a_h:'TP.FINHESTNKS62014.ZP16',a_f:'TP.FINHESTNKS62014.ZP17',a_s:'TP.FINHESTNKS62014.ZP20',a_t:'TP.FINHESTNKS62014.ZP21',a_da:'TP.FINHESTNKS62014.ZP22',a_tv:'TP.FINHESTNKS62014.ZP23'};
+  a_p:'TP.FINHESTNKS62014.ZP5',a_b:'TP.FINHESTNKS62014.ZP9',a_k:'TP.FINHESTNKS62014.ZP12',a_h:'TP.FINHESTNKS62014.ZP16',a_f:'TP.FINHESTNKS62014.ZP17',a_s:'TP.FINHESTNKS62014.ZP20',a_t:'TP.FINHESTNKS62014.ZP21',a_da:'TP.FINHESTNKS62014.ZP22',a_tv:'TP.FINHESTNKS62014.ZP23',
+  bk:'TP.FINHESTNKS14.ZP34',bs:'TP.FINHESTNKS14.ZP35',bu:'TP.FINHESTNKS14.ZP36',gs:'TP.BISTOPKREDI.QTR2',ge:'TP.BISTOPKREDI.Q4T2'};
 // Net alım / Değer etkisi (kullanıcı onayı 21.12.2026 "olur"): Finansal Hesaplar akım tablosu (bie_finhestnks62014, aynı ZP kodları, bin TL; gözlem bir önceki gözlemden beri gerçekleşen işlem)
 //   Net alım = akım; Değer etkisi = (Stok_t − Stok_önceki gözlem) − Akım_t (fiyat + kur + diğer hacim değişimi birlikte)
 let vm='s';const VMN={s:'Stok',n:'Net alım',d:'Değer etkisi'};
@@ -323,7 +331,7 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 // milyar TL (bin TL ÷ 10⁶); gösterim trilyon TL. Satır yalnızca bütün kalemler varsa alınır
-function rows(){const out=[],T=TABS[tab],va=tab==='va';
+function rows(){if(tab==='bo')return boRows();const out=[],T=TABS[tab],va=tab==='va';
   for(const [d] of [...data[T.base].entries()].sort((a,b)=>a[0]-b[0])){if(d<T.min)continue;const r={d};let ok=true;
     for(const k of T.keys){const v=data[k].get(d);if(v==null){ok=false;break}r[k]=va?v/1e6:v}
     if(!ok)continue;if(va){r.o=r.k+r.t+r.da;r.v=r.tv;
@@ -338,7 +346,7 @@ function vrow(r){const X=vm==='n'?r.F:r.D;return Object.assign({},r,X,{src:r})}
 let only=null;
 function legend(){const T=TABS[tab];if(only&&!T.parts.some(p=>p[0]===only))only=null;$('legend').innerHTML=T.parts.map(([k,n,c])=>`<span data-k="${k}" role="button" tabindex="0" style="cursor:pointer;${only&&only!==k?'opacity:.4;':''}${only===k?'font-weight:700;':''}"><i style="background:var(${c})"></i>${n}</span>`).join('');
   for(const e of $('legend').querySelectorAll('span[data-k]')){const f=()=>{only=only===e.dataset.k?null:e.dataset.k;render()};e.addEventListener('click',f);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}})}}
-function render(){const all=rows(),T=TABS[tab],va=tab==='va';legend();MIN=T.min;$('sub').textContent=T.sub;$('from').min=$('to').min=iso(T.min);
+function render(){chrome();if(tab==='bo'){renderBo();return}const all=rows(),T=TABS[tab],va=tab==='va';legend();MIN=T.min;$('sub').textContent=T.sub;$('from').min=$('to').min=iso(T.min);
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],P=all[all.length-2];
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
@@ -420,19 +428,128 @@ function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)r
   T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
   `<tr class="sum"><td>= ${T.ad}</td><td>${lv(B.v)}</td>${ch(A?A.v:0,B.v)}</tr>`+
   (tab==='va'?`<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td>${ch(A?A.nf:0,B.nf)}</tr>`:'')+`</table><div class="g" style="font-size:12px;margin-top:4px">${T.un}</div></div>`}
-const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
+const ro=new ResizeObserver(()=>{tab==='bo'?renderBo():draw(cur)});ro.observe(svg);
 for(const b of document.querySelectorAll('#vm button'))b.addEventListener('click',()=>{vm=b.dataset.v;for(const x of document.querySelectorAll('#vm button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;render()});
-for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;only=null;
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{const was=tab;tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;only=null;if(tab==='bo'){usr=false;setPreset(BDEF[bv]);return}if(was==='bo'){usr=false;setPreset('5');return}
   if(preset)setPreset(preset);else render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  MIN=TABS[tab].min;const mo=/m$/.test(y); // 3M/6M/9M (kullanıcı isteği 21.12.2026): çeyrek sonundan bir gün ileri gidip N ay geri → son 1/2/3 çeyrek
+  MIN=tabMin();const mo=/m$/.test(y); // 3M/6M/9M (kullanıcı isteği 21.12.2026): çeyrek sonundan bir gün ileri gidip N ay geri → son 1/2/3 çeyrek
   if(y==='all')d.setTime(MIN);else if(mo){d.setUTCDate(d.getUTCDate()+1);d.setUTCMonth(d.getUTCMonth()-parseInt(y))}else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&!mo)d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
   const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+
+// ===== Borçluluk (kullanıcı onayı 21.12.2026 "3 adımı da uygula… farklı bir şekilde oluştur"; ayrı düğme) =====
+// Genel (EVDS, üç aylık): toplam yükümlülük ZP45, krediler ZP34 = kısa ZP35 + uzun ZP36; borç ÷ finansal varlık = ZP45 ÷ ZP23 × 100; kısa vade payı = ZP35 ÷ ZP34 × 100;
+//   borç ÷ milli gelir = BIS TP.BISTOPKREDI.QTR2 (hazır seri), gelişmekte olan ülkeler Q4T2
+// Haftalık (BDDK haftalık bülten, sektör, milyar TL): konut, taşıt, ihtiyaç, bireysel kredi kartı ve takipteki alacakları; takip oranı = takipteki ÷ (kredi + takipteki) × 100;
+//   yıllık değişim = (X_t ÷ X_52 hafta önce − 1) × 100
+// Takibe girenler (TBB Risk Merkezi, aylık, kişi): bireysel kredi / kredi kartı borcundan yasal takibe intikal eden kişi sayısı (akım), tekil toplam; sayfaya gömülü, her ay elle güncellenir
+const TBB=/*TBB-JSON*/{"not":"TBB Risk Merkezi · Negatif Nitelikli Bireysel Kredi ve Kredi Kartı (aylık, kişi) ve Aylık Bülten; her ay elle güncellenir","m":["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"],"kr":[178382,149924,142902,152208,171123,148993,141883,138422,138444,123753,121774,156716,135663,119533,108748,116766,116811,167780,142111,155596,153292,151677],"kk":[194163,167163,167873,162369,162617,161709,129035,183328,153566,153378,145986,178131,182797,146534,152147,138961,137822,192178,179525,186746,190399,186993],"t":[303367,258641,262297,263868,273338,258598,230730,259130,247638,232851,222123,276140,261957,221043,220465,213775,210255,297309,264580,281631,null,279020],"ta":{"2026-01":311.7,"2026-02":323.8,"2026-04":342,"2026-05":354,"2026-06":379,"2026-07":401,"2026-08":427,"2026-09":445,"2026-10":478},"kisi":{"2025-12":[43.6,136],"2026-02":[44.0,140],"2026-03":[44.1,145],"2026-06":[44.5,156],"2026-07":[44.6,159],"2026-08":[44.8,null],"2026-09":[45.0,null]}}/*TBB-END*/;
+let bv='g',BD=[];
+const BMIN={g:Date.UTC(2010,11,31),h:Date.UTC(2021,0,1),k:Date.UTC(2025,0,1)},BDEF={g:'5',h:'1',k:'all'};
+const BSUB={g:'Finansal hesaplar · hanehalkının borcu ve oranları · üç aylık',h:'BDDK haftalık bülten · tüketici kredileri ve bireysel kredi kartları · milyar TL',k:'TBB Risk Merkezi · borcu nedeniyle yasal takibe giren kişi sayısı · aylık'};
+const PR=[['kn','tkn','Konut','--hp'],['ts','tts','Taşıt','--hs'],['ih','tih','İhtiyaç','--hf'],['kk','tkk','Kredi kartı','--hh']];
+const AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],AYU=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const n1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0});
+const pct=(v,dg=1)=>v==null||!isFinite(v)?'—':'%'+v.toLocaleString('tr-TR',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+const spc=v=>v==null||!isFinite(v)?'—':sign(v)+'%'+pf.format(Math.abs(v));
+const dlab=d=>{const x=new Date(d);return String(x.getUTCDate()).padStart(2,'0')+'.'+String(x.getUTCMonth()+1).padStart(2,'0')+'.'+x.getUTCFullYear()};
+const mlab=d=>{const x=new Date(d);return AYK[x.getUTCMonth()]+' '+String(x.getUTCFullYear()).slice(2)},mlong=d=>{const x=new Date(d);return AYU[x.getUTCMonth()]+' '+x.getUTCFullYear()};
+function tabMin(){return tab==='bo'?BMIN[bv]:TABS[tab].min}
+function setBorc(j){if(!j||!j.d)return;BD=j.d.map((x,i)=>({d:Date.parse(x+'T00:00:00Z'),kn:j.kn[i],ts:j.ts[i],ih:j.ih[i],kk:j.kk[i],tkn:j.tkn[i],tts:j.tts[i],tih:j.tih[i],tkk:j.tkk[i]})).filter(r=>PR.every(p=>r[p[0]]!=null&&r[p[1]]!=null)).sort((a,b)=>a.d-b.d);
+  for(const r of BD){r.tot=r.kn+r.ts+r.ih+r.kk;r.tk=r.tkn+r.tts+r.tih+r.tkk}if(tab==='bo'&&bv==='h')setPreset(preset??BDEF.h)}
+function boG(){const out=[];for(const [d] of [...data.ty.entries()].sort((a,b)=>a[0]-b[0])){const g=k=>{const v=data[k].get(d);return v==null?null:v/1e6};
+  const r={d,bk:g('bk'),bs:g('bs'),bu:g('bu'),ty:g('ty'),tv:g('tv')};if(Object.values(r).some(v=>v==null))continue;r.bv=r.ty/r.tv*100;r.kp=r.bs/r.bk*100;r.gs=data.gs.get(d)??null;r.ge=data.ge.get(d)??null;out.push(r)}return out}
+const TB=TBB.m.map((m,i)=>({d:Date.UTC(+m.slice(0,4),+m.slice(5),0),m,kr:TBB.kr[i],kk:TBB.kk[i],t:TBB.t[i],ta:TBB.ta[m]??null}));
+function boRows(){return bv==='g'?boG():bv==='h'?BD:TB}
+function chrome(){const bo=tab==='bo';$('vm').style.display=tab==='va'?'':'none';$('bm').style.display=bo?'':'none';$('tl3').style.display=bo?'':'none';$('cards').style.display=bo&&bv==='h'?'':'none';if(!bo){$('k1').className='big';$('k2').className='big'}}
+function legendSet(a){$('legend').innerHTML=a.map(([n,c,sty])=>`<span><i style="background:${c.startsWith('--')?'var('+c+')':c};${sty||''}"></i>${n}</span>`).join('')}
+const yq=(all,r)=>{const x=new Date(r.d),t=Date.UTC(x.getUTCFullYear()-1,x.getUTCMonth()+1,0);return all.find(z=>z.d===t)||null};
+const yw=(all,r)=>{const t=r.d-364*864e5;let b=null;for(const z of all){if(z.d>t+3*864e5)break;if(z.d>=t-10*864e5)b=z}return b};
+const ch=(a,b)=>a==null||b==null||!b?null:(a/b-1)*100;
+const tr=(a,b)=>b/(a+b)*100; // takip oranı
+// Çizgi grafik: S=[{c,w,pts:[[d,v]],area,dash,end}], x ekseni gözlem sırasına göre
+function lineChart(S,lab,tipf,o={}){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ds=[...new Set(S.flatMap(q=>q.pts.map(p=>p[0])))].sort((a,b)=>a-b);if(!ds.length){svg.innerHTML='';return}
+  const narrow=W<520,m={l:narrow?42:54,r:16,t:16,b:28},w=W-m.l-m.r,h=H-m.t-m.b,ix=new Map(ds.map((d,i)=>[d,i])),n=ds.length,X=d=>m.l+(n===1?w/2:ix.get(d)/(n-1)*w);
+  let lo=Infinity,hi=-Infinity;for(const q of S)for(const p of q.pts){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}
+  if(o.zero)lo=Math.min(0,lo);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.1;hi+=pad;if(!(o.zero&&lo===0))lo-=pad;
+  const st=niceStep(hi-lo,narrow?4:6);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;const Y=v=>m.t+(hi-v)/(hi-lo)*h,dec=st<.1?2:st<1?1:0;let g='';
+  for(let v=lo;v<=hi+st/1e6;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(o.pre||'')+v.toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</text>`;
+  const kx=Math.max(1,Math.ceil(n/Math.max(1,w/(o.lw||72))));for(let i=n-1;i>=0;i-=kx)g+=`<text x="${X(ds[i])}" y="${H-8}" text-anchor="${i===n-1&&n>1?'end':'middle'}" font-size="12" fill="${css('--mut')}">${lab(ds[i])}</text>`;
+  if(lo<0&&hi>0)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  for(const q of S){if(!q.pts.length)continue;const P=q.pts.map(p=>[X(p[0]),Y(p[1])]),dp=o.smooth?smooth(P):'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+    if(q.area&&P.length>1)g+=`<path d="${dp}L${P[P.length-1][0].toFixed(1)},${Y(lo)}L${P[0][0].toFixed(1)},${Y(lo)}Z" fill="${q.c}" opacity=".13"/>`;
+    g+=`<path d="${dp}" fill="none" stroke="${q.c}" stroke-width="${q.w||2}" ${q.dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(P.length<=28)for(const p of P)g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(q.w||2)>2?3.6:3}" fill="${q.c}" stroke="${css('--bg')||'#fff'}" stroke-width="1.2"/>`;
+    if(q.end){const p=P[P.length-1];g+=`<text x="${(p[0]-7).toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="700" fill="${q.c}">${q.end}</text>`}}
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;hover(ds,X,W,tipf)}
+function hover(ds,X,W,tipf){const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  hov.addEventListener('mousemove',e=>{const rc=svg.getBoundingClientRect(),p=e.clientX-rc.left;let b=ds[0],bd=1e9;for(const d of ds){const dd=Math.abs(X(d)-p);if(dd<bd){bd=dd;b=d}}const bx=X(b);
+    hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');tip.innerHTML=tipf(b);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')})}
+// Halter (dumbbell) grafik: her ay kredi ve kart borcundan takibe girenler iki nokta, aralarında çizgi; tekil toplam siyah işaret
+function dumb(v){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!v.length){svg.innerHTML='';return}
+  const narrow=W<520,m={l:narrow?40:52,r:14,t:16,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=v.length,ix=new Map(v.map((r,i)=>[r.d,i])),X=d=>m.l+(ix.get(d)+.5)/n*w;
+  const mx=Math.max(...v.map(r=>Math.max(r.kr,r.kk,r.t??0)))/1000,st=niceStep(mx*1.08,narrow?4:6),hi=Math.ceil(mx*1.08/st)*st,Y=x=>m.t+(hi-x/1000)/hi*h;let g='';
+  for(let x=0;x<=hi+st/1e6;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x*1000)}" y2="${Y(x*1000)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x*1000)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${n0.format(x)}</text>`;
+  const kx=Math.max(1,Math.ceil(n/Math.max(1,w/56)));for(let i=n-1;i>=0;i-=kx)g+=`<text x="${X(v[i].d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${mlab(v[i].d)}</text>`;
+  const c1=css('--hp'),c2=css('--hf'),ink=css('--ink'),bw=Math.min(22,w/n*.5);
+  for(const r of v){const x=X(r.d);g+=`<line x1="${x}" x2="${x}" y1="${Y(r.kr)}" y2="${Y(r.kk)}" stroke="${css('--mut')}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    if(r.t!=null)g+=`<line x1="${x-bw/2}" x2="${x+bw/2}" y1="${Y(r.t)}" y2="${Y(r.t)}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+    g+=`<circle cx="${x}" cy="${Y(r.kr)}" r="5.5" fill="${c1}" stroke="${css('--bg')||'#fff'}" stroke-width="1.5"/><circle cx="${x}" cy="${Y(r.kk)}" r="5.5" fill="${c2}" stroke="${css('--bg')||'#fff'}" stroke-width="1.5"/>`}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${ink}" stroke-width="1.5"/><line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${ink}" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;hover(v.map(r=>r.d),X,W,d=>{const r=v[ix.get(d)],p=TB.find(z=>z.m===(+r.m.slice(0,4)-1)+r.m.slice(4));
+    return `<b>${mlong(r.d)}</b><br>Kredi kartı borcundan: <b>${n0.format(r.kk)}</b> kişi<br>Bireysel kredi borcundan: <b>${n0.format(r.kr)}</b> kişi<br>Tekil toplam: <b>${r.t==null?'—':n0.format(r.t)}</b>`+(p&&p.t!=null&&r.t!=null?`<br>Geçen yılın aynı ayına göre: ${spc(ch(r.t,p.t))}`:'')+(r.ta!=null?`<br>Takipteki bireysel alacak: ${n0.format(r.ta)} milyar TL`:'')})}
+function spark(pts,c){if(pts.length<2)return '';let lo=Math.min(...pts),hi=Math.max(...pts);if(hi===lo)hi=lo+1;const P=pts.map((v,i)=>[(i/(pts.length-1)*200).toFixed(1),(42-(v-lo)/(hi-lo)*36).toFixed(1)]);const d='M'+P.map(p=>p.join(',')).join('L');
+  return `<svg viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L200,46L0,46Z" fill="${c}" opacity=".15"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function bullet(name,val,max,c,note,mark){return `<div class="bl"><div class="t"><span>${name}</span><b>${pct(val)}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,val/max*100)).toFixed(1)}%;background:var(${c})"></i>${mark!=null?`<u style="left:${Math.min(100,mark/max*100).toFixed(1)}%"></u>`:''}</div>${note?`<div class="n">${note}</div>`:''}</div>`}
+function setT(i,t,k,cls,d){$('t'+i+'b').textContent=t;$('k'+i).textContent=k;$('k'+i).className='big'+(cls?' '+cls:'');$('d'+i).innerHTML=d}
+function renderBo(){chrome();const from=range.from??tabMin(),to=range.to??Infinity,el=$('pie');MIN=tabMin();$('sub').textContent=BSUB[bv];$('from').min=$('to').min=iso(MIN);tip.style.display='none';
+  const none=t=>{svg.innerHTML='';$('legend').innerHTML='';$('cards').innerHTML='';for(const i of [1,2,3])setT(i,'','—','','');el.innerHTML=`<h3>Borçluluk</h3><div class="dt">${t}</div>`;$('rng').textContent=''};
+  if(bv==='g'){const all=boG();if(!all.length)return none('Veri yükleniyor…');const v=all.filter(r=>r.d>=from&&r.d<=to);if(!v.length)return none('Seçili aralıkta veri yok.');
+    const B=usr?v[v.length-1]:all[all.length-1],Y=yq(all,B),q=df.format(new Date(B.d)),G=[...all].reverse().find(r=>r.gs!=null&&r.d<=B.d);
+    setT(1,'Toplam borç (trilyon TL)',lv(B.ty),'',`${q}${Y?` · bir yıl öncesine göre <span class="${cl(B.ty-Y.ty)}">${spc(ch(B.ty,Y.ty))}</span>`:''}`);
+    setT(2,'Borç ÷ finansal varlık',pct(B.bv),'',`${q}${Y?` · bir yıl önce ${pct(Y.bv)}`:''}`);
+    setT(3,'Borç ÷ milli gelir',G?pct(G.gs):'—','',G?`${df.format(new Date(G.d))} · gelişmekte olan ülkeler ${pct(G.ge)}`:'');
+    legendSet([['Borç ÷ finansal varlık','--bo1'],['Borç ÷ milli gelir','--bo2']]);
+    lineChart([{c:css('--bo1'),w:2.8,area:1,pts:v.map(r=>[r.d,r.bv]),end:pct(v[v.length-1].bv)},{c:css('--bo2'),w:2.2,pts:v.filter(r=>r.gs!=null).map(r=>[r.d,r.gs]),end:(()=>{const z=[...v].reverse().find(r=>r.gs!=null);return z?pct(z.gs):''})()}],
+      d=>df.format(new Date(d)),d=>{const r=v.find(z=>z.d===d);return `<b>${df.format(new Date(d))}</b><br>Borç ÷ finansal varlık: <b>${pct(r.bv)}</b><br>Borç ÷ milli gelir: <b>${pct(r.gs)}</b><br>Toplam borç: ${lv(r.ty)} trilyon TL<br>Finansal varlık: ${lv(r.tv)} trilyon TL<br>Kısa vadeli kredi payı: ${pct(r.kp)}`},{smooth:1,pre:'%'});
+    const yc=k=>Y?`<td class="${cl(B[k]-Y[k])}">${spc(ch(B[k],Y[k]))}</td>`:'<td></td>';
+    el.innerHTML=`<h3>Borç yükü · ${q}</h3><div class="dt">Çubuk ne kadar doluysa yük o kadar ağır</div>`+
+      bullet('Borç ÷ finansal varlık',B.bv,50,'--bo1','Her 100 TL finansal varlığa karşılık borç')+
+      bullet('Borç ÷ milli gelir',G?G.gs:0,50,'--bo2',G?`Siyah çizgi: gelişmekte olan ülkeler ortalaması ${pct(G.ge)}`:'',G?G.ge:null)+
+      bullet('Kısa vadeli kredilerin payı',B.kp,100,'--hf','Kredilerin bir yıldan kısa vadeli kısmı')+
+      `<div class="side" style="margin:6px 0 10px"><table><tr><td></td><td class="g">${q}</td><td class="g">Yıllık</td></tr><tr><td>Kısa vadeli krediler</td><td>${lv(B.bs)}</td>${yc('bs')}</tr><tr><td>Uzun vadeli krediler</td><td>${lv(B.bu)}</td>${yc('bu')}</tr><tr><td>Diğer yükümlülükler</td><td>${lv(B.ty-B.bk)}</td><td></td></tr><tr class="sum"><td>= Toplam borç</td><td>${lv(B.ty)}</td>${yc('ty')}</tr></table><div class="g" style="font-size:12px;margin-top:4px">trilyon TL</div></div>`;
+    $('rng').textContent=`${df.format(new Date(v[0].d))} – ${df.format(new Date(v[v.length-1].d))} · Kaynak: EVDS, BIS`;return}
+  if(bv==='h'){if(!BD.length)return none('BDDK verisi yükleniyor ya da okunamadı.');const v=BD.filter(r=>r.d>=from&&r.d<=to);if(!v.length)return none('Seçili aralıkta veri yok.');
+    const B=usr?v[v.length-1]:BD[BD.length-1],Y=yw(BD,B),dt=dlab(B.d);
+    setT(1,'Bireysel kredi ve kart borcu (trilyon TL)',lv(B.tot),'',`${dt}${Y?` · bir yıl öncesine göre <span class="${cl(B.tot-Y.tot)}">${spc(ch(B.tot,Y.tot))}</span>`:''}`);
+    setT(2,'Takipteki alacak (milyar TL)',n1.format(B.tk),'',`${dt}${Y?` · bir yıl öncesine göre <span class="${cl(B.tk-Y.tk)}">${spc(ch(B.tk,Y.tk))}</span>`:''}`);
+    setT(3,'Takip oranı',pct(tr(B.tot,B.tk),2),'',`${dt}${Y?` · bir yıl önce ${pct(tr(Y.tot,Y.tk),2)}`:''}`);
+    $('cards').innerHTML=PR.map(([k,t,nm,c])=>`<div class="card" style="--c:var(${c})"><b>${nm}</b><div class="v">${n1.format(B[k])}</div><div class="s">milyar TL${Y?` · yıllık <span class="${cl(B[k]-Y[k])}">${spc(ch(B[k],Y[k]))}</span>`:''}<br>Takip oranı <b>${pct(tr(B[k],B[t]),2)}</b>${Y?` · bir yıl önce ${pct(tr(Y[k],Y[t]),2)}`:''}</div>${spark(v.map(r=>r[k]),css(c))}</div>`).join('');
+    legendSet([...PR.map(p=>[p[2],p[3]]),['Toplam','--ink']]);
+    lineChart([...PR.map(([k,t,nm,c])=>({c:css(c),w:2,pts:v.map(r=>[r.d,tr(r[k],r[t])])})),{c:css('--ink'),w:3.2,pts:v.map(r=>[r.d,tr(r.tot,r.tk)]),end:pct(tr(v[v.length-1].tot,v[v.length-1].tk),2)}],dlab,
+      d=>{const r=v.find(z=>z.d===d);return `<b>${dlab(d)}</b><br>Takip oranı · toplam: <b>${pct(tr(r.tot,r.tk),2)}</b>`+PR.map(([k,t,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${pct(tr(r[k],r[t]),2)} · ${n1.format(r[k])} mr TL`).join('')+`<br>Toplam borç: ${lv(r.tot)} trilyon TL`},{pre:'%',zero:1,lw:84});
+    el.innerHTML=`<h3>Bireysel borç · ${dt}</h3><div class="dt">Grafik: takip oranı (%) · kartlar: bakiye</div><div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">Bakiye</td><td class="g">Yıllık</td><td class="g">Takipte</td><td class="g">Takip oranı</td></tr>`+
+      PR.map(([k,t,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${n1.format(B[k])}</td><td class="${Y?cl(B[k]-Y[k]):''}">${Y?spc(ch(B[k],Y[k])):''}</td><td>${n1.format(B[t])}</td><td>${pct(tr(B[k],B[t]),2)}</td></tr>`).join('')+
+      `<tr class="sum"><td>= Toplam</td><td>${n1.format(B.tot)}</td><td class="${Y?cl(B.tot-Y.tot):''}">${Y?spc(ch(B.tot,Y.tot)):''}</td><td>${n1.format(B.tk)}</td><td>${pct(tr(B.tot,B.tk),2)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL · bankacılık sektörü</div></div>`;
+    $('rng').textContent=`${dlab(v[0].d)} – ${dlab(v[v.length-1].d)} · Kaynak: BDDK`;return}
+  const v=TB.filter(r=>r.d>=from&&r.d<=to);if(!v.length)return none('Seçili aralıkta veri yok.');
+  const pool=usr?v:TB,B=[...pool].reverse().find(r=>r.t!=null)||pool[pool.length-1],P=TB.find(z=>z.m===(+B.m.slice(0,4)-1)+B.m.slice(4)),A=[...pool].reverse().find(r=>r.ta!=null);
+  const km=Object.keys(TBB.kisi).sort(),kl=km[km.length-1],ka=[...km].reverse().find(m=>TBB.kisi[m][1]!=null),ml=m=>mlong(Date.UTC(+m.slice(0,4),+m.slice(5),0));
+  setT(1,'Takibe giren kişi (bin)',n1.format(B.t/1000),'',`${mlong(B.d)}${P&&P.t!=null?` · geçen yılın aynı ayına göre <span class="${cl(B.t-P.t)}">${spc(ch(B.t,P.t))}</span>`:''}`);
+  setT(2,'Takipteki bireysel alacak (milyar TL)',A?n0.format(A.ta):'—','',A?mlong(A.d):'');
+  setT(3,'Bireysel kredi kullanan (milyon kişi)',n1.format(TBB.kisi[kl][0]),'',`${ml(kl)}${ka?` · kişi başı ortalama ${n0.format(TBB.kisi[ka][1])} bin TL (${ml(ka)})`:''}`);
+  legendSet([['Kredi kartı borcundan','--hf','border-radius:50%'],['Bireysel kredi borcundan','--hp','border-radius:50%'],['Tekil toplam','--ink','height:3px;vertical-align:3px']]);dumb(v);
+  el.innerHTML=`<h3>Yasal takibe giren kişi</h3><div class="dt">O ay içinde takibe girenler · bin kişi</div><div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">Kart</td><td class="g">Kredi</td><td class="g">Tekil</td></tr>`+
+    [...v].reverse().map(r=>`<tr><td>${mlab(r.d)}</td><td>${n1.format(r.kk/1000)}</td><td>${n1.format(r.kr/1000)}</td><td><b>${r.t==null?'—':n1.format(r.t/1000)}</b></td></tr>`).join('')+`</table><div class="g" style="font-size:12px;margin-top:4px">Tekil: iki borç türünden de takibe giren bir kez sayılır</div></div>`;
+  $('rng').textContent=`${mlong(v[0].d)} – ${mlong(v[v.length-1].d)} · Kaynak: TBB Risk Merkezi`}
+for(const b of document.querySelectorAll('#bm button'))b.addEventListener('click',()=>{bv=b.dataset.b;for(const x of document.querySelectorAll('#bm button'))x.setAttribute('aria-pressed',String(x===b));usr=false;setPreset(BDEF[bv])});
 // Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) ve yurt dışı portföyü (TP.PYASENS.K8/K15, 2001'den) ile akım tablosu (TP.FINHESTNKS62014, net alım ve değer etkisi için) — 22 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const pending=new Set();
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
@@ -443,6 +560,8 @@ function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
 function ensure(){}
 let first=true;
+// BDDK haftalık bülten verisi artifact'e gömülür (build_artifact.py; artifact BDDK'ya bağlanamaz, yeniden yayına kadar donar)
+setBorc({"d":["2024-12-06","2024-12-13","2024-12-20","2024-12-27","2025-01-03","2025-01-10","2025-01-17","2025-01-24","2025-01-31","2025-02-07","2025-02-14","2025-02-21","2025-02-28","2025-03-07","2025-03-14","2025-03-21","2025-03-28","2025-04-04","2025-04-11","2025-04-18","2025-04-25","2025-05-02","2025-05-09","2025-05-16","2025-05-23","2025-05-30","2025-06-05","2025-06-13","2025-06-20","2025-06-27","2025-07-04","2025-07-11","2025-07-18","2025-07-25","2025-08-01","2025-08-08","2025-08-15","2025-08-22","2025-08-29","2025-09-05","2025-09-12","2025-09-19","2025-09-26","2025-10-03","2025-10-10","2025-10-17","2025-10-24","2025-10-31","2025-11-07","2025-11-14","2025-11-21","2025-11-28","2025-12-05","2025-12-12","2025-12-19","2025-12-26","2026-01-02","2026-01-09","2026-01-16","2026-01-23","2026-01-30","2026-02-06","2026-02-13","2026-02-20","2026-02-27","2026-03-06","2026-03-13","2026-03-19","2026-03-27","2026-04-03","2026-04-10","2026-04-17","2026-04-24","2026-04-30","2026-05-08","2026-05-15","2026-05-22","2026-05-26","2026-06-05","2026-06-12","2026-06-19","2026-06-26","2026-07-03","2026-07-10","2026-07-17","2026-07-24","2026-07-31","2026-08-07","2026-08-14","2026-08-21","2026-08-28","2026-09-04","2026-09-11","2026-09-18","2026-09-25","2026-10-02","2026-10-09","2026-10-16","2026-10-23","2026-10-30","2026-11-06","2026-11-13","2026-11-20","2026-11-27","2026-12-04","2026-12-11"],"kn":[499.9,503.9,506.7,511.3,513.5,516.1,517.8,520.5,523.5,526.1,529.7,531.6,535.1,538.2,541.3,543.8,548.2,549.6,551.7,555.0,559.3,562.7,566.7,569.5,572.0,575.6,577.5,579.3,580.0,583.2,585.8,588.5,588.9,591.9,595.3,598.7,601.3,604.7,608.9,612.4,616.1,618.2,622.4,626.7,630.6,633.9,638.8,642.2,647.3,651.8,654.4,659.0,662.8,666.6,669.4,673.9,679.2,682.4,684.4,687.7,691.4,695.6,701.6,707.5,716.0,723.5,731.3,734.9,740.8,747.0,752.7,758.0,762.6,767.6,773.6,778.5,783.3,783.7,788.3,793.4,796.2,800.5,804.4,807.7,808.1,812.1,816.1,818.5,822.0,823.1,826.9,830.2,833.9,835.0,838.8,842.5,845.5,846.9,850.6,852.5,855.1,859.0,859.4,863.1,867.1,871.4],"ts":[74.9,75.5,74.7,75.6,74.5,73.6,71.6,71.3,71.2,70.3,70.0,68.4,68.4,67.4,67.3,66.2,66.3,65.4,65.1,63.8,64.0,63.9,63.3,61.8,61.5,61.6,60.7,60.3,59.1,59.4,58.9,58.6,57.1,56.7,56.3,55.8,54.4,53.7,53.6,52.4,52.0,50.6,50.4,49.8,49.8,49.0,49.2,49.6,48.9,49.3,48.4,49.4,49.5,50.4,50.1,51.3,51.6,50.7,49.5,49.1,49.1,48.4,48.3,47.2,47.3,46.6,47.0,46.1,46.4,46.2,45.6,45.0,45.0,45.2,44.6,44.3,44.5,44.3,43.5,43.8,43.1,43.3,42.7,42.4,41.4,42.1,42.1,41.5,41.4,41.4,41.8,41.5,41.6,41.3,42.4,42.1,41.9,41.8,43.1,42.7,42.7,42.9,43.2,43.0,42.4,42.4],"ih":[1376.1,1399.4,1401.4,1424.9,1431.4,1440.5,1431.7,1445.8,1467.9,1470.8,1491.2,1492.9,1513.7,1517.0,1548.5,1550.7,1549.8,1571.4,1590.1,1585.4,1605.9,1621.3,1629.6,1626.5,1653.3,1675.5,1661.8,1696.5,1698.1,1726.7,1736.6,1750.9,1744.7,1767.8,1786.7,1800.0,1790.9,1817.0,1843.6,1852.6,1880.2,1875.6,1912.2,1923.9,1937.6,1941.3,1965.2,2001.1,2006.0,2047.0,2054.1,2070.6,2076.2,2113.1,2116.1,2156.1,2205.3,2212.1,2183.5,2208.8,2241.4,2254.5,2276.1,2252.2,2269.5,2276.4,2310.7,2265.7,2344.8,2366.1,2373.7,2350.1,2380.2,2407.0,2413.3,2389.2,2400.9,2415.1,2456.0,2492.4,2480.0,2527.6,2542.4,2545.7,2521.5,2544.1,2572.1,2563.3,2583.2,2559.0,2584.1,2587.7,2599.6,2574.9,2604.2,2617.3,2625.4,2600.5,2630.8,2661.7,2660.7,2691.6,2686.1,2726.3,2731.4,2758.2],"kk":[1739.0,1762.3,1728.8,1795.1,1840.7,1833.8,1796.7,1833.1,1908.7,1879.6,1915.3,1875.3,1926.2,1895.0,1907.6,1880.1,1948.5,1972.5,2005.3,1977.8,2016.3,2080.5,2068.3,2060.2,2105.1,2180.6,2185.9,2196.3,2157.0,2219.0,2241.6,2261.4,2240.8,2288.0,2385.0,2360.1,2357.1,2374.4,2440.8,2457.2,2506.8,2461.8,2496.4,2538.8,2545.7,2478.9,2512.2,2591.5,2549.2,2617.7,2575.1,2641.9,2648.5,2673.6,2644.5,2693.7,2792.6,2758.8,2712.3,2747.9,2857.9,2863.3,2922.5,2881.4,2908.3,2900.7,2903.7,2864.0,2928.0,3012.0,3032.8,2985.9,3034.3,3115.6,3068.0,3077.0,3114.9,3174.7,3157.5,3207.4,3163.0,3216.9,3287.3,3276.8,3227.9,3279.1,3421.8,3363.9,3430.4,3353.3,3450.8,3469.2,3497.4,3440.3,3463.9,3533.6,3471.8,3390.2,3414.2,3496.3,3467.0,3537.7,3475.7,3572.8,3615.9,3594.7],"tkn":[0.7,0.69,0.7,0.69,0.7,0.71,0.72,0.73,0.73,0.74,0.75,0.77,0.77,0.78,0.77,0.78,0.79,0.8,0.81,0.81,0.81,0.82,0.82,0.82,0.83,0.85,0.86,0.88,0.89,0.89,0.9,0.92,0.92,0.91,0.94,0.95,0.97,0.96,0.98,0.98,0.98,1.0,0.99,1.0,1.0,1.02,1.04,1.05,1.03,1.07,1.07,1.05,1.06,1.07,1.12,1.13,1.15,1.16,1.18,1.19,1.2,1.2,1.2,1.2,1.22,1.21,1.23,1.26,1.3,1.32,1.31,1.3,1.31,1.3,1.32,1.32,1.34,1.35,1.41,1.42,1.42,1.4,1.41,1.4,1.44,1.47,1.51,1.56,1.6,1.63,1.62,1.65,1.68,1.71,1.75,1.75,1.79,1.84,1.85,1.89,1.93,1.95,2.0,1.8,1.8,1.83],"tts":[0.22,0.31,0.31,0.3,0.31,0.32,0.23,0.23,0.24,0.24,0.24,0.34,0.24,0.24,0.25,0.25,0.24,0.25,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.27,0.28,0.27,0.27,0.27,0.28,0.27,0.28,0.29,0.29,0.29,0.3,0.3,0.29,0.3,0.3,0.3,0.3,0.3,0.31,0.31,0.31,0.31,0.31,0.32,0.32,0.32,0.33,0.33,0.34,0.34,0.35,0.35,0.36,0.36,0.36,0.37,0.38,0.39,0.39,0.4,0.4,0.4,0.41,0.41,0.42,0.43,0.43,0.43,0.44,0.45,0.47,0.48,0.5,0.49,0.48,0.48,0.49,0.5,0.5,0.51,0.51,0.52,0.52,0.54,0.54,0.55,0.56,0.56,0.57,0.57,0.57,0.58,0.58,0.58,0.59,0.6,0.59,0.6],"tih":[52.81,53.19,55.26,55.99,58.74,59.88,61.5,62.3,64.63,65.76,67.9,68.74,70.51,72.06,72.12,73.28,71.8,74.22,75.26,77.23,78.21,79.91,81.15,80.63,82.66,83.77,84.77,84.45,86.54,87.7,89.27,90.19,90.46,90.24,94.02,93.98,94.14,94.44,95.96,96.65,96.97,98.47,97.84,99.76,100.32,102.08,102.67,104.96,105.83,107.09,107.08,109.01,110.42,111.09,112.44,112.53,116.01,117.97,120.74,121.69,123.94,124.26,125.49,127.47,128.24,128.97,128.25,129.59,128.59,130.92,131.99,133.73,134.34,134.59,136.57,137.49,135.56,136.48,139.76,142.18,144.98,145.43,148.21,150.4,154.75,156.24,157.72,159.44,162.55,163.62,165.07,168.56,170.07,173.12,173.39,176.75,179.25,183.3,184.83,188.78,190.49,191.11,193.16,194.73,199.06,200.72],"tkk":[51.35,51.29,52.76,53.84,56.7,58.25,59.71,60.94,63.68,65.4,67.29,68.9,70.75,72.65,73.48,74.38,73.76,75.73,77.41,79.08,80.81,82.33,84.25,84.22,85.83,87.22,88.83,90.07,91.69,92.53,94.99,96.47,97.07,96.87,99.06,100.4,99.85,101.0,101.96,102.88,103.9,105.3,105.29,107.53,108.87,110.64,111.97,113.31,115.24,115.03,115.66,117.61,119.97,121.23,121.65,122.46,125.24,128.59,130.92,132.73,135.34,136.22,138.8,140.88,140.26,141.39,141.73,143.0,143.16,145.59,147.65,148.83,150.12,150.87,153.58,155.44,153.66,155.48,160.45,164.54,165.93,168.16,170.16,173.27,176.81,178.79,179.82,183.7,185.13,187.38,188.86,192.96,194.05,194.45,196.69,199.77,204.15,207.16,210.44,213.82,217.53,218.51,221.08,220.62,224.34,227.55]});
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   for(const k in NS){pending.add(k);

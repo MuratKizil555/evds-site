@@ -8,6 +8,8 @@ function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
 function ensure(){}
 let first=true;
+// BDDK haftalık bülten verisi artifact'e gömülür (build_artifact.py; artifact BDDK'ya bağlanamaz, yeniden yayına kadar donar)
+setBorc(/*BORC-JSON*/null);
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   for(const k in NS){pending.add(k);

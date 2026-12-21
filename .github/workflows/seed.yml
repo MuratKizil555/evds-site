@@ -47,13 +47,19 @@ jobs:
       - name: LBMA altın fiyatları
         continue-on-error: true
         run: python scripts/fetch_lbma.py
+      - name: BDDK haftalık bülten (hanehalkı borçluluğu)
+        continue-on-error: true
+        run: |
+          pip install --quiet cryptography certifi
+          mkdir -p data
+          python scripts/fetch_bddk.py
       - name: seed/ klasörüne yaz
         run: python scripts/update_seed.py
       - name: Değiştiyse depoya işle
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add seed/sinir.json seed/epias.json seed/urdl_haftalik.json seed/lbma_altin.json
+          git add seed/sinir.json seed/epias.json seed/urdl_haftalik.json seed/lbma_altin.json seed/bddk_borc.json
           [ -f seed/tuik_katalog.json ] && git add seed/tuik_katalog.json
           if git diff --cached --quiet; then echo "SEED: değişiklik yok"; exit 0; fi
           git commit -q -m "Tohum verisi: sınır hatları ve EPİAŞ ($(date -u +%F))"

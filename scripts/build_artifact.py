@@ -67,6 +67,10 @@ for page, (loader_file, _) in PAGES.items():
                 bd = _j.dumps({"updated": "", "m": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_aylik.json"))),
                                "w": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_haftalik.json")))}, separators=(",", ":"))
             loader = loader.replace("/*BDDK-JSON*/null", bd)
+        if "/*BORC-JSON*/" in loader:
+            # BDDK haftalık tüketici kredileri / kart / takipteki alacaklar (fetch_bddk.py ya da tarayıcıdan çekilen seed) gömülür
+            bp = os.path.join(ROOT, "data", "bddkborc.json")
+            loader = loader.replace("/*BORC-JSON*/null", open(bp if os.path.exists(bp) else os.path.join(ROOT, "seed", "bddk_borc.json"), encoding="utf-8").read())
         if "/*URDL-JSON*/" in loader:
             # TCMB haftalık uluslararası rezervler tablosu (fetch_urdl.py) gömülür; yoksa seed
             up = os.path.join(ROOT, "data", "urdl.json")

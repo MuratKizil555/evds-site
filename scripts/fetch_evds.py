@@ -579,13 +579,24 @@ def main():
     # Hanehalkı › Varlık (hanehalki/, 21.12.2026): EVDS Finansal Hesaplar, S.14 Hanehalkı, konsolide olmayan stok (bie_finhestnks14, üç aylık, bin TL, 2010-Q4'ten)
     # Denklikler: ZP23 = ZP5 + ZP9 + ZP12 + ZP16 + ZP17 + ZP20 + ZP21 + ZP22; ZP1 = ZP23 − ZP45. Hata sayfanın geri kalanını durdurmaz (yeni seri biçimi; uyarı yazılır).
     try:
-        HH = {"p": "ZP5", "b": "ZP9", "k": "ZP12", "h": "ZP16", "f": "ZP17", "s": "ZP20", "t": "ZP21", "da": "ZP22", "tv": "ZP23", "ty": "ZP45", "nf": "ZP1"}
+        HH = {"p": "ZP5", "b": "ZP9", "k": "ZP12", "h": "ZP16", "f": "ZP17", "s": "ZP20", "t": "ZP21", "da": "ZP22", "tv": "ZP23", "ty": "ZP45", "nf": "ZP1", "bk": "ZP34", "bs": "ZP35", "bu": "ZP36"}
         hh = {k: series("TP.FINHESTNKS14." + c, dt.date(2010, 10, 1), today, chunk_years=40) for k, c in HH.items()}
         # tarih çeyreğin son gününe oturtulur (EVDS çeyrek başını da döndürebilir)
         qe = lambda d: (dt.date(d.year + (d.month > 9), ((d.month - 1) // 3 * 3 + 3) % 12 + 1, 1) - dt.timedelta(days=1))
         hh = {k: {qe(d): v for d, v in m.items()} for k, m in hh.items()}
         d = max(set.intersection(*[set(v) for v in hh.values()]))
         g = {k: hh[k][d] for k in hh}
+        # Borçluluk › Genel: krediler (ZP34) = kısa (ZP35) + uzun (ZP36) denkliği; borç ÷ milli gelir BIS hazır serisi (Türkiye ve gelişmekte olan ülkeler)
+        f3 = g["bk"] - g["bs"] - g["bu"]
+        if abs(f3) > 5:
+            raise RuntimeError(f"hanehalkı kredi denkliği tutmuyor: {d} {f3}")
+        bi = {}
+        try:
+            bi = {k: {qe(x): v for x, v in series(c, dt.date(2010, 10, 1), today, chunk_years=40).items()} for k, c in (("gs", "TP.BISTOPKREDI.QTR2"), ("ge", "TP.BISTOPKREDI.Q4T2"))}
+            print(f"hanehalkı borç/GSYH (BIS): {len(bi['gs'])} çeyrek, son {max(bi['gs'])} %{bi['gs'][max(bi['gs'])]}")
+        except Exception as e:  # noqa: BLE001
+            bi = {}
+            print(f"UYARI hanehalkı BIS verisi okunamadı: {e}")
         # Net alım / Değer etkisi: Finansal Hesaplar akım tablosu (bie_finhestnks62014, aynı ZP kodları, bin TL)
         ak = {}
         try:
@@ -612,7 +623,7 @@ def main():
         if abs(f1) > 5 or abs(f2) > 5:
             raise RuntimeError(f"hanehalkı denkliği tutmuyor: {d} {f1} {f2}")
         with open(os.path.join(os.path.dirname(__file__), "..", "data", "hanehalki.json"), "w", encoding="utf-8") as fo:
-            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in {**hh, **yd, **ak}.items()}}, fo, separators=(",", ":"))
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in {**hh, **yd, **ak, **bi}.items()}}, fo, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         print(f"UYARI hanehalkı verisi yazılamadı: {e}")
 
