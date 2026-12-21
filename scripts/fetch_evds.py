@@ -534,7 +534,8 @@ def main():
     # 19.12.2026 yeni tanım: te teminat (M4), n8/n9/n10/n12 TCMB net değişim (fiyat ve kur arındırılmış, milyon $), dm/db TL mevduat (bin TL), usd kur
     for k, c in (("fva", "TP.FDVY47"), ("fvy", "TP.FDVY50"), ("di", "TP.MKNETHAR.M2"), ("rp", "TP.MKNETHAR.M3"), ("os", "TP.MKNETHAR.M6"),
                  ("te", "TP.MKNETHAR.M4"), ("n8", "TP.MKNETHAR.M8"), ("n9", "TP.MKNETHAR.M9"), ("n10", "TP.MKNETHAR.M10"), ("n12", "TP.MKNETHAR.M12"),
-                 ("dm", "TP.HPBITABLO3.21"), ("db", "TP.HPBITABLO3.24")):
+                 ("dm", "TP.HPBITABLO3.21"), ("db", "TP.HPBITABLO3.24"),
+                 ("kv", "TP.DIBSVADE.C3.S2"), ("uv", "TP.DIBSVADE.C4.S2")):
         cr[k] = series(c, dt.date(2020, 1, 1), today, chunk_years=15)
         if not cr[k]:
             raise RuntimeError(f"carry {c} boş geldi")
