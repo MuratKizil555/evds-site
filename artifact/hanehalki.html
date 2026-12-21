@@ -375,7 +375,8 @@ function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)r
   if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);B=all[i];A=i>0?all[i-1]:null;title='Seçili çeyrek'}
   else{A=rA;B=rB;title='Seçili dönem'}
   if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
-  const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
+  const one=!A||A.d===B.d;// Değişim sütununda parantez içinde yüzde değişim (kullanıcı isteği 21.12.2026): (son ÷ açılış − 1) × 100; açılış 0 ya da eksiyse yazılmaz
+  const ch=(x,y)=>one?'':`<td class="${cl(y-x)}" style="white-space:nowrap">${sv(y-x)}${x>0?` <span style="font-size:12px">(${sign(y-x)}%${pf.format(Math.abs((y/x-1)*100))})</span>`:''}</td>`;
   el.innerHTML=`<h3>${T.pt} · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
   <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td><td class="g">Pay</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
   T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td><td class="g">${pc(B[k],B.v)}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
