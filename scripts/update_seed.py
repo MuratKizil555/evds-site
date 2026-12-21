@@ -61,3 +61,22 @@ if os.path.exists(src):
     print(f"SEED {dst}: {len(keys)} hafta, son {keys[-1] if keys else '-'}")
 else:
     print(f"SEED {dst}: {src} yok, atlandı")
+
+
+# BDDK swap verisi (Döviz swapları › Carry haftalık takip): haftalık pozisyon ve aylık tablo 14 → artifact'e gömülen seed
+src = "data/bddkswap.json"
+if os.path.exists(src):
+    with open(src) as f:
+        j = json.load(f)
+    for part, key, dst in (("w", "d", "seed/bddkswap_haftalik.json"), ("m", "m", "seed/bddkswap_aylik.json")):
+        with open(dst) as f:
+            old = json.load(f)
+        new = j[part]
+        if len(new[key]) >= len(old[key]) and new[key][-1] >= old[key][-1] and set(old) <= set(new):
+            with open(dst, "w", encoding="utf-8") as f:
+                json.dump(new, f, separators=(",", ":"))
+            print(f"SEED {dst}: {len(new[key])} dönem, son {new[key][-1]}")
+        else:
+            print(f"SEED {dst}: yeni veri eskisinden kısa, atlandı")
+else:
+    print(f"SEED bddkswap: {src} yok, atlandı")
