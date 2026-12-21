@@ -21,7 +21,7 @@ PAGES = {
     "kredi": (None, "https://claude.ai/artifact/8FcNJ46JBTEPUfW9jQwRTf"),  # yer tutucu (13.12.2026)
     "tarim": ("artifact_loader_tarim.js", "https://claude.ai/artifact/ResfqLn1oTrRPkDKLiLY2Q"),  # yer tutucu (16.12.2026)
     "traktor": (None, "https://claude.ai/artifact/K4QzFhchhT5YuvGVokoht9"),  # yer tutucu (16.12.2026)
-    "hanehalki": (None, "https://claude.ai/artifact/9n7cydJrHKs1XiMVhKEHdt"),  # yer tutucu (21.12.2026)
+    "hanehalki": ("artifact_loader_hanehalki.js", "https://claude.ai/artifact/9n7cydJrHKs1XiMVhKEHdt"),  # 21.12.2026
     "serbest-mevduat": ("artifact_loader_serbestmevduat.js", "https://claude.ai/artifact/Xv15uzhXrg3ju1sMHHeGiK"),  # yer tutucu (14.12.2026)
     "hmb": ("artifact_loader_hmb.js", "https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk"),  # yer tutucu (11.12.2026)
     "para": ("artifact_loader_para.js", "https://claude.ai/artifact/UNor6s3kvhHtnWdBFoa2sL"),  # yer tutucu (14.12.2026)

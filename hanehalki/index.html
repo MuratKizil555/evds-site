@@ -104,19 +104,146 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+:root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
+:root{--f1:light-dark(#3a8fb7,#6cb8dc);--zk:light-dark(#c9b37e,#d9c79a);--em:light-dark(#2e6b4f,#5fb08a);--hp:light-dark(#2b6a9e,#6ea3d1);--hh:light-dark(#8b2a5b,#c9648f);--hf:light-dark(#e39a3b,#eeb465);--hs:light-dark(#2a9d8f,#5cc3b6);--hb:light-dark(#6b3f7d,#a67bb8);--ho:light-dark(#a3a29b,#8c8b85);--fh:light-dark(#9c6ad0,#c19ce6);--bd:light-dark(#d9667f,#ee93a6);--rp:light-dark(#2e6b4f,#5fb08a);--ap:light-dark(#f2a541,#f6c27a);--km:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Hanehalkı</h1>
-  <p class="sub">Hanehalkı istatistikleri</p>
-  <div class="mode" id="view" role="group" aria-label="Görünüm"><button type="button" data-v="varlik" aria-pressed="true">Varlık</button></div>
+  <p class="sub">Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL</p>
+  <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="va" aria-pressed="true">Varlık</button></div>
+  <div class="tiles">
+    <div class="tile"><b id="t1b">Toplam finansal varlık (trilyon TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t2b">Net finansal değer (trilyon TL)</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+  </div>
 </header>
 <section class="band" style="padding-top:8px">
-  <p class="note2" style="font-size:15px">Bu bölüm hazırlanıyor.</p>
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from" min="2010-12-31"></label>
+    <label>Bitiş<input type="date" id="to" min="2010-12-31"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Hanehalkı finansal varlıkları grafiği"></svg><div class="tip" id="tip"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ink)"><h3>Finansal varlıklar</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
 </section>
 </div></div>
 <script src="../assets/nav.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Hanehalkı › Varlık (kullanıcı onayı 21.12.2026 "uygula"): EVDS Finansal Hesaplar, S.14 Hanehalkı, konsolide olmayan stok (bie_finhestnks14, üç aylık, bin TL)
+// Toplam varlıklar (ZP23) = para ve mevduat (ZP5) + borçlanma senetleri (ZP9) + krediler (ZP12) + hisse senetleri ve özkaynaklar (ZP16) + yatırım fonları (ZP17)
+//   + sigorta ve emeklilik (ZP20) + finansal türevler (ZP21) + diğer alacaklar (ZP22); net finansal değer (ZP1) = toplam varlıklar − toplam yükümlülükler (ZP45)
+const NS={p:'TP.FINHESTNKS14.ZP5',b:'TP.FINHESTNKS14.ZP9',k:'TP.FINHESTNKS14.ZP12',h:'TP.FINHESTNKS14.ZP16',f:'TP.FINHESTNKS14.ZP17',s:'TP.FINHESTNKS14.ZP20',t:'TP.FINHESTNKS14.ZP21',da:'TP.FINHESTNKS14.ZP22',tv:'TP.FINHESTNKS14.ZP23',ty:'TP.FINHESTNKS14.ZP45',nf:'TP.FINHESTNKS14.ZP1'};
+const data={};for(const k in NS)data[k]=new Map();
+// Diğer = krediler + finansal türevler + diğer alacaklar (küçük kalemler tek dilimde)
+const TABS={va:{ad:'Toplam finansal varlık',tot:r=>r.tv,parts:[['p','Para ve mevduat','--hp'],['h','Hisse senetleri ve özkaynaklar','--hh'],['f','Yatırım fonları','--hf'],['s','Sigorta ve emeklilik','--hs'],['b','Borçlanma senetleri','--hb'],['o','Diğer','--ho']]}};
+let tab='va';
+const MIN=Date.UTC(2010,11,31);
+const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const df={format:d=>d.getUTCFullYear()+' Ç'+(Math.floor(d.getUTCMonth()/3)+1)}; // çeyrek etiketi (tarih = çeyreğin son günü)
+const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
+const cl=v=>v>0?'up':v<0?'dn':'fl';
+const iso=d=>new Date(d).toISOString().slice(0,10);
+const today=new Date();today.setUTCHours(0,0,0,0);
+let range={from:null,to:null},preset='5',cur=[],sel=null,selOff=true,rA=null,rB=null,usr=false;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
+// milyar TL (bin TL ÷ 10⁶); gösterim trilyon TL. Satır yalnızca bütün kalemler varsa alınır
+function rows(){const out=[];
+  for(const [d] of [...data.tv.entries()].sort((a,b)=>a[0]-b[0])){if(d<MIN)continue;const r={d};let ok=true;
+    for(const k in NS){const v=data[k].get(d);if(v==null){ok=false;break}r[k]=v/1e6}
+    if(!ok)continue;r.o=r.k+r.t+r.da;r.v=r.tv;out.push(r)}return out}
+function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}
+function render(){const all=rows(),T=TABS[tab];legend();
+  if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
+  const L=all[all.length-1],P=all[all.length-2];
+  const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
+  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
+  // Orta kutular: tarih seçilmediyse son çeyrek (önceki çeyreğe göre değişimle); seçildiyse seçili dönem sonu ve dönem değişimi (pano standardı)
+  const uA=usr&&rA&&rB&&rA.d!==rB.d,A=uA?rA:P,B=uA?rB:L;const sub=(x,y)=>A?`${uA?df.format(new Date(A.d))+' → '+df.format(new Date(B.d)):df.format(new Date(B.d))+' · önceki çeyreğe göre'} <span class="${cl(y-x)}">${sv(y-x)}</span>`:df.format(new Date(B.d));
+  $('t1b').textContent='Toplam finansal varlık (trilyon TL)';$('k1').textContent=lv(B.tv);$('d1').innerHTML=sub(A?A.tv:0,B.tv);
+  $('t2b').textContent='Net finansal değer (trilyon TL)';$('k2').textContent=lv(B.nf);$('k2').className='big';$('d2').innerHTML=sub(A?A.nf:0,B.nf);
+  $('rng').textContent=view.length?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+function smooth(P){const n=P.length;if(!n)return '';if(n===1)return `M${P[0][0]},${P[0][1]}`;if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
+  const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
+const svg=$('svg'),tip=$('tip');
+function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
+  const T=TABS[tab],narrow=W<520,m={l:narrow?40:56,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const n=Math.max(v.length,8),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  const pos=r=>T.parts.reduce((s,[k])=>s+Math.max(0,r[k]),0),neg=r=>T.parts.reduce((s,[k])=>s+Math.min(0,r[k]),0);
+  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),r.v))),ymin=Math.min(0,...v.map(r=>Math.min(neg(r),r.v)));
+  if(ymax===ymin)ymax=1000;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
+  const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:7)*1000;const dec=st<1000?1:0;let g='';
+  const fl=x=>(x/1000).toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${fl(x)}</text>`;
+  // x ekseni: az çeyrekte her çeyrek ("Ç2 26"), çok çeyrekte yıl (her yılın ilk çeyreğinde)
+  const perQ=w/n>=46;let lx=-1e9,ly=null;const gap=narrow?40:48;for(const r of v){const d=new Date(r.d),q=Math.floor(d.getUTCMonth()/3)+1,x=X(r.d);
+    if(perQ)g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Ç${q} ${String(d.getUTCFullYear()).slice(2)}</text>`;
+    else if(d.getUTCFullYear()!==ly){ly=d.getUTCFullYear();if(x-lx<gap)continue;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${d.getUTCFullYear()}</text>`;lx=x}}
+  const bw=Math.min(44,Math.max(1,w/n*.7)),cols=T.parts.map(p=>css(p[2]));
+  // Artı kalemler sıfırın üstüne, eksi kalem (APİ) sıfırın altına yığılır; MB parasında toplam yumuşak siyah çizgi (kullanıcı isteği 14.12.2026)
+  for(const r of v){let up=0,dn=0;T.parts.forEach(([k],i)=>{const val=r[k];if(!val)return;let y0,y1;if(val>0){y0=Y(up+val);y1=Y(up);up+=val}else{y0=Y(dn);y1=Y(dn+val);dn+=val}
+      g+=`<rect x="${X(r.d)-bw/2}" y="${y0}" width="${bw}" height="${Math.max(.5,y1-y0)}" fill="${cols[i]}"/>`})}
+  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),sr.v)),y1=Y(Math.min(neg(sr),sr.v));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
+  svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> trilyon TL`+T.parts.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])} (${pc(b[k],b.v)})`).join('')+`<br>Net finansal değer: ${lv(b.nf)}`;
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
+function pick(d){if(sel===d&&!selOff){selOff=true;sel=null}else{sel=d;selOff=false}renderPanel();draw(cur)}
+const pf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});const pc=(x,t)=>x==null||!t?'—':(x<0?'−':'')+'%'+pf.format(Math.abs(x/t*100));
+function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)return;let A,B,title;
+  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);B=all[i];A=i>0?all[i-1]:null;title='Seçili çeyrek'}
+  else{A=rA;B=rB;title='Seçili dönem'}
+  if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
+  const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
+  el.innerHTML=`<h3>Finansal varlıklar · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
+  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td><td class="g">Pay</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
+  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td><td class="g">${pc(B[k],B.v)}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
+  `<tr class="sum"><td>= Toplam finansal varlık</td><td>${lv(B.v)}</td><td class="g">%100</td>${ch(A?A.v:0,B.v)}</tr>`+
+  `<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td><td></td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td><td></td>${ch(A?A.nf:0,B.nf)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">trilyon TL</div></div>`}
+const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;
+  if(preset)setPreset(preset);else render()});
+function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
+  const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
+  if(y==='all')d.setTime(MIN);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
+  const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+/*LOADER-START*/
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function ensure(){}
+(async()=>{
+  status('Veriler yükleniyor…');
+  try{
+    const r=await fetch('../data/hanehalki.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
+    for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(P(d),v);
+    status('Veriler otomatik güncellenir (EVDS üç ayda bir yayımlar) · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+    setPreset('5');
+  }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
+})();
+/*LOADER-END*/
+}
+</script>
 </body>
 </html>

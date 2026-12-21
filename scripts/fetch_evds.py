@@ -5,6 +5,7 @@ API anahtarı EVDS_API_KEY ortam değişkeninden okunur ve istek başlığında
 """
 import datetime as dt
 import json
+import re
 import os
 import sys
 import time
@@ -108,6 +109,10 @@ def parse_date(item):
             return dt.datetime.strptime(t, fmt).date()
         except ValueError:
             pass
+    mq = re.match(r"^(\d{4})-Q([1-4])$", t)  # üç aylık seriler ("2026-Q2") → çeyreğin son günü
+    if mq:
+        y, q = int(mq.group(1)), int(mq.group(2))
+        return (dt.date(y + (q == 4), q * 3 % 12 + 1, 1) - dt.timedelta(days=1))
     if item.get("UNIXTIME"):
         u = item["UNIXTIME"]
         u = u.get("$numberLong", u) if isinstance(u, dict) else u
@@ -570,6 +575,26 @@ def main():
           "pd": series("TP.DIBSPIYDEG.S121", dt.date(2020, 9, 1), today)}
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "tcmbmenkul.json"), "w", encoding="utf-8") as fo:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in tm.items()}}, fo, separators=(",", ":"))
+
+    # Hanehalkı › Varlık (hanehalki/, 21.12.2026): EVDS Finansal Hesaplar, S.14 Hanehalkı, konsolide olmayan stok (bie_finhestnks14, üç aylık, bin TL, 2010-Q4'ten)
+    # Denklikler: ZP23 = ZP5 + ZP9 + ZP12 + ZP16 + ZP17 + ZP20 + ZP21 + ZP22; ZP1 = ZP23 − ZP45. Hata sayfanın geri kalanını durdurmaz (yeni seri biçimi; uyarı yazılır).
+    try:
+        HH = {"p": "ZP5", "b": "ZP9", "k": "ZP12", "h": "ZP16", "f": "ZP17", "s": "ZP20", "t": "ZP21", "da": "ZP22", "tv": "ZP23", "ty": "ZP45", "nf": "ZP1"}
+        hh = {k: series("TP.FINHESTNKS14." + c, dt.date(2010, 10, 1), today, chunk_years=40) for k, c in HH.items()}
+        # tarih çeyreğin son gününe oturtulur (EVDS çeyrek başını da döndürebilir)
+        qe = lambda d: (dt.date(d.year + (d.month > 9), ((d.month - 1) // 3 * 3 + 3) % 12 + 1, 1) - dt.timedelta(days=1))
+        hh = {k: {qe(d): v for d, v in m.items()} for k, m in hh.items()}
+        d = max(set.intersection(*[set(v) for v in hh.values()]))
+        g = {k: hh[k][d] for k in hh}
+        f1 = g["tv"] - sum(g[k] for k in ("p", "b", "k", "h", "f", "s", "t", "da"))
+        f2 = g["nf"] - (g["tv"] - g["ty"])
+        print(f"hanehalkı: {len(hh['tv'])} çeyrek, son {d}: toplam varlık {g['tv']:.0f}, denklik farkları {f1:.0f} / {f2:.0f}")
+        if abs(f1) > 5 or abs(f2) > 5:
+            raise RuntimeError(f"hanehalkı denkliği tutmuyor: {d} {f1} {f2}")
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "hanehalki.json"), "w", encoding="utf-8") as fo:
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in hh.items()}}, fo, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI hanehalkı verisi yazılamadı: {e}")
 
 if __name__ == "__main__":
     main()
