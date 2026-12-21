@@ -1,4 +1,4 @@
-// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) ve yurt dışı portföyü (TP.PYASENS.K8/K15, 2001'den) — 13 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
+// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) ve yurt dışı portföyü (TP.PYASENS.K8/K15, 2001'den) ile akım tablosu (TP.FINHESTNKS62014, net alım ve değer etkisi için) — 22 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const pending=new Set();
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 // Çeyrek tarihi "2026-Q2" → çeyreğin son günü; gün/ay biçimleri de çeyrek sonuna oturtulur

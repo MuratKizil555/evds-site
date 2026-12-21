@@ -586,6 +586,18 @@ def main():
         hh = {k: {qe(d): v for d, v in m.items()} for k, m in hh.items()}
         d = max(set.intersection(*[set(v) for v in hh.values()]))
         g = {k: hh[k][d] for k in hh}
+        # Net alım / Değer etkisi: Finansal Hesaplar akım tablosu (bie_finhestnks62014, aynı ZP kodları, bin TL)
+        ak = {}
+        try:
+            ak = {"a_" + k: {qe(x): v for x, v in series("TP.FINHESTNKS62014." + HH[k], dt.date(2010, 10, 1), today, chunk_years=40).items()} for k in ("p", "b", "k", "h", "f", "s", "t", "da", "tv")}
+            da = max(ak["a_tv"])
+            fa = ak["a_tv"][da] - sum(ak["a_" + k][da] for k in ("p", "b", "k", "h", "f", "s", "t", "da"))
+            print(f"hanehalkı akım: {len(ak['a_tv'])} çeyrek, son {da}, denklik farkı {fa:.0f}")
+            if abs(fa) > 5:
+                raise RuntimeError(f"akım denkliği tutmuyor: {fa}")
+        except Exception as e:  # noqa: BLE001
+            ak = {}
+            print(f"UYARI hanehalkı akım verisi okunamadı: {e}")
         # Yurtdışı Pozisyon: UYP portföy varlıkları, hanehalkı (bie_pyasens, üç aylık, milyon $): K8 hisse senedi, K15 bono ve tahvil
         yd = {}
         try:
@@ -600,7 +612,7 @@ def main():
         if abs(f1) > 5 or abs(f2) > 5:
             raise RuntimeError(f"hanehalkı denkliği tutmuyor: {d} {f1} {f2}")
         with open(os.path.join(os.path.dirname(__file__), "..", "data", "hanehalki.json"), "w", encoding="utf-8") as fo:
-            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in {**hh, **yd}.items()}}, fo, separators=(",", ":"))
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in {**hh, **yd, **ak}.items()}}, fo, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         print(f"UYARI hanehalkı verisi yazılamadı: {e}")
 
