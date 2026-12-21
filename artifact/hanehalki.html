@@ -113,11 +113,11 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Hanehalkı</h1>
-  <p class="sub">Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL</p>
-  <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="va" aria-pressed="true">Varlık</button></div>
+  <p class="sub" id="sub">Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL</p>
+  <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="va" aria-pressed="true">Varlık</button><button data-t="yd" aria-pressed="false">Yurtdışı Pozisyon</button></div>
   <div class="tiles">
     <div class="tile"><b id="t1b">Toplam finansal varlık (trilyon TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
-    <div class="tile"><b id="t2b">Net finansal değer (trilyon TL)</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile" id="tl2"><b id="t2b">Net finansal değer (trilyon TL)</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
   </div>
 </header>
 <section class="band" style="padding-top:8px">
@@ -297,12 +297,16 @@ const $=id=>document.getElementById(id);
 // Hanehalkı › Varlık (kullanıcı onayı 21.12.2026 "uygula"): EVDS Finansal Hesaplar, S.14 Hanehalkı, konsolide olmayan stok (bie_finhestnks14, üç aylık, bin TL)
 // Toplam varlıklar (ZP23) = para ve mevduat (ZP5) + borçlanma senetleri (ZP9) + krediler (ZP12) + hisse senetleri ve özkaynaklar (ZP16) + yatırım fonları (ZP17)
 //   + sigorta ve emeklilik (ZP20) + finansal türevler (ZP21) + diğer alacaklar (ZP22); net finansal değer (ZP1) = toplam varlıklar − toplam yükümlülükler (ZP45)
-const NS={p:'TP.FINHESTNKS14.ZP5',b:'TP.FINHESTNKS14.ZP9',k:'TP.FINHESTNKS14.ZP12',h:'TP.FINHESTNKS14.ZP16',f:'TP.FINHESTNKS14.ZP17',s:'TP.FINHESTNKS14.ZP20',t:'TP.FINHESTNKS14.ZP21',da:'TP.FINHESTNKS14.ZP22',tv:'TP.FINHESTNKS14.ZP23',ty:'TP.FINHESTNKS14.ZP45',nf:'TP.FINHESTNKS14.ZP1'};
+const NS={p:'TP.FINHESTNKS14.ZP5',b:'TP.FINHESTNKS14.ZP9',k:'TP.FINHESTNKS14.ZP12',h:'TP.FINHESTNKS14.ZP16',f:'TP.FINHESTNKS14.ZP17',s:'TP.FINHESTNKS14.ZP20',t:'TP.FINHESTNKS14.ZP21',da:'TP.FINHESTNKS14.ZP22',tv:'TP.FINHESTNKS14.ZP23',ty:'TP.FINHESTNKS14.ZP45',nf:'TP.FINHESTNKS14.ZP1',yh:'TP.PYASENS.K8',yb:'TP.PYASENS.K15'};
+// Yurtdışı Pozisyon (kullanıcı isteği 21.12.2026): Uluslararası Yatırım Pozisyonu › Portföy Varlıkları-Enstrüman Dağılımı (bie_pyasens, üç aylık, milyon $, 2001'den)
+//   hisse senedi · hanehalkı (K8) + bono ve tahvil · hanehalkı (K15); yurt dışı mevduat hanehalkı için ayrı yayımlanmıyor
 const data={};for(const k in NS)data[k]=new Map();
 // Diğer = krediler + finansal türevler + diğer alacaklar (küçük kalemler tek dilimde)
-const TABS={va:{ad:'Toplam finansal varlık',tot:r=>r.tv,parts:[['p','Para ve mevduat','--hp'],['h','Hisse senetleri ve özkaynaklar','--hh'],['f','Yatırım fonları','--hf'],['s','Sigorta ve emeklilik','--hs'],['b','Borçlanma senetleri','--hb'],['o','Diğer','--ho']]}};
+const VK=['p','b','k','h','f','s','t','da','tv','ty','nf'];
+const TABS={yd:{ad:'Yurt dışı hisse ve tahvil',un:'milyar $',min:Date.UTC(2001,11,31),keys:['yh','yb'],base:'yh',sub:'Uluslararası yatırım pozisyonu · hanehalkının yurt dışı hisse senedi ve tahvil portföyü · üç aylık · milyar $',pt:'Yurt dışı portföy',parts:[['yh','Hisse senedi','--hh'],['yb','Bono ve tahvil','--hb']]},
+  va:{ad:'Toplam finansal varlık',un:'trilyon TL',min:Date.UTC(2010,11,31),keys:VK,base:'tv',sub:'Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL',pt:'Finansal varlıklar',tot:r=>r.tv,parts:[['p','Para ve mevduat','--hp'],['h','Hisse senetleri ve özkaynaklar','--hh'],['f','Yatırım fonları','--hf'],['s','Sigorta ve emeklilik','--hs'],['b','Borçlanma senetleri','--hb'],['o','Diğer','--ho']]}};
 let tab='va';
-const MIN=Date.UTC(2010,11,31);
+let MIN=Date.UTC(2010,11,31);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const df={format:d=>d.getUTCFullYear()+' Ç'+(Math.floor(d.getUTCMonth()/3)+1)}; // çeyrek etiketi (tarih = çeyreğin son günü)
 const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
@@ -314,20 +318,23 @@ function css(v){return getComputedStyle(document.documentElement).getPropertyVal
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 // milyar TL (bin TL ÷ 10⁶); gösterim trilyon TL. Satır yalnızca bütün kalemler varsa alınır
-function rows(){const out=[];
-  for(const [d] of [...data.tv.entries()].sort((a,b)=>a[0]-b[0])){if(d<MIN)continue;const r={d};let ok=true;
-    for(const k in NS){const v=data[k].get(d);if(v==null){ok=false;break}r[k]=v/1e6}
-    if(!ok)continue;r.o=r.k+r.t+r.da;r.v=r.tv;out.push(r)}return out}
+function rows(){const out=[],T=TABS[tab],va=tab==='va';
+  for(const [d] of [...data[T.base].entries()].sort((a,b)=>a[0]-b[0])){if(d<T.min)continue;const r={d};let ok=true;
+    for(const k of T.keys){const v=data[k].get(d);if(v==null){ok=false;break}r[k]=va?v/1e6:v}
+    if(!ok)continue;if(va){r.o=r.k+r.t+r.da;r.v=r.tv}else r.v=r.yh+r.yb;out.push(r)}return out}
 function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}
-function render(){const all=rows(),T=TABS[tab];legend();
+function render(){const all=rows(),T=TABS[tab],va=tab==='va';legend();MIN=T.min;$('sub').textContent=T.sub;$('from').min=$('to').min=iso(T.min);
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],P=all[all.length-2];
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
   // Orta kutular: tarih seçilmediyse son çeyrek (önceki çeyreğe göre değişimle); seçildiyse seçili dönem sonu ve dönem değişimi (pano standardı)
   const uA=usr&&rA&&rB&&rA.d!==rB.d,A=uA?rA:P,B=uA?rB:L;const sub=(x,y)=>A?`${uA?df.format(new Date(A.d))+' → '+df.format(new Date(B.d)):df.format(new Date(B.d))+' · önceki çeyreğe göre'} <span class="${cl(y-x)}">${sv(y-x)}</span>`:df.format(new Date(B.d));
-  $('t1b').textContent='Toplam finansal varlık (trilyon TL)';$('k1').textContent=lv(B.tv);$('d1').innerHTML=sub(A?A.tv:0,B.tv);
-  $('t2b').textContent='Net finansal değer (trilyon TL)';$('k2').textContent=lv(B.nf);$('k2').className='big';$('d2').innerHTML=sub(A?A.nf:0,B.nf);
+  if(va){$('t1b').textContent='Toplam finansal varlık (trilyon TL)';$('k1').textContent=lv(B.tv);$('d1').innerHTML=sub(A?A.tv:0,B.tv);
+    $('t2b').textContent='Net finansal değer (trilyon TL)';$('k2').textContent=lv(B.nf);$('k2').className='big';$('d2').innerHTML=sub(A?A.nf:0,B.nf)}
+  else{const dv=A?B.v-A.v:null;$('t1b').textContent='Yurt dışı hisse ve tahvil (milyar $)';$('k1').textContent=lv(B.v);$('d1').textContent=df.format(new Date(B.d));
+    $('t2b').textContent=uA?'Seçili dönemde değişim (milyar $)':'Önceki çeyreğe göre değişim (milyar $)';$('k2').textContent=sv(dv);$('k2').className='big '+(dv==null?'':cl(dv));
+    $('d2').textContent=A?df.format(new Date(A.d))+' → '+df.format(new Date(B.d))+(A.v?' · '+sign(dv)+'%'+pf.format(Math.abs(dv/A.v*100)):''):''}
   $('rng').textContent=view.length?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 function smooth(P){const n=P.length;if(!n)return '';if(n===1)return `M${P[0][0]},${P[0][1]}`;if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
   const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
@@ -358,7 +365,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> trilyon TL`+T.parts.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])} (${pc(b[k],b.v)})`).join('')+`<br>Net finansal değer: ${lv(b.nf)}`;
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> ${T.un}`+T.parts.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])} (${pc(b[k],b.v)})`).join('')+(tab==='va'?`<br>Net finansal değer: ${lv(b.nf)}`:'');
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
@@ -369,23 +376,23 @@ function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)r
   else{A=rA;B=rB;title='Seçili dönem'}
   if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
   const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
-  el.innerHTML=`<h3>Finansal varlıklar · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
+  el.innerHTML=`<h3>${T.pt} · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
   <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td><td class="g">Pay</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
   T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td><td class="g">${pc(B[k],B.v)}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
-  `<tr class="sum"><td>= Toplam finansal varlık</td><td>${lv(B.v)}</td><td class="g">%100</td>${ch(A?A.v:0,B.v)}</tr>`+
-  `<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td><td></td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td><td></td>${ch(A?A.nf:0,B.nf)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">trilyon TL</div></div>`}
+  `<tr class="sum"><td>= ${T.ad}</td><td>${lv(B.v)}</td><td class="g">%100</td>${ch(A?A.v:0,B.v)}</tr>`+
+  (tab==='va'?`<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td><td></td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td><td></td>${ch(A?A.nf:0,B.nf)}</tr>`:'')+`</table><div class="g" style="font-size:12px;margin-top:4px">${T.un}</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;
   if(preset)setPreset(preset);else render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  if(y==='all')d.setTime(MIN);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  MIN=TABS[tab].min;if(y==='all')d.setTime(MIN);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
   const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
-// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) — 11 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
+// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) ve yurt dışı portföyü (TP.PYASENS.K8/K15, 2001'den) — 13 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const pending=new Set();
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 // Çeyrek tarihi "2026-Q2" → çeyreğin son günü; gün/ay biçimleri de çeyrek sonuna oturtulur
@@ -398,7 +405,7 @@ let first=true;
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   for(const k in NS){pending.add(k);
-    mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:'2010-10-01',end_date:iso(today.getTime()),full_data:true},ev=>{
+    mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:'2001-10-01',end_date:iso(today.getTime()),full_data:true},ev=>{
       if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(k);
         status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
         if(first&&!pending.size){first=false;setPreset(preset??'5')}else if(!first)render()}

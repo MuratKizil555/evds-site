@@ -586,13 +586,21 @@ def main():
         hh = {k: {qe(d): v for d, v in m.items()} for k, m in hh.items()}
         d = max(set.intersection(*[set(v) for v in hh.values()]))
         g = {k: hh[k][d] for k in hh}
+        # Yurtdışı Pozisyon: UYP portföy varlıkları, hanehalkı (bie_pyasens, üç aylık, milyon $): K8 hisse senedi, K15 bono ve tahvil
+        yd = {}
+        try:
+            yd = {k: {qe(x): v for x, v in series("TP.PYASENS." + c, dt.date(2001, 10, 1), today, chunk_years=40).items()} for k, c in (("yh", "K8"), ("yb", "K15"))}
+            print(f"hanehalkı yurt dışı: {len(yd['yh'])} çeyrek, son {max(yd['yh'])}")
+        except Exception as e:  # noqa: BLE001
+            yd = {}
+            print(f"UYARI hanehalkı yurt dışı verisi okunamadı: {e}")
         f1 = g["tv"] - sum(g[k] for k in ("p", "b", "k", "h", "f", "s", "t", "da"))
         f2 = g["nf"] - (g["tv"] - g["ty"])
         print(f"hanehalkı: {len(hh['tv'])} çeyrek, son {d}: toplam varlık {g['tv']:.0f}, denklik farkları {f1:.0f} / {f2:.0f}")
         if abs(f1) > 5 or abs(f2) > 5:
             raise RuntimeError(f"hanehalkı denkliği tutmuyor: {d} {f1} {f2}")
         with open(os.path.join(os.path.dirname(__file__), "..", "data", "hanehalki.json"), "w", encoding="utf-8") as fo:
-            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in hh.items()}}, fo, separators=(",", ":"))
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in {**hh, **yd}.items()}}, fo, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         print(f"UYARI hanehalkı verisi yazılamadı: {e}")
 

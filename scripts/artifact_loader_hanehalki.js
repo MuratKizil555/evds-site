@@ -1,4 +1,4 @@
-// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) — 11 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
+// Claude artifact sürümünün veri yükleyicisi: hanehalkı finansal varlıkları (EVDS Finansal Hesaplar, S.14, üç aylık, 2010'dan) ve yurt dışı portföyü (TP.PYASENS.K8/K15, 2001'den) — 13 seri, her biri tek istekte, görüntüleyenin TCMB EVDS bağlantısından canlı.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const pending=new Set();
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 // Çeyrek tarihi "2026-Q2" → çeyreğin son günü; gün/ay biçimleri de çeyrek sonuna oturtulur
@@ -11,7 +11,7 @@ let first=true;
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   for(const k in NS){pending.add(k);
-    mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:'2010-10-01',end_date:iso(today.getTime()),full_data:true},ev=>{
+    mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:'2001-10-01',end_date:iso(today.getTime()),full_data:true},ev=>{
       if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(k);
         status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
         if(first&&!pending.size){first=false;setPreset(preset??'5')}else if(!first)render()}
