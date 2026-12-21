@@ -106,7 +106,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
-:root{--f1:light-dark(#3a8fb7,#6cb8dc);--zk:light-dark(#c9b37e,#d9c79a);--em:light-dark(#2e6b4f,#5fb08a);--hp:light-dark(#2b6a9e,#6ea3d1);--hh:light-dark(#8b2a5b,#c9648f);--hf:light-dark(#e39a3b,#eeb465);--hs:light-dark(#2a9d8f,#5cc3b6);--hb:light-dark(#6b3f7d,#a67bb8);--ho:light-dark(#a3a29b,#8c8b85);--fh:light-dark(#9c6ad0,#c19ce6);--bd:light-dark(#d9667f,#ee93a6);--rp:light-dark(#2e6b4f,#5fb08a);--ap:light-dark(#f2a541,#f6c27a);--km:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc)}
+:root{--f1:light-dark(#3a8fb7,#6cb8dc);--zk:light-dark(#c9b37e,#d9c79a);--em:light-dark(#2e6b4f,#5fb08a);--hp:light-dark(#2b6a9e,#6ea3d1);--hh:light-dark(#8b2a5b,#c9648f);--hf:light-dark(#e39a3b,#eeb465);--hs:light-dark(#2a9d8f,#5cc3b6);--hb:light-dark(#6b3f7d,#a67bb8);--ho:light-dark(#a3a29b,#8c8b85);--y1:light-dark(#24527a,#6fa3d0);--y2:light-dark(#e07a5f,#ec9a84);--fh:light-dark(#9c6ad0,#c19ce6);--bd:light-dark(#d9667f,#ee93a6);--rp:light-dark(#2e6b4f,#5fb08a);--ap:light-dark(#f2a541,#f6c27a);--km:light-dark(#6b3f7d,#b58bc8);--bm:light-dark(#3a8fb7,#6cb8dc)}
 </style>
 </head>
 <body>
@@ -125,7 +125,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     <label>Başlangıç<input type="date" id="from" min="2010-12-31"></label>
     <label>Bitiş<input type="date" id="to" min="2010-12-31"></label>
     <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
-      <button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+      <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="9m">9M</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
   <div class="legend" id="legend"></div>
@@ -147,7 +147,7 @@ const NS={p:'TP.FINHESTNKS14.ZP5',b:'TP.FINHESTNKS14.ZP9',k:'TP.FINHESTNKS14.ZP1
 const data={};for(const k in NS)data[k]=new Map();
 // Diğer = krediler + finansal türevler + diğer alacaklar (küçük kalemler tek dilimde)
 const VK=['p','b','k','h','f','s','t','da','tv','ty','nf'];
-const TABS={yd:{ad:'Yurt dışı hisse ve tahvil',un:'milyar $',min:Date.UTC(2001,11,31),keys:['yh','yb'],base:'yh',sub:'Uluslararası yatırım pozisyonu · hanehalkının yurt dışı hisse senedi ve tahvil portföyü · üç aylık · milyar $',pt:'Yurt dışı portföy',parts:[['yh','Hisse senedi','--hh'],['yb','Bono ve tahvil','--hb']]},
+const TABS={yd:{ad:'Yurt dışı hisse ve tahvil',un:'milyar $',min:Date.UTC(2001,11,31),keys:['yh','yb'],base:'yh',sub:'Uluslararası yatırım pozisyonu · hanehalkının yurt dışı hisse senedi ve tahvil portföyü · üç aylık · milyar $',pt:'Yurt dışı portföy',parts:[['yh','Hisse senedi','--y1'],['yb','Bono ve tahvil','--y2']]},
   va:{ad:'Toplam finansal varlık',un:'trilyon TL',min:Date.UTC(2010,11,31),keys:VK,base:'tv',sub:'Finansal hesaplar · hanehalkının finansal varlıkları · üç aylık · trilyon TL',pt:'Finansal varlıklar',tot:r=>r.tv,parts:[['p','Para ve mevduat','--hp'],['h','Hisse senetleri ve özkaynaklar','--hh'],['f','Yatırım fonları','--hf'],['s','Sigorta ve emeklilik','--hs'],['b','Borçlanma senetleri','--hb'],['o','Diğer','--ho']]}};
 let tab='va';
 let MIN=Date.UTC(2010,11,31);
@@ -230,8 +230,9 @@ for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('cli
   if(preset)setPreset(preset);else render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  MIN=TABS[tab].min;if(y==='all')d.setTime(MIN);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
-  if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
+  MIN=TABS[tab].min;const mo=/m$/.test(y); // 3M/6M/9M (kullanıcı isteği 21.12.2026): çeyrek sonundan bir gün ileri gidip N ay geri → son 1/2/3 çeyrek
+  if(y==='all')d.setTime(MIN);else if(mo){d.setUTCDate(d.getUTCDate()+1);d.setUTCMonth(d.getUTCMonth()-parseInt(y))}else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y!=='all'&&!mo)d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil (BPM6, 13.12.2026)
   const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
