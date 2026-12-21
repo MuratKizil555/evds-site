@@ -166,7 +166,10 @@ function rows(){const out=[],T=TABS[tab],va=tab==='va';
   for(const [d] of [...data[T.base].entries()].sort((a,b)=>a[0]-b[0])){if(d<T.min)continue;const r={d};let ok=true;
     for(const k of T.keys){const v=data[k].get(d);if(v==null){ok=false;break}r[k]=va?v/1e6:v}
     if(!ok)continue;if(va){r.o=r.k+r.t+r.da;r.v=r.tv}else r.v=r.yh+r.yb;out.push(r)}return out}
-function legend(){$('legend').innerHTML=TABS[tab].parts.map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}
+// Lejanta tıklanınca yalnızca o bileşen çizilir; aynı kaleme tekrar tıklama hepsini geri getirir (kullanıcı isteği 21.12.2026)
+let only=null;
+function legend(){const T=TABS[tab];if(only&&!T.parts.some(p=>p[0]===only))only=null;$('legend').innerHTML=T.parts.map(([k,n,c])=>`<span data-k="${k}" role="button" tabindex="0" style="cursor:pointer;${only&&only!==k?'opacity:.4;':''}${only===k?'font-weight:700;':''}"><i style="background:var(${c})"></i>${n}</span>`).join('');
+  for(const e of $('legend').querySelectorAll('span[data-k]')){const f=()=>{only=only===e.dataset.k?null:e.dataset.k;render()};e.addEventListener('click',f);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}})}}
 function render(){const all=rows(),T=TABS[tab],va=tab==='va';legend();MIN=T.min;$('sub').textContent=T.sub;$('from').min=$('to').min=iso(T.min);
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
   const L=all[all.length-1],P=all[all.length-2];
@@ -187,11 +190,11 @@ function smooth(P){const n=P.length;if(!n)return '';if(n===1)return `M${P[0][0]}
   let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
 const svg=$('svg'),tip=$('tip');
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
-  const T=TABS[tab],narrow=W<520,m={l:narrow?40:56,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
+  const T=TABS[tab],PT=only?T.parts.filter(p=>p[0]===only):T.parts,tv=r=>only?r[only]:r.v,narrow=W<520,m={l:narrow?40:56,r:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const n=Math.max(v.length,8),idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
-  const pos=r=>T.parts.reduce((s,[k])=>s+Math.max(0,r[k]),0),neg=r=>T.parts.reduce((s,[k])=>s+Math.min(0,r[k]),0);
-  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),r.v))),ymin=Math.min(0,...v.map(r=>Math.min(neg(r),r.v)));
-  if(ymax===ymin)ymax=1000;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
+  const pos=r=>PT.reduce((s,[k])=>s+Math.max(0,r[k]),0),neg=r=>PT.reduce((s,[k])=>s+Math.min(0,r[k]),0);
+  let ymax=Math.max(0,...v.map(r=>Math.max(pos(r),tv(r)))),ymin=Math.min(0,...v.map(r=>Math.min(neg(r),tv(r))));
+  if(ymax===ymin)ymax=ymin+1;const pad=(ymax-ymin)*.06;if(ymax>0)ymax+=pad;if(ymin<0)ymin-=pad;
   const Y=x=>m.t+(ymax-x)/(ymax-ymin)*h;const st=niceStep((ymax-ymin)/1000,narrow?4:7)*1000;const dec=st<1000?1:0;let g='';
   const fl=x=>(x/1000).toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
   for(let x=Math.ceil(ymin/st)*st;x<=ymax;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${fl(x)}</text>`;
@@ -199,17 +202,17 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   const perQ=w/n>=46;let lx=-1e9,ly=null;const gap=narrow?40:48;for(const r of v){const d=new Date(r.d),q=Math.floor(d.getUTCMonth()/3)+1,x=X(r.d);
     if(perQ)g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Ç${q} ${String(d.getUTCFullYear()).slice(2)}</text>`;
     else if(d.getUTCFullYear()!==ly){ly=d.getUTCFullYear();if(x-lx<gap)continue;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${d.getUTCFullYear()}</text>`;lx=x}}
-  const bw=Math.min(44,Math.max(1,w/n*.7)),cols=T.parts.map(p=>css(p[2]));
+  const bw=Math.min(44,Math.max(1,w/n*.7)),cols=PT.map(p=>css(p[2]));
   // Artı kalemler sıfırın üstüne, eksi kalem (APİ) sıfırın altına yığılır; MB parasında toplam yumuşak siyah çizgi (kullanıcı isteği 14.12.2026)
-  for(const r of v){let up=0,dn=0;T.parts.forEach(([k],i)=>{const val=r[k];if(!val)return;let y0,y1;if(val>0){y0=Y(up+val);y1=Y(up);up+=val}else{y0=Y(dn);y1=Y(dn+val);dn+=val}
+  for(const r of v){let up=0,dn=0;PT.forEach(([k],i)=>{const val=r[k];if(!val)return;let y0,y1;if(val>0){y0=Y(up+val);y1=Y(up);up+=val}else{y0=Y(dn);y1=Y(dn+val);dn+=val}
       g+=`<rect x="${X(r.d)-bw/2}" y="${y0}" width="${bw}" height="${Math.max(.5,y1-y0)}" fill="${cols[i]}"/>`})}
-  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),sr.v)),y1=Y(Math.min(neg(sr),sr.v));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
+  const sr=selOff?null:v.find(r=>r.d===sel);if(sr){const y0=Y(Math.max(pos(sr),tv(sr))),y1=Y(Math.min(neg(sr),tv(sr)));g+=`<rect x="${X(sr.d)-bw/2-2}" y="${y0-2}" width="${bw+4}" height="${y1-y0+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
   g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> ${T.un}`+T.parts.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])} (${pc(b[k],b.v)})`).join('')+(tab==='va'?`<br>Net finansal değer: ${lv(b.nf)}`:'');
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${T.ad}: <b>${lv(b.v)}</b> ${T.un}`+PT.map(([k,nm,c])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${nm}: ${lv(b[k])} (${pc(b[k],b.v)})`).join('')+(tab==='va'?`<br>Net finansal değer: ${lv(b.nf)}`:'');
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
@@ -219,15 +222,16 @@ function renderPanel(){const el=$('pie'),all=rows(),T=TABS[tab];if(!all.length)r
   if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);B=all[i];A=i>0?all[i-1]:null;title='Seçili çeyrek'}
   else{A=rA;B=rB;title='Seçili dönem'}
   if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
-  const one=!A||A.d===B.d;// Değişim sütununda parantez içinde yüzde değişim (kullanıcı isteği 21.12.2026): (son ÷ açılış − 1) × 100; açılış 0 ya da eksiyse yazılmaz
-  const ch=(x,y)=>one?'':`<td class="${cl(y-x)}" style="white-space:nowrap">${sv(y-x)}${x>0?` <span style="font-size:12px">(${sign(y-x)}%${pf.format(Math.abs((y/x-1)*100))})</span>`:''}</td>`;
+  const one=!A||A.d===B.d;
+  // Sütunlar: son değer · Değişim (tutar) · % değişim = (son ÷ açılış − 1) × 100 (Pay sütunu kullanıcı isteğiyle kaldırıldı 21.12.2026; açılış ≤ 0 ise % yazılmaz)
+  const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td><td class="${cl(y-x)}">${x>0?sign(y-x)+'%'+pf.format(Math.abs((y/x-1)*100)):''}</td>`;
   el.innerHTML=`<h3>${T.pt} · ${title.toLowerCase()}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
-  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td><td class="g">Pay</td>${one?'':'<td class="g">Değişim</td>'}</tr>`+
-  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td><td class="g">${pc(B[k],B.v)}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
-  `<tr class="sum"><td>= ${T.ad}</td><td>${lv(B.v)}</td><td class="g">%100</td>${ch(A?A.v:0,B.v)}</tr>`+
-  (tab==='va'?`<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td><td></td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td><td></td>${ch(A?A.nf:0,B.nf)}</tr>`:'')+`</table><div class="g" style="font-size:12px;margin-top:4px">${T.un}</div></div>`}
+  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td>${one?'':'<td class="g">Değişim</td><td class="g">%</td>'}</tr>`+
+  T.parts.map(([k,nm,c])=>`<tr><td><i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${c})"></i>${nm}</td><td>${lv(B[k])}</td>${ch(A?A[k]:0,B[k])}</tr>`).join('')+
+  `<tr class="sum"><td>= ${T.ad}</td><td>${lv(B.v)}</td>${ch(A?A.v:0,B.v)}</tr>`+
+  (tab==='va'?`<tr><td>− Toplam yükümlülükler</td><td>${lv(B.ty)}</td>${ch(A?A.ty:0,B.ty)}</tr><tr class="sum"><td>= Net finansal değer</td><td>${lv(B.nf)}</td>${ch(A?A.nf:0,B.nf)}</tr>`:'')+`</table><div class="g" style="font-size:12px;margin-top:4px">${T.un}</div></div>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
-for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));selOff=true;sel=null;only=null;
   if(preset)setPreset(preset);else render()});
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
