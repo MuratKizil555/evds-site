@@ -32,7 +32,10 @@ NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 # satır etiketinin başı → anahtar (etiketler "II.3.e Diğer borç hesapları (-)" biçiminde)
 ROWS = {"II.3.e": "e", "II.3.e.i": "e1", "II.3.e.ii": "e2", "II.3.e.iii": "e3",
         "II.3.f": "f", "II.3.f.i": "f1", "II.3.f.ii": "f2", "II.3.f.iii": "f3",
-        "I.A.4": "au", "I.A.4.i": "oz"}
+        "I.A.4": "au", "I.A.4.i": "oz",
+        # II.2 TL karşılığı döviz forward/future açık pozisyonları (swapların vadeli bacağı dahil) — Net rezerv sayfası
+        # yabancı merkez bankası swaplarını buradan haftalık hesaplar (satır kodları II.3.e örneğine göre; 21.12.2026)
+        "II.2.a": "k", "II.2.a.i": "k1", "II.2.a.ii": "k2", "II.2.a.iii": "k3"}
 AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
 
 
@@ -119,7 +122,7 @@ def main():
     # denklik: kalem toplamı = vade dilimleri toplamı
     for kind in ("w", "m"):
         for d, o in data[kind].items():
-            for k in ("e", "f"):
+            for k in ("e", "f", "k"):
                 if k in o and all(k + s in o for s in ("1", "2", "3")):
                     fark = o[k] - (o[k + "1"] + o[k + "2"] + o[k + "3"])
                     if abs(fark) > 2:

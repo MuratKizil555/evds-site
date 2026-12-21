@@ -169,11 +169,20 @@ function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)
 // Haftalık görünüm: her haftanın son iş günü (Cuma etiketi)
 const mEnd=m=>{const d=new Date(m);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-864e5};
 const mLab=m=>new Date(m).toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
-function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;if(best==null)return null;const k=data.rk.get(best),a=data.swAm.get(best);if(a==null)return null;return {v:-k-a,m:best}}
+// Haftalık tablo (TCMB Uluslararası Rezervler ve Döviz Likiditesi, II.2 açık pozisyonlar; kullanıcı onayı 21.12.2026):
+//   YMB_h = −II.2.a_h − yurt içi alım yönlü swap stoku (aynı gün ya da önceki son iş günü)
+//   Aylık ve haftalık tablolardan tarihi en yeni olan (≤ gün) kullanılır.
+const URW=new Map();function loadURW(j){if(!j||!j.w)return;for(const d in j.w){const k=j.w[d].k;if(k!=null)URW.set(Date.parse(d+'T00:00:00Z'),k)}}
+function swAat(d){for(let i=0;i<7;i++){const v=data.swA.get(d-i*864e5);if(v!=null)return v}return null}
+function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;
+  let r=null;if(best!=null){const k=data.rk.get(best),a=data.swAm.get(best);if(a!=null)r={v:-k-a,m:best,t:mEnd(best),lab:mLab(best)+' tablosu'}}
+  let w=null;for(const t of URW.keys())if(t<=d&&(w==null||t>w))w=t;
+  if(w!=null&&(r==null||w>r.t)){const a=swAat(w);if(a!=null)r={v:-URW.get(w)-a,m:w,t:w,lab:df.format(new Date(w))+' haftalık tablosu'}}
+  return r}
 function rows(){const out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);
   for(const d of ds){if(d>today.getTime())continue;const A=data.A02.get(d),L=data.A10.get(d),k=data.usd.get(d);if(A==null||L==null||!k)continue;
     const u=v=>v==null?null:v/k/1000;const sa=data.swA.get(d),ss=data.swS.get(d);
-    const y=ymb(d);out.push({d,a:u(A),l:u(L),x:u(data.A11.get(d)),h:u(data.A13.get(d)),b:u(data.A14.get(d)),sa:sa??null,ss:ss??null,f:y?y.v:null,fm:y?y.m:null})}
+    const y=ymb(d);out.push({d,a:u(A),l:u(L),x:u(data.A11.get(d)),h:u(data.A13.get(d)),b:u(data.A14.get(d)),sa:sa??null,ss:ss??null,f:y?y.v:null,fm:y?y.m:null,fl:y?y.lab:null})}
   let r=out;if(freq==='w'){const m=new Map();for(const q of r){const dt=new Date(q.d),fri=q.d+((5-dt.getUTCDay()+7)%7)*864e5;m.set(fri,{...q,d:fri,od:q.d})}r=[...m.values()]}
   if(swx)r=r.filter(q=>q.sa!=null&&q.ss!=null&&q.f!=null);
   let p=null;for(const q of r){q.n=q.a-q.l-(swx?q.sa-q.ss+q.f:0);q.dn=p==null?null:q.n-p;p=q.n}
@@ -187,7 +196,7 @@ function render(){const all=rows();
   $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar net rezerv':`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre net rezerv değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 // Üst kutular (kullanıcı isteği 11.12.2026): tarih aralığı kullanıcı tarafından seçildiyse o dönemin verileri
 // (net rezerv = dönem sonu, değişim = dönem sonu − dönem başı); aksi halde son iş günü ve önceki iş gününe göre değişim
-function tiles(all,L){const fd=q=>df.format(new Date(q.od??q.d));const ym=q=>swx&&q.fm!=null?' · yabancı MB swapları: '+mLab(q.fm)+' tablosu':'';
+function tiles(all,L){const fd=q=>df.format(new Date(q.od??q.d));const ym=q=>swx&&q.fm!=null?' · yabancı MB swapları: '+q.fl:'';
   const ns='Net rezerv'+(swx?' (swap hariç)':'');
   if(usr&&rA&&rB&&rA!==rB){const dn=rB.n-rA.n;$('t1b').textContent=ns+' · seçili dönem sonu';$('k1').textContent=lv(rB.n);$('d1').textContent=fd(rB)+ym(rB);
     $('t2b').textContent='Seçili dönemde değişim';$('k2').textContent=sv(dn);$('k2').className='big '+(dn>0?'up':dn<0?'dn':'');$('d2').textContent=fd(rA)+' → '+fd(rB);return}
@@ -214,7 +223,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>`+(vw==='s'?`Net rezerv${swx?' (swap hariç)':''}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: ${b===v[0]||b.dn==null?'—':sv(b.dn)} mr $`:`Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>Net rezerv${swx?' (swap hariç)':''}: ${lv(b.n)} mr $`)+`${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${mLab(b.fm)} tablosu)</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b><br>`+(vw==='s'?`Net rezerv${swx?' (swap hariç)':''}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: ${b===v[0]||b.dn==null?'—':sv(b.dn)} mr $`:`Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>Net rezerv${swx?' (swap hariç)':''}: ${lv(b.n)} mr $`)+`${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${b.fl})</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPie();draw(cur)})}
 function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;const U=freq==='d'?['Günlük','gün','güne','günü']:['Haftalık','hafta','haftaya','haftayı'];
@@ -230,7 +239,7 @@ function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,
   pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Net</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sv(dn)}</text>`;
   const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v==null?'fl':v>0?'up':v<0?'dn':'fl'}">${sv(v)}</td></tr>`;
   const side=`<div class="side"><table>${parts.map(q=>li(...q)).join('')}<tr class="sum"><td>Net rezerv değişimi${swx?' (swap hariç)':''}</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sv(dn)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
-  const swr=swx?`<tr><td>Yurt içi net swap stoku (alım − satım)</td><td>${lv(A.sa-A.ss)}</td><td>${lv(B.sa-B.ss)}</td></tr><tr><td>Yabancı MB swapları<br><span class="g" style="font-size:11px">${mLab(A.fm)} → ${mLab(B.fm)} tablosu</span></td><td>${lv(A.f)}</td><td>${lv(B.f)}</td></tr>`:'';
+  const swr=swx?`<tr><td>Yurt içi net swap stoku (alım − satım)</td><td>${lv(A.sa-A.ss)}</td><td>${lv(B.sa-B.ss)}</td></tr><tr><td>Yabancı MB swapları<br><span class="g" style="font-size:11px">${A.fl} → ${B.fl}</span></td><td>${lv(A.f)}</td><td>${lv(B.f)}</td></tr>`:'';
   el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.od??A.d))} → ${df.format(new Date(B.od??B.d))}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="Net rezerv değişiminin kaynaklarına ayrışması">${pie}</svg>${side}</div>
   <table style="margin-top:8px"><tr><th></th><th>Başlangıç</th><th>Son</th></tr><tr><td>Dış varlıklar</td><td>${lv(A.a)}</td><td>${lv(B.a)}</td></tr><tr><td>Döviz yükümlülükleri</td><td>${lv(A.l)}</td><td>${lv(B.l)}</td></tr>${swr}<tr><td><b>Net rezerv${swx?' (swap hariç)':''}</b></td><td><b>${lv(A.n)}</b></td><td><b>${lv(B.n)}</b></td></tr></table>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
@@ -271,6 +280,7 @@ function ensure(){}
     const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
     for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(P(d),v);
     status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+    try{const u=await fetch('../data/urdl.json',{cache:'no-cache'});if(u.ok)loadURW(await u.json())}catch(e){}
     rStart();
   }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
 })();
