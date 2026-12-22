@@ -12,6 +12,7 @@ Geçmiş veri seed/ klasöründe (tarayıcıdan bir kez çekildi). Bu betik yaln
 BDDK'ya ulaşılamazsa seed verisiyle devam eder (yayın durmaz) ve uyarı yazar.
 """
 import datetime as dt
+import html as htmllib
 import http.cookiejar
 import json
 import os
@@ -215,6 +216,59 @@ def update_borc():
     json.dump(out, open(OUT_B, "w", encoding="utf-8"), separators=(",", ":"))
 
 
+# Kredi › Taşıt / Konut (22.12.2026): taşıt (5691) ve konut (5690) kredilerini veren banka grupları, haftalık bülten, milyon TL
+KR_TARAF = {"s": "10001", "k": "10008", "y": "10010", "f": "10009", "i": "10004", "l": "10003"}  # sektör, mevduat-kamu, mevduat-yerli özel, mevduat-yabancı, katılım, kalkınma ve yatırım (haftalık bülten kodları)
+KR_K = [g + c for c in "tk" for g in KR_TARAF]
+SEED_KR = os.path.join(ROOT, "seed", "bddk_kredi.json")
+OUT_KR = os.path.join(ROOT, "data", "bddkkredi.json")
+
+
+def update_kredi():
+    """Her banka grubu ayrı istekle çekilir; sektör = beş grubun toplamı denkliği tutmayan hafta yazılmaz."""
+    rows = {}
+    if os.path.exists(SEED_KR):
+        d = json.load(open(SEED_KR, encoding="utf-8"))
+        rows = {x: {k: d[k][i] for k in KR_K} for i, x in enumerate(d["d"])}
+    try:
+        today = dt.date.today()
+        start = dt.date(2024, 6, 1) if len(rows) < 100 else today - dt.timedelta(days=120)
+        new = {}
+        for g, taraf in KR_TARAF.items():
+            page = get("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis")
+            m = re.search(r'action="/BultenHaftalik/tr/Gelismis/GelismisRaporGetir"[^>]*>\s*<input name="__RequestVerificationToken" type="hidden" value="([^"]+)"', page)
+            if not m:
+                raise RuntimeError("haftalık bülten anahtarı bulunamadı")
+            fields = {"__RequestVerificationToken": m.group(1), "BaslangicTarihi": f"{start.day}.{start.month:02d}.{start.year} 00:00:00",
+                      "BitisTarihi": f"{today.day}.{today.month:02d}.{today.year} 00:00:00", "dil": "tr",
+                      "Kalemler": ["5691", "5690"], "Taraflar": taraf, "SeciliParalar": "TL", "kalemSutun": ["Toplam"]}
+            html = post("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis/GelismisRaporGetir", fields)
+            duz = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", html)))
+            if not re.search(r"Krediler (/ )?b\) Taşıt (Birim: Milyon TL )?Krediler (/ )?a\) Konut", duz):
+                raise RuntimeError(f"sütun sırası beklendiği gibi değil ({g})")
+            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S):
+                cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S)]
+                if len(cells) == 3 and re.fullmatch(r"\d{1,2}\.\d{2}\.\d{4}", cells[0]):
+                    v = [num(x) for x in cells[1:]]
+                    if None in v:
+                        continue
+                    dd, mm, yy = cells[0].split(".")
+                    r = new.setdefault(f"{yy}-{int(mm):02d}-{int(dd):02d}", {})
+                    r[g + "t"], r[g + "k"] = v
+        bad = 0
+        for x, r in new.items():
+            if len(r) != len(KR_K) or any(abs(r["s" + c] - sum(r[g + c] for g in "kyfil")) > 6 for c in "tk"):
+                bad += 1
+                continue
+            rows[x] = {k: round(v, 1) for k, v in r.items()}
+        print(f"BDDK kredi: {len(new)} hafta okundu, {bad} haftada denklik/eksik, toplam {len(rows)} hafta, son {max(rows)}: {rows[max(rows)]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI: BDDK kredi verisi güncellenemedi, kayıtlı veriyle devam: {e}")
+    if rows:
+        keys = sorted(rows)
+        os.makedirs(os.path.dirname(OUT_KR), exist_ok=True)
+        json.dump({"d": keys, **{k: [rows[x][k] for x in keys] for k in KR_K}}, open(OUT_KR, "w", encoding="utf-8"), separators=(",", ":"))
+
+
 def main():
     mo = json.load(open(SEED_M, encoding="utf-8"))
     wk = json.load(open(SEED_W, encoding="utf-8"))
@@ -235,6 +289,10 @@ def main():
         update_borc()
     except Exception as e:  # noqa: BLE001
         print(f"UYARI: BDDK borç dosyası yazılamadı: {e}")
+    try:
+        update_kredi()
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI: BDDK kredi dosyası yazılamadı: {e}")
     # denklik: bilanço dışı YP pozisyonu = varlıklar − yükümlülükler
     for i, day in enumerate(wk["d"]):
         p, a, l = wk["p"][i], wk["a"][i], wk["l"][i]

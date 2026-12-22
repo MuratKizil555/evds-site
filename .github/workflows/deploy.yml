@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html assets data _site/
-          cp seed/kap_fonlar.json _site/data/
+          cp seed/kap_fonlar.json seed/fkb_tasarruf.json _site/data/
           for d in */; do d=${d%/}; [ -f "$d/index.html" ] && [ "$d" != artifact ] && [ "$d" != _site ] && cp -r "$d" _site/; done
           python scripts/embed_lbma.py _site/assets/lbma.js
       - uses: actions/upload-pages-artifact@v3

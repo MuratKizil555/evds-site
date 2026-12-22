@@ -56,6 +56,9 @@ jobs:
       - name: KAP fon listesi (Fon › Vergi; haftada bir)
         continue-on-error: true
         run: python scripts/fetch_fonlar.py
+      - name: FKB tasarruf finansman toplamı (Kredi)
+        continue-on-error: true
+        run: python scripts/fetch_fkb.py
       - name: seed/ klasörüne yaz
         run: python scripts/update_seed.py
       - name: Değiştiyse depoya işle
@@ -65,6 +68,8 @@ jobs:
           git add seed/sinir.json seed/epias.json seed/urdl_haftalik.json seed/lbma_altin.json seed/bddk_borc.json seed/bddkswap_haftalik.json seed/bddkswap_aylik.json
           [ -f seed/tuik_katalog.json ] && git add seed/tuik_katalog.json
           [ -f seed/kap_fonlar.json ] && git add seed/kap_fonlar.json
+          [ -f seed/bddk_kredi.json ] && git add seed/bddk_kredi.json
+          git add seed/fkb_tasarruf.json
           if git diff --cached --quiet; then echo "SEED: değişiklik yok"; exit 0; fi
           git commit -q -m "Tohum verisi: sınır hatları ve EPİAŞ ($(date -u +%F))"
           git pull -q --rebase

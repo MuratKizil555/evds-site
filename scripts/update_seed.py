@@ -80,3 +80,15 @@ if os.path.exists(src):
             print(f"SEED {dst}: yeni veri eskisinden kısa, atlandı")
 else:
     print(f"SEED bddkswap: {src} yok, atlandı")
+
+
+# Kredi › Taşıt / Konut: banka grupları (fetch_bddk.py update_kredi, seed ile birleşik yazar)
+src, dst = "data/bddkkredi.json", "seed/bddk_kredi.json"
+if os.path.exists(src):
+    new = json.load(open(src, encoding="utf-8"))
+    old = json.load(open(dst, encoding="utf-8")) if os.path.exists(dst) else {"d": []}
+    if len(new["d"]) >= len(old["d"]):
+        json.dump(new, open(dst, "w", encoding="utf-8"), separators=(",", ":"))
+        print(f"SEED {dst}: {len(new['d'])} hafta, son {new['d'][-1]}")
+else:
+    print(f"SEED {dst}: {src} yok, atlandı")
