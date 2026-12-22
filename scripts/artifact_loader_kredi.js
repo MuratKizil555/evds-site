@@ -1,5 +1,5 @@
 // Claude artifact sürümünün veri yükleyicisi: finansman şirketlerinin taşıt ve konut kredileri EVDS'ten canlı (2 seri, haftalık);
-// banka grupları (BDDK) ve FKB toplamı artifact'e gömülür (build_artifact.py; artifact bu sitelere bağlanamaz, haftalık zamanlanmış görev yeniler).
+// banka grupları (BDDK) ve FKB toplamı artifact'e gömülür (build_artifact.py; artifact bu sitelere bağlanamaz, yeniden yayına kadar donar).
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const pending=new Set();
 BK=/*KREDI-JSON*/null;FKB=/*FKB-JSON*/null;
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
