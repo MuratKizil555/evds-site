@@ -17,7 +17,8 @@ SRC = {
     "swS": ("kaynak", "swS", D), "rk": ("kaynak", "rk", M), "px": ("swapaltin", "px", D), "N": ("likidite", "N", D), "R": ("likidite", "R", D),
     "wa": ("swapaltin", "wa", W), "wz": ("swapaltin", "wz", W), "wb": ("swapaltin", "wb", W), "wt": ("swapaltin", "wt", W),
     "tot": ("rezerv", "tot", W), "m7": ("menkul", "TP.MKNETHAR.M7", W), "m8": ("menkul", "TP.MKNETHAR.M8", W),
-    "yp": ("yurticimevduat", "TP.HPBITABLO4.2", W), "yd": ("yurticimevduat", "TP.HPBITABLO5.1", W),
+    # toplam = gerçek + tüzel kişiler (4.2 = 4.3 + 4.8, 5.1 = 5.2 + 5.7; denklik fetch_evds.py'de her çekimde kontrol edilir)
+    "yp": ("yurticimevduat", ("TP.HPBITABLO4.3", "TP.HPBITABLO4.8"), W), "yd": ("yurticimevduat", ("TP.HPBITABLO5.2", "TP.HPBITABLO5.7"), W),
     "mf": ("faizmevduat", "TP.TRY.MT02", W), "kf": ("faizmevduat", "TP.KTF10", W), "kt": ("kart", "TP.KKHARTUT.KT1", W),
     "cpi": ("konutfiyat", "tufe", M), "ca": ("odemeler", "c", M), "ks": ("konut", "k1a", M),
 }
@@ -37,7 +38,12 @@ def main():
 
     today = dt.date.today()
     for k, (f, s, days) in SRC.items():
-        rows = get(f).get("series", {}).get(s)
+        ser = get(f).get("series", {})
+        if isinstance(s, tuple):  # iki serinin aynı tarihteki toplamı
+            a, b = dict(ser.get(s[0], [])), dict(ser.get(s[1], []))
+            rows = [[d, round(a[d] + b[d], 4)] for d in sorted(a) if d in b]
+        else:
+            rows = ser.get(s)
         if not rows:
             print(f"UYARI giriş: {f}.json içinde {s} yok")
             continue

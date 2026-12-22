@@ -78,6 +78,19 @@ Site sol tarafta bir menüyle bölümlere ayrılır. Her bölüm bir sayfadır.
 - **Claude artifact sürümü (kullanıcı burada görmeyi tercih ediyor):** https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5 (slug 49d4a565-13ab-48c7-a104-0f98a491fc3e). Sitedeki sayfanın aynısı; veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
 - **Her değişiklikte iki yere yayınla:** `rezerv/index.html` düzenle → `python3 scripts/build_artifact.py` (artifact/rezerv.html üretir; veri yükleyici `scripts/artifact_loader.js`, /*LOADER-START*/…/*LOADER-END*/ bloğunun yerine geçer) → artifact'i publish_files ile güncelle (as: index.html) → commit + push (GitHub sitesi).
 
+### Giriş sayfası (giris/, menünün en üstünde; 22.12.2026, kullanıcı: "en üste giriş bölümü oluştur ve 2. ve 9. önerini hayata geçir")
+- https://claude.ai/artifact/Q4myM4fWU7im5goMLkQpXt (slug bac92299-2e02-44d0-a4da-45e5457e1dc3), mcp tanımlı. Kök index.html artık giris/'e yönlendirir. Menü 42 artifact'te güncel (22.12.2026).
+- 15 gösterge, tarife tablosu gibi tek liste (kart yok), geliş sıklığına göre üç grup: **Her iş günü** USD/TRY · Net rezerv, swap hariç · TCMB döviz alım-satımı (tahmin) · Net fonlama · Fonlama maliyeti; **Her hafta** Brüt rezerv · Yabancıların net alımı (hisse M7 + DİBS M8) · Yurt içi yerleşiklerin döviz mevduatı (HPBITABLO4.2; değişim parite hariç HPBITABLO5.1) · Mevduat faizi (TRY.MT02) · İhtiyaç kredisi faizi (KTF10) · Kart harcaması (KT1); **Her ay** Yıllık enflasyon (TUKFIY2025, sayfası olmadığından bağlantısız) · Cari denge · Konut satışı (arındırılmış) · Hazine nakit dengesi. Seçim Claude'un; kullanıcı değiştirebilir. Carry konmadı (hesap oturmadı kuralı).
+- Satır: ad + birim (sayfasına bağlantı), son değer, değişim (düzeyde fark ya da %, oranda puan, akımda önceki dönemin değeri), küçük seyir (60 iş günü / 1 yıl / 2 yıl; akımlar çubuk), veri tarihi ve kaç gün önce olduğu. **"yeni" işareti ve "Bugün yeni gelen: …" satırı:** bu tarayıcıda önceki girişten sonra gelen veri (localStorage 'evds.giris.gorulen'); ilk girişte işaret yok, o gün boyunca kalır.
+- Formüller kaynak/ ve doviz-tahmin/ sayfalarındakilerin aynısı; sayfa içinde (netx, fxest, ymb, yoy). Formül değişirse Giriş de güncellenir. 22.12.2026 gerçek veriyle: net rezerv swap hariç −2,35, tahmin −0,25, TÜFE %30,08.
+- Veri: site data/giris.json (scripts/build_giris.py yayın sırasında diğer data dosyalarından derler, EVDS'e gitmez); artifact scripts/artifact_loader_giris.js 24 seriyi 3 istekte çeker, hata olursa yeniden dener; LBMA, URDL, HMB gömülü → LBMA her gün yenilenmezse son günün döviz tahmini sapar (günlük 13:42 görevine Giriş'in eklenmesi kullanıcı onayı bekliyor).
+
+### Yayın akışı (22.12.2026'dan beri iki ayrı iş; eski tek akış anlatımları geçersiz)
+- **veri.yml "Veriyi güncelle":** hafta içi 16:37 ve 19:37 TR + fetch_*.py değişince + elle. Bütün kaynakları çeker, data/ klasörünü "veri" adlı artifact olarak 90 gün saklar. Bitince yayını tetikler.
+- **deploy.yml "Siteyi yayınla":** her push'ta ve veri akışı başarıyla bitince. scripts/get_data.py son "veri" artifact'ini indirir (eksik dosyayı yayındaki siteden alır; ana dosyalar yoksa yayın durur), build_giris.py çalışır, site yayınlanır. İlk çalışma 34 sn sürdü.
+- Veri akışı hata verirse site son sağlam veriyle durur, sayfa değişiklikleri yine yayımlanır. Yeni sayfa yeni veri dosyası gerektiriyorsa fetch_evds.py değiştiği için veri akışı da çalışır; sayfa o bitene kadar (~25–50 dk) boş görünür. Artık push'ları biriktirmek gerekmez.
+- deploy.yml'e yeni kaynak eklenmez; yeni kaynak veri.yml'e adım olarak girer.
+
 ### Artifact'ler (sayfa başına bir tane; menü bağlantıları birbirine gider)
 - Rezerv: https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5 (slug 49d4a565-13ab-48c7-a104-0f98a491fc3e)
 - Likidite: https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6 (slug 8c915683-5b5f-4dee-ae3a-4a0a19e90ccb)
