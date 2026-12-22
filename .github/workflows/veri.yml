@@ -1,0 +1,75 @@
+name: Veriyi güncelle
+
+# Veri çekme site yayınından ayrıdır (kullanıcı onayı 22.12.2026). Bu akış yalnızca EVDS, BDDK, TCMB, HMB, LBMA,
+# Energy-Charts ve EPİAŞ verisini çeker (~25–50 dk) ve sonucu "veri" adlı artifact olarak saklar.
+# Bitince "Siteyi yayınla" (deploy.yml) kendiliğinden çalışır. Sayfa değişikliklerinde bu akış çalışmaz;
+# yalnızca veri betikleri değişirse çalışır. Hata olursa site son sağlam veriyle yayında kalır.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_evds.py"
+      - "scripts/fetch_bddk.py"
+      - "scripts/fetch_urdl.py"
+      - "scripts/fetch_hmb.py"
+      - "scripts/fetch_lbma.py"
+      - "scripts/fetch_sinir.py"
+      - "scripts/fetch_epias.py"
+      - ".github/workflows/veri.yml"
+  schedule:
+    # Hafta içi her gün 13:37 ve 16:37 UTC (Türkiye saatiyle 16:37 ve 19:37)
+    - cron: "37 13 * * 1-5"
+    - cron: "37 16 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veri
+  cancel-in-progress: false
+
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: EVDS verisini çek
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python scripts/fetch_evds.py
+      - name: BDDK bülten verisini çek (swaplar, bilanço dışı YP pozisyonu)
+        run: |
+          pip install --quiet cryptography certifi
+          python scripts/fetch_bddk.py
+      - name: TCMB haftalık uluslararası rezervler tablosunu çek (yurt dışı altın swapları)
+        run: python scripts/fetch_urdl.py
+      - name: HMB Hazine nakit gerçekleşmelerini çek (ulaşılamazsa seed)
+        run: |
+          pip install --quiet xlrd
+          python scripts/fetch_hmb.py
+      - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
+        continue-on-error: true
+        run: python scripts/fetch_lbma.py
+      - name: Sınır hatları (Bulgaristan, Yunanistan) günlük fiziksel akış — Energy-Charts/ENTSO-E
+        continue-on-error: true
+        run: python scripts/fetch_sinir.py
+      - name: EPİAŞ gerçek zamanlı üretim/tüketim (Enerji sayfası için geçici güncel veri)
+        continue-on-error: true
+        env:
+          EPIAS_USER: ${{ secrets.EPIAS_USER }}
+          EPIAS_PASS: ${{ secrets.EPIAS_PASS }}
+        run: |
+          pip install --quiet eptr2
+          python scripts/fetch_epias.py
+      - name: Veriyi sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: veri
+          path: data
+          if-no-files-found: error
+          retention-days: 90

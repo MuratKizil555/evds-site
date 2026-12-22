@@ -10,6 +10,7 @@ import re
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 # sayfa -> (artifact yükleyicisi, artifact adresi)
 PAGES = {
+    "giris": ("artifact_loader_giris.js", "https://claude.ai/artifact/Q4myM4fWU7im5goMLkQpXt"),  # panonun özeti (22.12.2026)
     "rezerv": ("artifact_loader.js", "https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5"),
     "kaynak": ("artifact_loader_kaynak.js", "https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h"),
     "swap": (None, "https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g"),  # henüz veri yok (yer tutucu sayfa)

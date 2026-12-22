@@ -1,16 +1,20 @@
-name: Veriyi güncelle ve siteyi yayınla
+name: Siteyi yayınla
+
+# Yalnızca sayfaları yayınlar; veri çekmez (1–2 dk). Veri "Veriyi güncelle" akışının (veri.yml) sakladığı son "veri"
+# artifact'inden alınır; orada olmayan dosya yayındaki siteden kopyalanır (scripts/get_data.py).
+# Her push'ta ve veri akışı başarıyla bitince çalışır.
 
 on:
   push:
     branches: [main]
-  schedule:
-    # Hafta içi her gün 13:37 ve 16:37 UTC (Türkiye saatiyle 16:37 ve 19:37)
-    - cron: "37 13 * * 1-5"
-    - cron: "37 16 * * 1-5"
+  workflow_run:
+    workflows: ["Veriyi güncelle"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -20,41 +24,19 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: EVDS verisini çek
+      - name: Son veriyi al
         env:
-          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
-        run: python scripts/fetch_evds.py
-      - name: BDDK bülten verisini çek (swaplar, bilanço dışı YP pozisyonu)
-        run: |
-          pip install --quiet cryptography certifi
-          python scripts/fetch_bddk.py
-      - name: TCMB haftalık uluslararası rezervler tablosunu çek (yurt dışı altın swapları)
-        run: python scripts/fetch_urdl.py
-      - name: HMB Hazine nakit gerçekleşmelerini çek (ulaşılamazsa seed)
-        run: |
-          pip install --quiet xlrd
-          python scripts/fetch_hmb.py
-      - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
-        continue-on-error: true
-        run: python scripts/fetch_lbma.py
-      - name: Sınır hatları (Bulgaristan, Yunanistan) günlük fiziksel akış — Energy-Charts/ENTSO-E
-        continue-on-error: true
-        run: python scripts/fetch_sinir.py
-
-      - name: EPİAŞ gerçek zamanlı üretim/tüketim (Enerji sayfası için geçici güncel veri)
-        continue-on-error: true
-        env:
-          EPIAS_USER: ${{ secrets.EPIAS_USER }}
-          EPIAS_PASS: ${{ secrets.EPIAS_PASS }}
-        run: |
-          pip install --quiet eptr2
-          python scripts/fetch_epias.py
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/get_data.py
+      - name: Giriş sayfasının verisini derle
+        run: python scripts/build_giris.py data
       - name: Site klasörünü hazırla
         run: |
           mkdir -p _site
