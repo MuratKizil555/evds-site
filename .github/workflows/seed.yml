@@ -53,6 +53,9 @@ jobs:
           pip install --quiet cryptography certifi
           mkdir -p data
           python scripts/fetch_bddk.py
+      - name: KAP fon listesi (Fon › Vergi; haftada bir)
+        continue-on-error: true
+        run: python scripts/fetch_fonlar.py
       - name: seed/ klasörüne yaz
         run: python scripts/update_seed.py
       - name: Değiştiyse depoya işle
@@ -61,6 +64,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add seed/sinir.json seed/epias.json seed/urdl_haftalik.json seed/lbma_altin.json seed/bddk_borc.json seed/bddkswap_haftalik.json seed/bddkswap_aylik.json
           [ -f seed/tuik_katalog.json ] && git add seed/tuik_katalog.json
+          [ -f seed/kap_fonlar.json ] && git add seed/kap_fonlar.json
           if git diff --cached --quiet; then echo "SEED: değişiklik yok"; exit 0; fi
           git commit -q -m "Tohum verisi: sınır hatları ve EPİAŞ ($(date -u +%F))"
           git pull -q --rebase
