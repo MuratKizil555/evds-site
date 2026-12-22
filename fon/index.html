@@ -127,8 +127,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .res td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
 .fr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px;margin-top:16px}.fr .q{display:inline-flex;flex-direction:column;text-align:center;line-height:1.25}.fr .q span:first-child{border-bottom:1.5px solid var(--ink);padding:0 6px 2px}.fr .q span:last-child{padding:2px 6px 0}
 .tip2{font-size:14px;margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--v2);background:var(--bg)}.warn{border-left-color:var(--v3)}
-.rates{overflow-x:auto}.rates table{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}.rates th{font-weight:600;text-align:left;vertical-align:bottom;padding:8px 10px;border-bottom:2px solid var(--ink)}.rates td{padding:9px 10px;border-bottom:1px solid var(--line)}.rates td.n,.rates th.n{text-align:center}.rates tr.on td{background:var(--soft);font-weight:700}.rates td.hit{background:var(--ink)!important;color:var(--bg)}
+.rates{overflow-x:auto}.rates table{width:100%;min-width:860px;border-collapse:collapse;font-size:14px}.rates th{font-weight:600;font-size:13px;text-align:left;vertical-align:bottom;padding:8px 6px;border-bottom:2px solid var(--ink)}.rates td{padding:9px 6px;border-bottom:1px solid var(--line)}.rates td.n,.rates th.n{text-align:center}.rates tr.on td{background:var(--soft);font-weight:700}.rates td.hit{background:var(--ink)!important;color:var(--bg)}
 .notes{font-size:14px;color:var(--mut);margin:14px 0 0;padding-left:18px;max-width:86ch}.notes li{margin:4px 0}
+.fbtn{display:inline-flex!important;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;font-weight:600;font-size:14px;color:var(--ink)!important;cursor:pointer;margin:0!important}.tef{border-top:1px solid var(--line);padding-top:14px}.f input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}.f input[type=file]:focus-visible+p{outline:2px solid var(--fx)}
+.rates thead tr:first-child th{border-bottom:0;padding-bottom:4px}.rates thead tr:first-child th.g{text-align:center;border-bottom:1px solid var(--line)}.rates .sp{border-left:2px solid var(--line)}
 h2.s{font-size:20px;margin:0 0 10px;font-weight:700}
 </style>
 </head>
@@ -136,12 +138,14 @@ h2.s{font-size:20px;margin:0 0 10px;font-weight:700}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Fon</h1>
-  <p class="sub">Fonunuzu satarsanız ne kadar vergi (stopaj) kesilir · gerçek kişiler</p>
+  <p class="sub">Fonunuzu satarsanız ne kadar vergi (stopaj) kesilir · yatırımcı türüne, fon türüne ve alış tarihine göre</p>
   <div class="mode" id="tabs" role="group" aria-label="Görünüm"><button data-t="vergi" aria-pressed="true">Vergi</button></div>
 </header>
 <section class="band" style="padding-top:8px">
  <div class="calc">
   <form class="f" id="frm" autocomplete="off" onsubmit="return false">
+   <div class="w"><span class="lb">Yatırımcı</span><div class="seg" id="inv" role="group" aria-label="Yatırımcı"><button type="button" data-v="g" aria-pressed="true">Gerçek kişi</button><button type="button" data-v="s" aria-pressed="false">Sermaye şirketi</button><button type="button" data-v="o" aria-pressed="false">Diğer kurum</button></div><p class="note2" id="invn"></p></div>
+   <div class="w"><span class="lb">Mükellefiyet</span><div class="seg" id="muk" role="group" aria-label="Mükellefiyet"><button type="button" data-v="t" aria-pressed="true">Tam mükellef</button><button type="button" data-v="d" aria-pressed="false">Dar mükellef</button></div><p class="note2" id="mukn"></p></div>
    <div class="w pickw"><label for="fon">Fon</label><input id="fon" type="text" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" placeholder="Kod ya da ad yazın, ör. AFT"><div class="list" id="list" role="listbox"></div></div>
    <div class="w"><label for="grp">Vergi grubu</label><select id="grp">
      <option value="N">Genel (para piyasası, borçlanma araçları, altın, katılım, fon sepeti…)</option>
@@ -158,7 +162,10 @@ h2.s{font-size:20px;margin:0 0 10px;font-weight:700}
    <div class="w"><span class="lb">Payın para birimi</span><div class="seg" id="cur" role="group" aria-label="Payın para birimi"><button type="button" data-c="TL" aria-pressed="true">TL</button><button type="button" data-c="USD" aria-pressed="false">USD</button><button type="button" data-c="EUR" aria-pressed="false">EUR</button></div></div>
    <div class="w" id="kurw" hidden><label for="kur">Satış günü <span class="cu">USD</span>/TL kuru</label><input id="kur" inputmode="decimal" placeholder="0,0000"><p class="note2" id="kurn"></p></div>
    <div class="w" id="tfw" hidden><span class="lb">Fon TEFAS'ta işlem görüyor mu?</span><div class="seg" id="tf" role="group" aria-label="TEFAS"><button type="button" data-v="e" aria-pressed="false">Evet</button><button type="button" data-v="h" aria-pressed="false">Hayır</button></div></div>
+   <div class="w" id="ppw" hidden><label class="chk"><input type="checkbox" id="pp"><span>Para piyasası fonu (adında "para piyasası" geçen serbest fonlar dahil)</span></label></div>
+   <div class="w" id="p0w" hidden><label for="p0">4 Eylül 2026 akşamı açıklanan fon fiyatı (<span class="cu">TL</span>)</label><input id="p0" inputmode="decimal" placeholder="0,000000"><p class="note2">5 Eylül 2026'dan önce alınan paylarda vergi yalnızca bu fiyattan sonraki kazançtan kesilir.</p></div>
    <div class="w" id="b51w"><label class="chk"><input type="checkbox" id="b51"><span>Fonun portföyünün en az %51'i sürekli Borsa İstanbul hissesi</span></label></div>
+   <div class="w tef"><span class="lb">Fiyatları TEFAS dosyasından doldur</span><label class="fbtn" for="xl">Excel ya da CSV seç</label><input id="xl" type="file" accept=".xlsx,.xls,.csv"><p class="note2" id="xln">TEFAS'ta fonun tarihsel verilerini Excel'e aktarıp burada seçin; alış ve satış günü fiyatları kendiliğinden yazılır. Dosya yalnızca tarayıcınızda okunur.</p></div>
   </form>
   <div class="res" id="res" aria-live="polite"></div>
  </div>
@@ -170,9 +177,10 @@ h2.s{font-size:20px;margin:0 0 10px;font-weight:700}
   <li>Oranı satış değil, alış tarihi belirler. Farklı tarihlerde alım yaptıysanız önce ilk aldığınız paylar satılmış sayılır; her alımı ayrı hesaplayın.</li>
   <li>Aynı kurumda, aynı üç aylık dönemde başka bir fondan zararınız varsa kazançtan düşülür; zarar yıl içinde sonraki döneme taşınır. Bu hesap tek işlem içindir.</li>
   <li>Döviz cinsinden ihraç edilen paylarda kur farkı vergilenmez; kazanç dövizle bulunup satış günü kuruyla TL'ye çevrilir.</li>
-  <li>Fonun vergi grubu adından belirlenir; fonun türü sonradan değiştiyse grubu elle seçin. Şirketler ve emeklilik fonları bu hesabın dışındadır.</li>
+  <li>Fonun vergi grubu adından belirlenir; fonun türü sonradan değiştiyse grubu elle seçin. Emeklilik fonları bu hesabın dışındadır.</li>
+  <li>Dar mükellefler, ülkeleriyle vergi anlaşması varsa mukimlik belgesiyle anlaşma hükümlerinden yararlanabilir; bu hesaba dahil değildir.</li>
  </ul>
- <p class="note2" id="src">Kaynak: GİB Geçici 67 Vergi Rehberi (Şubat 2026), 11107 sayılı Cumhurbaşkanı Kararı (27.03.2026), KAP fon listesi<span id="ld"></span>, EVDS (kur)</p>
+ <p class="note2" id="src">Kaynak: GİB Geçici 67 Vergi Rehberi (Şubat 2026), 11734 sayılı karar bilgi notu (05.09.2026), 11107 sayılı karar (27.03.2026), KAP fon listesi<span id="ld"></span>, EVDS (kur)</p>
 </section>
 </div></div>
 <script src="../assets/nav.js"></script>
@@ -181,7 +189,9 @@ const $=id=>document.getElementById(id);let FN=[],sel=null,cur='TL',tf='',lastAu
 const U=(y,m,d)=>Date.UTC(y,m-1,d),DAY=864e5;
 // Oranlar: GVK geçici 67, gerçek kişi, iktisap (alış) tarihine göre. GİB Geçici 67 rehberi (Şubat 2026) s. 26-27
 const R=[{a:U(2013,1,1),b:U(2020,12,22),n:10,d:10,k:'2006/10731'},{a:U(2020,12,23),b:U(2024,4,30),n:0,d:10,k:'3321, 8002'},{a:U(2024,5,1),b:U(2024,10,31),n:7.5,d:10,k:'8434, 8775'},{a:U(2024,11,1),b:U(2025,1,31),n:10,d:10,k:'9075'},{a:U(2025,2,1),b:U(2025,7,8),n:15,d:15,k:'9487'},{a:U(2025,7,9),b:Infinity,n:17.5,d:17.5,k:'10041'}];
-const YS0=U(2026,3,27);
+const YS0=U(2026,3,27),PP0=U(2026,9,5);let inv='g',muk='t';
+// Tablo satırları: her yeni karar ayrı satır (gerçek kişi ve diğer kurum: genel, indirim dışı, hisse yoğun, TEFAS dışı hisse yoğun serbest · sermaye şirketi: para piyasası, diğer)
+const TB=[{a:PP0,b:Infinity,v:[17.5,17.5,0,17.5,10,0],k:'11734'},{a:YS0,b:U(2026,9,4),v:[17.5,17.5,0,17.5,'%0 → %10 *',0],k:'11107'},{a:U(2025,7,9),b:U(2026,3,26),v:[17.5,17.5,0,0,'%0 → %10 *',0],k:'10041'},...R.slice(0,5).reverse().map(r=>({a:r.a,b:r.b,v:[r.n,r.d,0,0,'%0 → %10 *',0],k:r.k}))];
 const dt=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return p(x.getUTCDate())+'.'+p(x.getUTCMonth()+1)+'.'+x.getUTCFullYear()};
 const iso=t=>new Date(t).toISOString().slice(0,10),pd=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?Date.parse(v+'T00:00:00Z'):NaN;
 const nf=(v,n=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}),tl=v=>nf(v)+' TL',pc=v=>'%'+v.toLocaleString('tr-TR',{maximumFractionDigits:2});
@@ -191,44 +201,51 @@ function num(v,thou){v=String(v).trim().replace(/\s/g,'');if(!v)return NaN;if(v.
 const addY=(t,n)=>{const x=new Date(t);x.setUTCFullYear(x.getUTCFullYear()+n);return x.getTime()};
 const per=t=>R.find(r=>t>=r.a&&t<=r.b);
 // Dönüş: {o: oran ya da null (eksik bilgi), w: gerekçe, y: bu günden sonra satılırsa %0}
-function rate(g,b,s,tfv,b51){const r=per(b);if(!r)return null;const base=g==='D'?r.d:r.n,kk=r.k==='2006/10731'?'genel oran':r.k+' sayılı karar'+(r.k.includes(',')?'lar':'');
+function rate(g,b,s,tfv,b51){const r=per(b);if(!r)return null;
+  // Sermaye şirketi, SPK fonu ve benzer yabancı kurum: %0; para piyasası fonunda 05.09.2026'dan itibaren %10 (11734)
+  if(inv==='s'){if(!$('pp').checked)return{o:0,c:'5',w:'Sermaye şirketi, para piyasası dışındaki fon'};if(b>=PP0)return{o:10,c:'4',w:'Sermaye şirketi, para piyasası fonu, 05.09.2026 ve sonrası alış (11734 sayılı karar)'};if(s<PP0)return{o:0,c:'4',w:'Sermaye şirketi, para piyasası fonu, 05.09.2026 öncesi satış'};return{o:10,c:'4',tr:1,w:'Sermaye şirketi, para piyasası fonu: yalnızca 05.09.2026 sonrası kazanç (11734 sayılı karar)'}}const base=g==='D'?r.d:r.n,kk=r.k==='2006/10731'?'genel oran':r.k+' sayılı karar'+(r.k.includes(',')?'lar':'');
   if(g==='Y')return{o:0,c:'y',w:'Hisse senedi yoğun fon (2012/3141 sayılı karar)'};
   if(g==='YS'){if(b<YS0)return{o:0,c:'y',w:'Hisse senedi yoğun fon, 27.03.2026 öncesi alış'};if(!tfv)return{o:null,c:'y'};return tfv==='e'?{o:0,c:'y',w:'Hisse senedi yoğun fon, TEFAS\'ta işlem görüyor'}:{o:17.5,c:'y',w:'TEFAS\'ta işlem görmeyen hisse senedi yoğun serbest fon, 27.03.2026 ve sonrası alış (11107 sayılı karar)'}}
   if(g==='G'){const y=addY(b,2);return s>y?{o:0,c:'g',w:'İki yıldan uzun elde tutma (4454 sayılı karar)'}:{o:base,c:'n',w:'İki yıl dolmadan satış · '+kk,y}}
   if(b51){if(g==='D'&&needTf()&&!tfv)return{o:null,c:'d'};if(!(needTf()&&tfv==='h')){const y=addY(b,1);return s>y?{o:0,c:'b',w:'En az %51 BİST hissesi ve bir yıldan uzun elde tutma: stopaj kapsamı dışında'}:{o:base,c:g==='D'?'d':'n',w:'Bir yıl dolmadan satış · '+kk,y}}}
   return{o:base,c:g==='D'?'d':'n',w:'Alış '+(r.b===Infinity?dt(r.a)+' ve sonrası':r.a===R[0].a?'23.12.2020 öncesi':dt(r.a)+' – '+dt(r.b))+' · '+kk}}
 const needTf=()=>$('grp').value==='D'&&(!sel||/SERBEST/.test(sel[1]));
-function tax({g,b,s,p1,p2,q,km=0,fx=1,tfv='',b51=false}){const r=rate(g,b,s,tfv,b51);if(!r||r.o==null)return r;
-  const buy=p1*q*fx,sell=p2*q*fx,gain=sell-buy-km,base=Math.max(0,gain),t=Math.round(base*r.o)/100;return{...r,buy,sell,gain,t,net:sell-t-km,km}}
-function rates(b,c){const h=(r,k,v)=>`<td class="n${b>=r.a&&b<=r.b&&c===k?' hit':''}">${v}</td>`;
-  $('rates').innerHTML='<table><thead><tr><th>Alış tarihi</th><th class="n">Genel fonlar</th><th class="n">Değişken, karma, serbest,<br>eurobond, yabancı, döviz</th><th class="n">Hisse senedi yoğun</th><th style="text-align:right">Dayanak (karar no)</th></tr></thead><tbody>'+R.slice().reverse().map(r=>{const y=r.b===Infinity?'%0 *':'%0';return`<tr class="${b>=r.a&&b<=r.b?'on':''}"><td>${r.b===Infinity?dt(r.a)+' ve sonrası':r.a===R[0].a?'23.12.2020 öncesi':dt(r.a)+' – '+dt(r.b)}</td>${h(r,'n',pc(r.n))}${h(r,'d',pc(r.d))}${h(r,'y',y)}<td style="text-align:right">${r.k}</td></tr>`}).join('')+'</tbody></table><p class="note2">* TEFAS\'ta işlem görmeyen hisse senedi yoğun serbest fonlarda 27.03.2026 ve sonrası alışlar %17,5. Gayrimenkul ve girişim sermayesi fonları iki yıldan uzun tutulursa %0, daha kısa sürede genel fon oranı.</p>'}
+function tax({g,b,s,p1,p2,q,p0,km=0,fx=1,tfv='',b51=false}){const r=rate(g,b,s,tfv,b51);if(!r||r.o==null)return r;
+  const buy=p1*q*fx,sell=p2*q*fx,gain=sell-buy-km,base=Math.max(0,r.tr?Math.min((p2-p0)*q*fx,gain):gain),t=Math.round(base*r.o)/100;return{...r,buy,sell,gain,base,t,net:sell-t-km,km}}
+function rates(b,c){const ci={n:0,d:1,y:2,'4':4,'5':5,g:0,b:c}[c],ts=c==='y'&&$('grp').value==='YS'&&tf==='h';const col=ts?3:c==='y'&&$('grp').value==='YS'&&b>=YS0&&!tf?-1:ci;
+  const cell=(r,i)=>{const v=r.v[i],on=b>=r.a&&b<=r.b&&i===col;return`<td class="n${i===4?' sp':''}${on?' hit':''}">${typeof v==='number'?pc(v):v}</td>`};
+  $('rates').innerHTML='<table><thead><tr><th></th><th class="g" colspan="4">Gerçek kişi ve diğer kurumlar</th><th class="g sp" colspan="2">Sermaye şirketi, fon, yabancı kurumsal</th><th></th></tr><tr><th>Alış tarihi</th><th class="n">Genel fonlar</th><th class="n">Değişken, karma, serbest,<br>eurobond, yabancı, döviz</th><th class="n">Hisse senedi<br>yoğun</th><th class="n">Hisse yoğun serbest,<br>TEFAS dışı</th><th class="n sp">Para piyasası<br>fonu</th><th class="n">Diğer<br>fonlar</th><th style="text-align:right">Karar no</th></tr></thead><tbody>'+TB.map(r=>`<tr class="${b>=r.a&&b<=r.b?'on':''}"><td>${r.b===Infinity?dt(r.a)+' ve sonrası':r.a===R[0].a?'23.12.2020 öncesi':dt(r.a)+' – '+dt(r.b)}</td>${r.v.map((_,i)=>cell(r,i)).join('')}<td style="text-align:right">${r.k}</td></tr>`).join('')+'</tbody></table><p class="note2">* 4 Eylül 2026 akşamına kadarki kazanç %0, sonrası %10. Gayrimenkul ve girişim sermayesi fonları iki yıldan uzun tutulursa %0; daha kısa sürede gerçek kişi ve diğer kurumlarda genel fon oranı. Oranlar tam ve dar mükellefte aynıdır.</p>'}
 function msg(t){$('res').innerHTML='<span class="lb">Ödenecek vergi</span><div class="tax">—</div><p class="why">'+t+'</p>'}
 function render(){const g=$('grp').value,b=pd($('d1').value),s=pd($('d2').value),fxOn=cur!=='TL';
-  document.querySelectorAll('.cu').forEach(x=>x.textContent=cur);$('kurw').hidden=!fxOn;$('b51w').hidden=g==='Y'||g==='YS'||g==='G';
-  const b51=$('b51').checked&&!$('b51w').hidden;$('tfw').hidden=!((g==='YS'&&b>=YS0)||(b51&&needTf()));
+  document.querySelectorAll('.cu').forEach(x=>x.textContent=cur);$('kurw').hidden=!fxOn;$('b51w').hidden=inv==='s'||g==='Y'||g==='YS'||g==='G';$('ppw').hidden=inv!=='s';
+  const trs=inv==='s'&&$('pp').checked&&b<PP0&&s>=PP0;$('p0w').hidden=!trs;
+  $('invn').textContent={g:'',s:'Anonim, limited ve sermayesi paylara bölünmüş komandit şirketler, SPK fonları ve benzer yabancı kurumlar.',o:'Kooperatif, dernek, vakıf, iktisadi işletme, kamu kurumu gibi sermaye şirketi olmayanlar; oranlar gerçek kişiyle aynıdır.'}[inv];
+  $('mukn').textContent=inv==='g'?(muk==='t'?'Türkiye\'de yerleşik. Kesilen vergi nihaidir, beyanname verilmez.':'Türkiye\'de yerleşik değil. Kesilen vergi Türkiye\'de nihaidir, beyanname verilmez.'):muk==='d'?'Kanuni ve iş merkezi yurt dışında. Kazanç Türkiye\'deki bir işyerine bağlı değilse kesilen vergi nihaidir.':inv==='s'?'Kesilen vergi son vergi değildir: kazanç kurumlar vergisine girer, stopaj hesaplanan vergiden düşülür.':'Dernek ve vakıflarda kesilen vergi nihaidir; kurumlar vergisi mükelleflerinde kazanç beyan edilir, stopaj düşülür.';
+  const b51=$('b51').checked&&!$('b51w').hidden;$('tfw').hidden=inv==='s'||!((g==='YS'&&b>=YS0)||(b51&&needTf()));
   const pr=isFinite(b)?rate(g,b,isFinite(s)?s:b,tf,b51):null;rates(b,pr?pr.c:'');
   if(isFinite(b)&&b<R[0].a)return msg('2013 öncesi alışlar bu hesaba dahil değil.');
   if(isFinite(b)&&isFinite(s)&&s<b)return msg('Satış tarihi alış tarihinden önce olamaz.');
-  const p1=num($('p1').value),p2=num($('p2').value),q=num($('q').value,true),km=$('km').value.trim()?num($('km').value,true):0,fx=fxOn?num($('kur').value):1;
-  const miss=[];if(!isFinite(b))miss.push('alış tarihi');if(!isFinite(s))miss.push('satış tarihi');if(!(p1>0))miss.push('alış fiyatı');if(!(p2>0))miss.push('satış fiyatı');if(!(q>0))miss.push('adet');if(!(km>=0))miss.push('masraf');if(!(fx>0))miss.push('kur');
+  const p1=num($('p1').value),p2=num($('p2').value),q=num($('q').value,true),km=$('km').value.trim()?num($('km').value,true):0,fx=fxOn?num($('kur').value):1,p0=trs?num($('p0').value):null;
+  const miss=[];if(!isFinite(b))miss.push('alış tarihi');if(!isFinite(s))miss.push('satış tarihi');if(!(p1>0))miss.push('alış fiyatı');if(!(p2>0))miss.push('satış fiyatı');if(!(q>0))miss.push('adet');if(!(km>=0))miss.push('masraf');if(!(fx>0))miss.push('kur');if(trs&&!(p0>0))miss.push('4 Eylül 2026 fiyatı');
   if(pr&&pr.o==null)miss.push('fonun TEFAS\'ta işlem görüp görmediği');
   if(miss.length)return msg((pr&&pr.o!=null&&isFinite(s)?'Stopaj oranı <b>'+pc(pr.o)+'</b> · '+pr.w+'.<br>':'')+'Eksik: '+miss.join(', ')+'.');
-  const x=tax({g,b,s,p1,p2,q,km,fx,tfv:tf,b51}),loss=x.gain<=0,W=v=>Math.max(0,v/x.sell*100);
+  const x=tax({g,b,s,p1,p2,q,p0,km,fx,tfv:tf,b51}),loss=x.gain<=0,W=v=>Math.max(0,v/x.sell*100);
   let h=`<span class="lb">Ödenecek vergi</span><div class="tax">${tl(x.t)}</div><p class="why">${loss?'Kazanç olmadığı için vergi yok.':'Stopaj oranı <b>'+pc(x.o)+'</b> · '+x.w}</p>`;
   if(!loss)h+=`<div class="bar" role="img" aria-label="Satış tutarının dağılımı"><i class="k1" style="flex:${W(x.buy+x.km)}"></i><i class="k2" style="flex:${W(x.gain-x.t)}"></i>${x.t>0?`<i class="k3" style="flex:${W(x.t)}"></i>`:''}</div>`;
-  h+=`<table><tr><td>Satış tutarı</td><td>${tl(x.sell)}</td></tr><tr><td>${loss?'':'<i class="k1"></i>'}Alış tutarı${km?' ve masraf':''}</td><td>−${tl(x.buy+km)}</td></tr><tr><td>${loss?'Zarar':'Vergiye tabi kazanç'}</td><td>${loss?'−'+tl(Math.abs(x.gain)):tl(x.gain)}</td></tr>${loss?'':`<tr><td><i class="k3"></i>Vergi (${pc(x.o)})</td><td>${x.t>0?'−':''}${tl(x.t)}</td></tr><tr><td><i class="k2"></i>Vergi sonrası kazanç</td><td>${tl(x.gain-x.t)}</td></tr>`}<tr class="t"><td>Elinize geçen</td><td>${tl(x.net)}</td></tr></table>`;
-  if(!loss)h+=`<div class="fr"><span>Vergi =</span>${km?'<span>[</span>':''}<span>(${nfx(p2)} − ${nfx(p1)}) × ${nfx(q)}${fxOn?' × '+nfx(fx):''}</span>${km?'<span>− '+nf(km)+']</span>':''}<span>×</span><span class="q"><span>${nfx(x.o)}</span><span>100</span></span><span>= ${tl(x.t)}</span></div>`;
+  h+=`<table><tr><td>Satış tutarı</td><td>${tl(x.sell)}</td></tr><tr><td>${loss?'':'<i class="k1"></i>'}Alış tutarı${km?' ve masraf':''}</td><td>−${tl(x.buy+km)}</td></tr><tr><td>${loss?'Zarar':x.tr?'Toplam kazanç':'Vergiye tabi kazanç'}</td><td>${loss?'−'+tl(Math.abs(x.gain)):tl(x.gain)}</td></tr>${!loss&&x.tr?`<tr><td>Bunun 5 Eylül 2026 sonrası kısmı</td><td>${tl(x.base)}</td></tr>`:''}${loss?'':`<tr><td><i class="k3"></i>Vergi (${pc(x.o)})</td><td>${x.t>0?'−':''}${tl(x.t)}</td></tr><tr><td><i class="k2"></i>Vergi sonrası kazanç</td><td>${tl(x.gain-x.t)}</td></tr>`}<tr class="t"><td>Elinize geçen</td><td>${tl(x.net)}</td></tr></table>`;
+  if(!loss&&x.tr)h+=`<div class="fr"><span>Vergi = ${tl(x.base)}</span><span>×</span><span class="q"><span>${nfx(x.o)}</span><span>100</span></span><span>= ${tl(x.t)}</span></div>`;
+  if(!loss&&!x.tr)h+=`<div class="fr"><span>Vergi =</span>${km?'<span>[</span>':''}<span>(${nfx(p2)} − ${nfx(p1)}) × ${nfx(q)}${fxOn?' × '+nfx(fx):''}</span>${km?'<span>− '+nf(km)+']</span>':''}<span>×</span><span class="q"><span>${nfx(x.o)}</span><span>100</span></span><span>= ${tl(x.t)}</span></div>`;
   if(!loss&&x.y&&x.o>0)h+=`<p class="tip2"><b>${dt(x.y+DAY)}</b> ve sonrasında satarsanız oran %0 olur (${x.c==='n'&&g==='G'?'iki yıl':'bir yıl'} dolmuş sayılır).</p>`;
   $('res').innerHTML=h}
 // Fon seçici
 const N=t=>t.toLocaleUpperCase('tr-TR').replace(/İ/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C');let act=-1,hits=[];
-function find(t){t=N(t.trim());if(!t)return FN.slice(0,40);const w=t.split(/\s+/),r=[];for(const f of FN){const k=N(f[0]);let sc=k===t?0:k.startsWith(t)?1:w.every(x=>f[5].includes(x))?2:9;if(sc<9)r.push([sc,f])}return r.sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1])}
+function find(t){t=N(t.trim());if(!t)return FN.slice(0,40);const w=t.split(/\s+/),r=[];for(const f of FN){const k=N(f[0]);let sc=k===t?0:k.startsWith(t)?1:w.every(x=>f[f.length-1].includes(x))?2:9;if(sc<9)r.push([sc,f])}return r.sort((a,b)=>a[0]-b[0]).slice(0,40).map(x=>x[1])}
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function show(){hits=find(sel&&$('fon').value===lab(sel)?'':$('fon').value);act=-1;$('list').innerHTML=hits.length?hits.map((f,i)=>`<div class="opt" role="option" id="o${i}" data-i="${i}" aria-selected="false"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join(''):`<div class="opt no">${FN.length?'Fon bulunamadı; vergi grubunu aşağıdan elle seçebilirsiniz.':'Fon listesi yüklenemedi; vergi grubunu elle seçin.'}</div>`;$('list').classList.add('on');$('fon').setAttribute('aria-expanded','true')}
 function hide(){$('list').classList.remove('on');$('fon').setAttribute('aria-expanded','false');$('fon').removeAttribute('aria-activedescendant')}
 const lab=f=>f[0]+' · '+f[1];
 function setTf(v){tf=v;document.querySelectorAll('#tf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function choose(f){sel=f;$('fon').value=lab(f);$('grp').value=f[2];$('b51').checked=false;setTf('');setCur('TL');hide();render()}
+function choose(f){sel=f;$('fon').value=lab(f);$('grp').value=f[2];$('pp').checked=f.length>6?!!f[5]:/PARA PİYASASI/.test(f[1]);fillX();$('b51').checked=false;setTf('');setCur('TL');hide();render()}
 $('fon').addEventListener('focus',()=>{$('fon').select();show()});$('fon').addEventListener('input',()=>{sel=null;show()});
 $('fon').addEventListener('keydown',e=>{if(e.key==='Escape')return hide();if(e.key==='Enter'){e.preventDefault();if(hits.length)choose(hits[Math.max(0,act)]);return}if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();if(!hits.length)return;act=(act+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;document.querySelectorAll('#list .opt').forEach((o,i)=>{o.setAttribute('aria-selected',i===act);if(i===act&&o.scrollIntoView)o.scrollIntoView({block:'nearest'})});$('fon').setAttribute('aria-activedescendant','o'+act)});
 $('list').addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('[data-i]');if(o)choose(hits[+o.dataset.i])});$('fon').addEventListener('blur',hide);
@@ -238,8 +255,21 @@ async function autoKur(){if(cur==='TL')return;const t=pd($('d2').value),c=cur;if
 function setCur(c){if(c!==cur){$('kur').value='';lastAuto=''}cur=c;document.querySelectorAll('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));autoKur()}
 $('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setCur(b.dataset.c);render()}});
 $('tf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setTf(b.dataset.v);render()}});
-for(const id of ['p1','p2','q','km','kur'])$(id).addEventListener('input',render);
-for(const id of ['grp','d1','d2','b51'])$(id).addEventListener('change',()=>{render();if(id==='d2')autoKur()});
+for(const id of ['p0','p1','p2','q','km','kur'])$(id).addEventListener('input',render);
+for(const id of ['grp','d1','d2','b51','pp'])$(id).addEventListener('change',()=>{if(id==='d1'||id==='d2')fillX();render();if(id==='d2')autoKur()});
+for(const [id,f] of [['inv',v=>inv=v],['muk',v=>muk=v]])$(id).addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;f(x.dataset.v);$(id).querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));render()});
+// TEFAS'tan kullanıcının indirdiği tarihsel veri dosyası: başlık satırında Tarih ve Fiyat (varsa Fon Kodu) sütunları aranır
+let XP=null;
+function xdate(v){if(v instanceof Date)return U(v.getFullYear(),v.getMonth()+1,v.getDate());if(typeof v==='number'&&v>3e4&&v<8e4)return Math.round(v-25569)*DAY;v=String(v).trim();let m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(v);if(m)return U(+m[3],+m[2],+m[1]);return pd(v.slice(0,10))}
+function xparse(rows){let h=-1,c={};for(let i=0;i<Math.min(rows.length,30)&&h<0;i++){const t=(rows[i]||[]).map(x=>N(String(x??'').trim())),f=re=>t.findIndex(x=>re.test(x));const d=f(/^TARIH/),p=f(/^(BIRIM PAY |FON )?(FIYAT|DEGERI?)/);if(d>=0&&p>=0){h=i;c={d,p,k:f(/^(FON )?KOD/)}}}
+  if(h<0)return null;const o={};let n=0;for(const r of rows.slice(h+1)){const d=xdate(r[c.d]??''),p=typeof r[c.p]==='number'?r[c.p]:num(r[c.p]??'');if(!isFinite(d)||!(p>0))continue;const k=c.k>=0?N(String(r[c.k]??'').trim()):'';(o[k]=o[k]||new Map()).set(d,p);n++}return n?{o,n}:null}
+function xget(t){if(!XP||!isFinite(t))return null;const ks=Object.keys(XP.o),k=sel?N(sel[0]):'';const m=XP.o[k]||(ks.length===1&&(ks[0]===''||!sel)?XP.o[ks[0]]:null);if(!m)return null;for(let i=0;i<=7;i++)if(m.has(t-i*DAY))return[t-i*DAY,m.get(t-i*DAY)];return null}
+function fillX(){if(!XP)return;const out=[];for(const [id,t,n] of [['p1',pd($('d1').value),'alış'],['p2',pd($('d2').value),'satış'],['p0',U(2026,9,4),'']]){const r=xget(t);if(r){$(id).value=r[1].toLocaleString('tr-TR',{maximumFractionDigits:8,useGrouping:false});if(n)out.push(n+' '+dt(r[0]))}else if(n&&isFinite(t)){$(id).value='';out.push(n+' günü dosyada yok')}}
+  const ks=Object.keys(XP.o);$('xln').textContent=XP.n.toLocaleString('tr-TR')+' günlük fiyat okundu. '+(sel&&!XP.o[N(sel[0])]&&ks[0]!==''?'Dosyadaki fon ('+ks.slice(0,3).join(', ')+') seçili fondan farklı.':out.length?'Yazılan fiyatlar: '+out.join(', ')+'.':'Tarihleri seçince fiyatlar yazılır.')}
+const xlib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+$('xl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('xln').textContent='Dosya okunuyor…';let rows=null;try{if(/\.csv$/i.test(f.name)){const t=await f.text(),q=(t.split('\n')[0].match(/;/g)||[]).length?';':/\t/.test(t)?'\t':',';rows=t.split(/\r?\n/).map(l=>(q===','?l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]:l.split(q)).map(x=>x.replace(/,$/,q===','?'':',').replace(/^"|"$/g,'')))}else{await xlib();const w=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,raw:true})}}catch(x){}
+  e.target.value='';const r=rows&&xparse(rows);if(!r){XP=null;$('xln').textContent='Dosyada Tarih ve Fiyat sütunları bulunamadı. Fiyatları elle yazabilirsiniz.';return}
+  XP=r;const ks=Object.keys(r.o);if(!sel&&ks.length===1&&ks[0]){const g=FN.find(z=>N(z[0])===ks[0]);if(g)choose(g)}fillX();render()});
 function setFunds(j){FN=(j.f||[]).map(f=>[...f,N(f[0]+' '+f[1])]);$('ld').textContent=j.d?' ('+j.d.split('-').reverse().join('.')+', '+FN.length.toLocaleString('tr-TR')+' fon)':''}
 {const n=new Date();$('d2').value=iso(U(n.getFullYear(),n.getMonth()+1,n.getDate()))}
 /*LOADER-START*/
