@@ -105,6 +105,13 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 .hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:12.5px}.hb .bar{height:10px;background:var(--fx);border-radius:2px}.hb .n{text-align:right;font-variant-numeric:tabular-nums}.hb .h{color:var(--mut);font-size:11.5px}
+/* Seçili kalem: tarih bölümünün altında, grafiğin sağ üstünde; yeri hep ayrılı, seçimde düzen kaymaz */
+.ctl{position:relative}.lgr{display:flex;align-items:center;gap:12px;min-height:34px}.lgr .legend{flex:1 1 auto;margin:4px 0}
+.pk{display:flex;align-items:baseline;gap:8px;max-width:72%;font-size:13px}.pk[hidden]{display:none}.pk .nm{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .v{font-size:19px;font-weight:800;font-stretch:112%;white-space:nowrap}.pk .v.up{color:var(--up)}.pk .v.dn{color:var(--red)}
+.pk .x{font:500 17px/1 Archivo,sans-serif;border:0;background:none;color:var(--mut);cursor:pointer;padding:6px;margin:-6px}
+.it{all:unset;box-sizing:border-box;cursor:pointer}.it:focus-visible{outline:2px solid var(--red);outline-offset:2px}.it:hover{text-decoration:underline;text-underline-offset:3px}
+.lit{display:flex;gap:6px;align-items:baseline;font-size:12.5px;width:100%;padding:2px 4px;border-radius:3px}.lit.on{background:var(--soft);font-weight:700}
+.hb [data-i]{cursor:pointer}.hb .on:has(>.bar){display:flex;align-items:center}.hb .on{align-self:stretch;background:var(--soft);box-shadow:0 0 0 4px var(--soft);font-weight:700}
 .tiles .big{font-size:clamp(26px,3.2vw,36px)}.tiles .big .an{font-size:15px;font-weight:600;font-stretch:100%;margin-left:12px;white-space:nowrap}
 </style>
 </head>
@@ -123,14 +130,14 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   </div>
 </header>
 <section class="band" style="padding-top:8px">
-  <div class="ctrl">
+  <div class="ctl" id="ctl"><div class="ctrl">
     <label>Başlangıç<input type="date" id="from" min="2014-03-07"></label>
     <label>Bitiş<input type="date" id="to" min="2014-03-07"></label>
     <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
       <button data-y="w">1W</button><button data-y="w2">2W</button><button data-y="m">1M</button><button data-y="q">3M</button><button data-y="h">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend" id="legend"></div>
+  <div class="lgr"><div class="legend" id="legend"></div><div class="pk" id="pk" aria-live="polite" hidden></div></div></div>
   <div class="chartwrap"><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="Kartlı işlemler haftalık grafiği"></svg><div class="tip" id="tip"></div></div><aside class="pie" id="pie" aria-live="polite"><h3>Sektörler</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
@@ -364,7 +371,7 @@ const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionD
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let msr='adet',vw='duz',range={from:null,to:null},preset='ytd',view=[],sel=null,selOff=true;
+let msr='adet',vw='duz',range={from:null,to:null},preset='ytd',view=[],sel=null,selOff=true,pick=null,pvw='duz'; // pick: listede tıklanan kalem (yalnızca tutar ve ortalama), pvw: seçimden önceki görünüm
 const UNIT={adet:'milyon işlem',tutar:'milyar TL',ort:'TL / işlem'};
 const SUB={adet:'Banka kartı ve kredi kartıyla yapılan işlem adedi · haftalık toplam',tutar:'Banka kartı ve kredi kartıyla yapılan harcama tutarı · haftalık toplam · nominal',ort:'Ortalama işlem tutarı = harcama tutarı ÷ işlem adedi · haftalık'};
 // Ölçü: adet (işlem) · tutar (bin TL) · ortalama işlem tutarı (TL) = tutar × 1000 ÷ adet
@@ -373,18 +380,23 @@ const fmt=v=>v==null||!isFinite(v)?'—':msr==='ort'?nf.format(v):nf.format(v/1e
 const pct=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+'%'+nf1.format(Math.abs(v));
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
-function rows(){const out=[];const A=data[code('a',1)],T=data[code('t',1)];for(const d of [...A.keys()].sort((x,y)=>x-y)){if(d>today.getTime()||!T.has(d))continue;out.push({d,a:A.get(d),t:T.get(d)})}
-  const byD=new Map(out.map(r=>[r.d,r]));
-  for(let i=0;i<out.length;i++){const r=out[i];r.v=val(r.a,r.t);
+function rows(i=1){const out=[];const A=data[code('a',1)],T=data[code('t',1)],Ai=data[code('a',i)],Ti=data[code('t',i)];for(const d of [...A.keys()].sort((x,y)=>x-y)){if(d>today.getTime()||!T.has(d))continue;out.push({d,a:Ai.get(d)??null,t:Ti.get(d)??null})}
+  const byD=new Map(out.map(r=>[r.d,r]));const V=r=>r.a==null||r.t==null?null:val(r.a,r.t);
+  for(let k=0;k<out.length;k++){const r=out[k];r.v=V(r);
     // Yıllık değişim % = (X_t ÷ X_{t−52 hafta} − 1) × 100
-    const p=byD.get(r.d-364*864e5);r.y=p?((r.v/val(p.a,p.t))-1)*100:null;
+    const p=byD.get(r.d-364*864e5);r.p=p?V(p):null;r.y=r.v!=null&&r.p?((r.v/r.p)-1)*100:null;
     // 4 haftalık hareketli ortalama (son 4 hafta, eksik varsa boş)
-    r.ma=i>=3?(out[i].v+out[i-1].v+out[i-2].v+out[i-3].v)/4:null}
+    const q=k>=3?[0,1,2,3].map(j=>out[k-j].v):[null];r.ma=q.includes(null)?null:(q[0]+q[1]+q[2]+q[3])/4}
   return out}
+const NM=i=>i===50?'İnternet alışverişi':(SEC.find(x=>x[0]===i)||[0,'Toplam'])[1];
+function vwBtns(){for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x.dataset.v===vw))}
+// Listede bir kaleme tıklama: grafik o kalemin yıllık değişimine geçer; aynı kaleme ikinci tıklama (ya da ×) toplama ve önceki görünüme döner
+function setPick(i){if(i===pick)i=null;if(i!=null&&pick==null){pvw=vw;vw='yoy'}else if(i==null&&pick!=null)vw=pvw;pick=i;vwBtns();tip.style.display='none';render();
+  if(pick!=null&&$('ctl').getBoundingClientRect().bottom<40)$('ctl').scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function render(){const all=rows();$('sub').textContent=SUB[msr]+' · '+UNIT[msr];
-  $('legend').innerHTML=vw==='duz'?`<span><i style="background:var(--fx)"></i>Haftalık</span><span><i style="background:#d08c2e;height:3px;vertical-align:4px"></i>4 haftalık hareketli ortalama</span>`:`<span><i style="background:#c2185b;height:3px;vertical-align:4px"></i>Yıllık değişim % (geçen yılın aynı haftasına göre)</span>`;
+  $('legend').innerHTML=vw==='duz'?`<span><i style="background:var(--fx)"></i>Haftalık</span><span><i style="background:#d08c2e;height:3px;vertical-align:4px"></i>4 haftalık hareketli ortalama</span>`:`<span><i style="background:#c2185b;height:3px;vertical-align:4px"></i>${pick!=null?'Yıllık değişim %':'Yıllık değişim % (geçen yılın aynı haftasına göre)'}</span>`;
   if(!all.length){$('k1').textContent='—';$('k2').textContent='—';svg.innerHTML='';return}
-  const L=all[all.length-1];$('t1b').textContent='Son hafta ('+UNIT[msr]+')';$('k1').textContent=fmt(L.v);$('d1').textContent=df.format(new Date(L.d))+' haftası';
+  const L=all[all.length-1];const TP=pick!=null?'Toplam · ':'';$('t1b').textContent=(TP?TP+'son hafta (':'Son hafta (')+UNIT[msr]+')';$('k1').textContent=fmt(L.v);$('d1').textContent=df.format(new Date(L.d))+' haftası';
   if(vw==='duz'){const P=all.length>1?all[all.length-2]:null;
     // Önceki haftaya göre % = (X_t ÷ X_{t−1} − 1) × 100 · yıllıklandırılmış (basit) = haftalık % × 52
     const w=P&&P.v?((L.v/P.v)-1)*100:null,an=w==null?null:w*52,c=w>0?'up':w<0?'dn':'';
@@ -392,8 +404,8 @@ function render(){const all=rows();$('sub').textContent=SUB[msr]+' · '+UNIT[msr
     const p2=v=>v==null||!isFinite(v)?'—':(v>0?'+':v<0?'−':'')+'%'+nf.format(Math.abs(v));
     // haftalık değişim iki ondalık (tutar ile ortalama ayırt edilsin); eksi ise yıllıklandırılmaz
     $('k2').innerHTML=p2(w)+(an==null||!(w>0)?'':`<span class="an">yıllıklandırılmış ${pct(an)}</span>`);$('d2').textContent=P?df.format(new Date(P.d))+' haftasına göre':''}
-  else{$('t2b').textContent='Geçen yılın aynı haftasına göre';$('k2').textContent=pct(L.y);$('k2').className='big '+(L.y>0?'up':L.y<0?'dn':'');$('d2').textContent=df.format(new Date(L.d-364*864e5))+' haftasına göre'}
-  const [from,to]=wkSnap(range.from??MIN,range.to??L.d);view=all.filter(r=>r.d>=from&&r.d<=to);draw();renderPanel();
+  else{$('t2b').textContent=TP?TP+'geçen yılın aynı haftasına göre':'Geçen yılın aynı haftasına göre';$('k2').textContent=pct(L.y);$('k2').className='big '+(L.y>0?'up':L.y<0?'dn':'');$('d2').textContent=df.format(new Date(L.d-364*864e5))+' haftasına göre'}
+  const [from,to]=wkSnap(range.from??MIN,range.to??L.d);view=(pick!=null?rows(pick):all).filter(r=>r.d>=from&&r.d<=to);draw();renderPanel();
   $('rng').textContent=view.length?`Grafik ve sektörler: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} haftaları · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!v.length){svg.innerHTML='';return}
@@ -418,7 +430,7 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   s=s.replace('id="hov"','id="hov"');svg.innerHTML=s+'<circle id="hd" r="4" fill="#c2185b" visibility="hidden"/>';const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),hd=svg.querySelector('#hd');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(v.length-1,Math.floor((p-m.l)/w*n)))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');if(!Y0&&b.y!=null){hd.setAttribute('cx',bx);hd.setAttribute('cy',Y(b.y));hd.setAttribute('visibility','visible')}else hd.setAttribute('visibility','hidden');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))} haftası</b><br>${msr==='adet'?'İşlem adedi':msr==='tutar'?'Harcama tutarı':'Ortalama işlem tutarı'}: <b>${fmt(b.v)}</b> ${UNIT[msr]}<br>4 haftalık ortalama: ${fmt(b.ma)}<br>Yıllık değişim: ${pct(b.y)}<br><span style="color:var(--mut)">Tıklayın: o haftanın sektörleri</span>`;
+    tip.innerHTML=pick!=null?`<b>${df.format(new Date(b.d))} haftası</b><br>${NM(pick)}: <b>${fmt(b.v)}</b> ${UNIT[msr]}<br>Geçen yılın aynı haftası: ${fmt(b.p)}<br>Yıllık değişim: <b>${pct(b.y)}</b>`:`<b>${df.format(new Date(b.d))} haftası</b><br>${msr==='adet'?'İşlem adedi':msr==='tutar'?'Harcama tutarı':'Ortalama işlem tutarı'}: <b>${fmt(b.v)}</b> ${UNIT[msr]}<br>4 haftalık ortalama: ${fmt(b.ma)}<br>Yıllık değişim: ${pct(b.y)}<br><span style="color:var(--mut)">Tıklayın: o haftanın sektörleri</span>`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');hd.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=v[near(e)];if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPanel();draw()})}
@@ -429,30 +441,36 @@ function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)
 // Halkaya tıklayınca ayrıntı tablosu açılır/kapanır (aynı gruplama). Ortalama işlem tutarında pay olmadığından halka yok, tüm sektörler sıralı liste.
 const DPAL=['#1d3f72','#d08c2e','#2f8f83','#8e5ba8','#c4483e','#6b8e23','#5f88a8','#b59a7a','#7a4f2b','#3e7cb1','#a35d8f','#4d6b3a','#b8bcc4'];const GREY=DPAL[DPAL.length-1];let det=false;
 function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Sektörler</h3><div class="dt">Veri yok.</div>';return}
-  const ds=!selOff&&sel!=null?[sel]:view.map(r=>r.d);const pds=ds.map(d=>d-364*864e5);
-  const raw=i=>({a:agg(i,ds,'a'),t:agg(i,ds,'t'),pa:agg(i,pds,'a'),pt:agg(i,pds,'t')});
-  const fin=(nm,r)=>{const v=r.a==null||r.t==null?null:val(r.a,r.t),p=r.pa==null||r.pt==null?null:val(r.pa,r.pt);return {nm,v,y:v!=null&&p?(v/p-1)*100:null,r}};
+  const ds=!selOff&&sel!=null?[sel]:view.map(r=>r.d);
+  // Yıllık % yalnızca bir yıl önceki aynı haftası da bulunan haftalardan (ca, ct ↔ pa, pt); değer (a, t) tüm haftalardan
+  const raw=i=>{const A=data[code('a',i)],T=data[code('t',i)],r={i,a:agg(i,ds,'a'),t:agg(i,ds,'t'),ca:0,ct:0,pa:0,pt:0};for(const d of ds){const q=[A.get(d),T.get(d),A.get(d-364*864e5),T.get(d-364*864e5)];if(q.some(x=>x==null))continue;r.ca+=q[0];r.ct+=q[1];r.pa+=q[2];r.pt+=q[3]}return r};
+  const fin=(nm,r)=>{const v=r.a==null||r.t==null?null:val(r.a,r.t),p=val(r.pa,r.pt);return {nm,i:r.i,v,y:v!=null&&p?(val(r.ca,r.ct)/p-1)*100:null,r}};
   const tot=fin('Toplam',raw(1)),items=SEC.map(([i,nm])=>fin(nm,raw(i))).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v),net=fin('İnternet',raw(50));
   const head=`<h3>${!selOff&&sel!=null?'Tıklanan hafta · sektörler':'Seçili aralık · sektörler'}</h3><div class="dt">${!selOff&&sel!=null?df.format(new Date(sel))+' haftası':df.format(new Date(view[0].d))+' – '+df.format(new Date(view[view.length-1].d))} · ${UNIT[msr]}</div>`;
-  const yc=y=>`<div class="n ${y>0?'up':y<0?'dn':''}">${pct(y)}</div>`;
+  const can=msr!=='adet',on=x=>can&&x.i===pick?' on':'',di=x=>can?` data-i="${x.i}"`:'';
+  const nm=x=>can?`<div class="${on(x)}"${di(x)}><button class="it" aria-pressed="${x.i===pick}">${x.nm}</button></div>`:`<div>${x.nm}</div>`;
+  const yc=x=>`<div class="n ${x.y>0?'up':x.y<0?'dn':''}${on(x)}"${di(x)}>${pct(x.y)}</div>`;
+  const pk=$('pk');pk.hidden=pick==null;if(pick!=null){const q=fin(NM(pick),raw(pick));pk.title=q.nm+' · '+(sel!=null&&!selOff?df.format(new Date(sel))+' haftası':'seçili dönem')+' · geçen yılın aynı dönemine göre';
+    pk.innerHTML=`<span class="nm">${q.nm}</span><span class="v ${q.y>0?'up':q.y<0?'dn':''}">${pct(q.y)}</span><button class="x" aria-label="Toplama dön" title="Toplama dön">×</button>`;pk.querySelector('.x').onclick=()=>setPick(pick)}
+  // Liste yeniden çizilince klavye odağı aynı kalemde kalsın
+  const wire=()=>{if(can)for(const e of el.querySelectorAll('[data-i]'))e.addEventListener('click',()=>{const k=e.dataset.i;if(k==='o'){det=!det;renderPanel()}else setPick(+k);const f=el.querySelector(`[data-i="${k}"]`);if(f)(f.matches('button')?f:f.querySelector('button'))?.focus({preventScroll:true})})};
   const totRow=`<div style="border-top:1px solid var(--line);padding-top:4px"><b>Toplam</b></div><div style="border-top:1px solid var(--line)"></div><div class="n" style="border-top:1px solid var(--line);padding-top:4px"><b>${fmt(tot.v)}</b></div><div class="n ${tot.y>0?'up':tot.y<0?'dn':''}" style="border-top:1px solid var(--line);padding-top:4px"><b>${pct(tot.y)}</b></div>`;
-  const netRow=`<div class="h">Bilgi için: internet alışverişi</div><div></div><div class="n h">${fmt(net.v)}${msr==='ort'||!tot.v||net.v==null?'':' · %'+nf1.format(net.v/tot.v*100)}</div><div class="n h">${pct(net.y)}</div>`;
-  const hint1=selOff?'Bir haftaya tıklayarak o haftanın sektörlerini görebilirsiniz.':'Aralığa dönmek için aynı haftaya tekrar tıklayın.';
+  const netRow=`<div class="h${on(net)}"${di(net)}><button class="it">Bilgi için: internet alışverişi</button></div><div></div><div class="n h">${fmt(net.v)}${msr==='ort'||!tot.v||net.v==null?'':' · %'+nf1.format(net.v/tot.v*100)}</div><div class="n h">${pct(net.y)}</div>`;
   if(msr==='ort'||!tot.v){const mx=Math.max(...items.map(x=>x.v));
-    el.innerHTML=head+`<div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">Ortalama</div><div class="h n">Yıllık</div>${items.map(x=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%"></div></div><div class="n">${fmt(x.v)}</div>${yc(x.y)}`).join('')}${totRow}${netRow}</div>`;return}
+    el.innerHTML=head+`<div class="hb" style="margin-top:8px"><div class="h">Sektör</div><div></div><div class="h n">Ortalama</div><div class="h n">Yıllık</div>${items.map(x=>`${nm(x)}<div class="${on(x)}"${di(x)}><div class="bar" style="width:${Math.max(1,x.v/mx*100)}%"></div></div><div class="n${on(x)}"${di(x)}>${fmt(x.v)}</div>${yc(x)}`).join('')}${totRow}${netRow}</div>`;wire();return}
   // %75 kuralı: büyükten küçüğe birikimli pay %75'e ulaşana kadar (o sektör dahil) ayrı; kalanlar tek grupta (değer ve geçen yıl değeri toplanarak)
   let cum=0,cut=0;for(const x of items){if(cum>=.75*tot.v||cut>=DPAL.length-1)break;cum+=x.v;cut++}
   const big=items.slice(0,cut),small=items.slice(cut);
-  const parts=[...big];if(small.length){const r={a:0,t:0,pa:0,pt:0};let okp=true;for(const x of small){r.a+=x.r.a;r.t+=x.r.t;if(x.r.pa==null||x.r.pt==null)okp=false;else{r.pa+=x.r.pa;r.pt+=x.r.pt}}if(!okp){r.pa=null;r.pt=null}parts.push({...fin(`Diğer sektörler (${small.length})`,r),grp:true})}
+  const parts=[...big];if(small.length){const r={i:'o',a:0,t:0,ca:0,ct:0,pa:0,pt:0};for(const x of small)for(const k of ['a','t','ca','ct','pa','pt'])r[k]+=x.r[k];parts.push({...fin(`Diğer sektörler (${small.length})`,r),grp:true})}
   const R=78,ri=46,c=82;let g='',ang=0;parts.forEach((x,k)=>{const col=x.grp?GREY:DPAL[k];const a1=ang+x.v/tot.v*2*Math.PI;if(x.v>0)g+=`<path d="${arc(c,c,R,ri,ang,Math.min(a1,ang+2*Math.PI-1e-6))}" fill="${col}"/>`;ang=a1});
-  const lg=parts.map((x,k)=>`<div style="display:flex;gap:6px;align-items:baseline;font-size:12.5px"><span style="flex:none;width:10px;height:10px;background:${x.grp?GREY:DPAL[k]};display:inline-block"></span><span style="flex:1">${x.nm}</span><b>%${nf1.format(x.v/tot.v*100)}</b></div>`).join('');
+  const lg=parts.map((x,k)=>`<${can?'button':'div'} class="${can?'it ':''}lit${on(x)}"${di(x)}><span style="flex:none;width:10px;height:10px;background:${x.grp?GREY:DPAL[k]};display:inline-block"></span><span style="flex:1">${x.nm}</span><b>%${nf1.format(x.v/tot.v*100)}</b></${can?'button':'div'}>`).join('');
   const mx=Math.max(...parts.map(x=>x.v));
   // Tıklanınca yalnızca halkada ayrı yazmayan kalemler (Diğer sektörler içeriği) açılır
   const mxs=small.length?Math.max(...small.map(x=>x.v)):1;
-  const tbl=det&&small.length?`<div class="hb" style="margin-top:4px"><div class="h">Diğer sektörler</div><div></div><div class="h n">Değer · pay</div><div class="h n">Yıllık</div>${small.map(x=>`<div>${x.nm}</div><div><div class="bar" style="width:${Math.max(1,x.v/mxs*100)}%;background:${GREY}"></div></div><div class="n">${fmt(x.v)} <span class="h">%${nf1.format(x.v/tot.v*100)}</span></div>${yc(x.y)}`).join('')}</div>`:'';
-  el.innerHTML=head+`<div id="dn" role="button" tabindex="0" aria-expanded="${det}" title="Ayrıntılar için tıklayın" style="display:flex;gap:14px;align-items:center;margin:8px 0 10px;cursor:pointer"><svg viewBox="0 0 164 164" width="150" height="150" role="img" aria-label="Sektör payları">${g}<text x="${c}" y="${c-2}" text-anchor="middle" font-size="11" fill="${css('--mut')}">Toplam</text><text x="${c}" y="${c+15}" text-anchor="middle" font-size="15" font-weight="700" fill="${css('--ink')}">${fmt(tot.v)}</text></svg><div style="flex:1;display:grid;gap:4px">${lg}</div></div>
-  <div style="font-size:12px;color:var(--mut);margin:-2px 0 6px">Bilgi için: internet alışverişi ${fmt(net.v)}${net.v!=null?' · toplamın %'+nf1.format(net.v/tot.v*100)+'ı':''} · yıllık ${pct(net.y)}</div>${small.length?`<div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${det?'▾ Gizlemek için halkaya tıklayın':'▸ Diğer sektörlerin içeriği için halkaya tıklayın'}</div>`:''}${tbl}`;
-  const dn=$('dn');const tg=()=>{det=!det;renderPanel()};dn.addEventListener('click',tg);dn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
+  const tbl=det&&small.length?`<div class="hb" style="margin-top:4px"><div class="h">Diğer sektörler</div><div></div><div class="h n">Değer · pay</div><div class="h n">Yıllık</div>${small.map(x=>`${nm(x)}<div class="${on(x)}"${di(x)}><div class="bar" style="width:${Math.max(1,x.v/mxs*100)}%;background:${GREY}"></div></div><div class="n${on(x)}"${di(x)}>${fmt(x.v)} <span class="h">%${nf1.format(x.v/tot.v*100)}</span></div>${yc(x)}`).join('')}</div>`:'';
+  el.innerHTML=head+`<div style="display:flex;gap:14px;align-items:center;margin:8px 0 10px"><div id="dn" role="button" tabindex="0" aria-expanded="${det}" title="Ayrıntılar için tıklayın" style="cursor:pointer;flex:none"><svg viewBox="0 0 164 164" width="150" height="150" role="img" aria-label="Sektör payları">${g}<text x="${c}" y="${c-2}" text-anchor="middle" font-size="11" fill="${css('--mut')}">Toplam</text><text x="${c}" y="${c+15}" text-anchor="middle" font-size="15" font-weight="700" fill="${css('--ink')}">${fmt(tot.v)}</text></svg></div><div style="flex:1;display:grid;gap:2px">${lg}</div></div>
+  <div style="font-size:12px;color:var(--mut);margin:-2px 0 6px">${can?`<button class="it"${di(net)}>Bilgi için: internet alışverişi</button>`:'Bilgi için: internet alışverişi'} ${fmt(net.v)}${net.v!=null?' · toplamın %'+nf1.format(net.v/tot.v*100)+'ı':''} · yıllık ${pct(net.y)}</div>${small.length?`<div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">${det?'▾ Gizlemek için halkaya tıklayın':'▸ Diğer sektörlerin içeriği için halkaya tıklayın'}</div>`:''}${tbl}`;
+  const dn=$('dn');const tg=()=>{det=!det;renderPanel()};dn.addEventListener('click',tg);dn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});wire()}
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
@@ -462,8 +480,8 @@ function setPreset(y){preset=y;for(const b of document.querySelectorAll('#preset
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
-for(const b of document.querySelectorAll('#msr button'))b.addEventListener('click',()=>{msr=b.dataset.m;for(const x of document.querySelectorAll('#msr button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';render()});
-for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';render()});
+for(const b of document.querySelectorAll('#msr button'))b.addEventListener('click',()=>{msr=b.dataset.m;if(msr==='adet'&&pick!=null){pick=null;vw=pvw;vwBtns()}for(const x of document.querySelectorAll('#msr button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';render()});
+for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;if(vw==='duz')pick=null;vwBtns();tip.style.display='none';render()});
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
 // Haftalık seriler Mart 2014'ten (tek istekte ~660 gözlem); 54 seri.
 const SERVER='TCMB MCP',TOOL='get_series_data';const pending=new Set();let first=true;
