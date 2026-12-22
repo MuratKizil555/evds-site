@@ -37,6 +37,7 @@
     { id: 'tarim', title: 'Tarım', href: '../tarim/' },
     { id: 'traktor', title: 'Traktör', href: '../traktor/', sub: true },
     { id: 'hanehalki', title: 'Hanehalkı', href: '../hanehalki/' },
+    { id: 'fon', title: 'Fon', href: '../fon/' },
   ];
   const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
   const here = location.pathname.split('/').filter(Boolean);
