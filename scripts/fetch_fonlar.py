@@ -33,8 +33,12 @@ def fx(name):
     return "EUR" if re.search(r"AVRO|EURO\b", n) else "USD"
 
 
+def ppf(name, umb):
+    return 1 if "PARA PİYASASI" in (name + " | " + (umb or "")).upper() else 0
+
+
 def main():
-    if os.path.exists(OUT) and dt.date.today().weekday() != 0 and "--force" not in sys.argv:
+    if os.path.exists(OUT) and dt.date.today().weekday() != 0 and "--force" not in sys.argv and len(json.load(open(OUT, encoding="utf-8"))["f"][0]) >= 6:
         print("KAP fon listesi: bugün yenilenmiyor (Pazartesi)"); return
     rows = {}
     for typ in TYPES:
@@ -48,7 +52,7 @@ def main():
             name = re.sub(r"\s+", " ", name[1:-1].replace("\\u0026", "&")).strip()
             if not code or ft != typ:
                 continue
-            rows[code] = [code, name, group(name, umb, typ), typ, fx(name)]; n += 1
+            rows[code] = [code, name, group(name, umb, typ), typ, fx(name), ppf(name, umb)]; n += 1
         print(f"KAP {typ}: {n} kayıt")
         if n == 0:
             print(f"KAP {typ}: ayrıştırılamadı, örnek: {s[:200]!r}")
