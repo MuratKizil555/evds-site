@@ -346,6 +346,9 @@ def main():
         tot = kart[pre + "1"]; d = max(tot)
         s_ = sum(kart[f"{pre}{i}"].get(d, 0) for i in KART_IDS if i not in (1, 50))
         print(f"kart {pre}: {len(tot)} hafta, son {d}, toplam {tot[d]:.0f}, sektörler toplamı {s_:.0f}, fark %{(tot[d] - s_) / tot[d] * 100:.3f}")
+    # TÜFE genel endeksi (TÜİK, 2025=100, aylık): kart sayfasında "Gruplara göre" reel yıllık değişim için (22.12.2026)
+    kart["TP.TUKFIY2025.GENEL"] = series("TP.TUKFIY2025.GENEL", dt.date(2013, 1, 1), today, chunk_years=40)
+    print(f"kart TÜFE: {len(kart['TP.TUKFIY2025.GENEL'])} ay")
     with open(OUT_KART, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kart.items()}}, f, separators=(",", ":"))
 
