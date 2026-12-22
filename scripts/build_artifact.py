@@ -74,6 +74,10 @@ for page, (loader_file, _) in PAGES.items():
             # BDDK haftalık tüketici kredileri / kart / takipteki alacaklar (fetch_bddk.py ya da tarayıcıdan çekilen seed) gömülür
             bp = os.path.join(ROOT, "data", "bddkborc.json")
             loader = loader.replace("/*BORC-JSON*/null", open(bp if os.path.exists(bp) else os.path.join(ROOT, "seed", "bddk_borc.json"), encoding="utf-8").read())
+        if "/*KREDI-JSON*/" in loader:
+            # Kredi › Taşıt / Konut: banka grupları (BDDK) ve tasarruf finansman toplamı (FKB) gömülür
+            loader = loader.replace("/*KREDI-JSON*/null", open(os.path.join(ROOT, "seed", "bddk_kredi.json"), encoding="utf-8").read())
+            loader = loader.replace("/*FKB-JSON*/null", open(os.path.join(ROOT, "seed", "fkb_tasarruf.json"), encoding="utf-8").read())
         if "/*URDL-JSON*/" in loader:
             # TCMB haftalık uluslararası rezervler tablosu (fetch_urdl.py) gömülür; yoksa seed
             up = os.path.join(ROOT, "data", "urdl.json")
