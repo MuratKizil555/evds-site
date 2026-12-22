@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import os
 import sys
+import urllib.request
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "data")
 # giriş anahtarı: (dosya, serinin dosyadaki adı, kaç günlük geçmiş)
@@ -22,6 +23,30 @@ SRC = {
     "mf": ("faizmevduat", "TP.TRY.MT02", W), "kf": ("faizmevduat", "TP.KTF10", W), "kt": ("kart", "TP.KKHARTUT.KT1", W),
     "cpi": ("konutfiyat", "tufe", M), "ca": ("odemeler", "c", M), "ks": ("konut", "k1a", M),
 }
+
+
+LIVE = "https://muratkizil555.github.io/evds-site/data/giris.json"
+SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "seed", "giris_gel.json")
+MONTHLY = {"en": "cpi", "ca": "ca", "ks": "ks", "hz": "nd"}  # Giriş satırı -> seri
+
+
+def arrivals(out):
+    """Aylık verinin geldiği gün: son ay önceki yayındakinden yeniyse bugün (TR), değilse eski kayıt aynen kalır."""
+    prev = json.load(open(SEED, encoding="utf-8"))
+    try:
+        live = json.loads(urllib.request.urlopen(LIVE, timeout=60).read()).get("gel") or {}
+        for k, v in live.items():
+            if v[0] >= prev.get(k, [""])[0]:
+                prev[k] = v
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI giriş: yayındaki geliş kaydı okunamadı ({e}); seed kullanıldı")
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date().isoformat()
+    gel = {}
+    for k, s in MONTHLY.items():
+        last = out[s][-1][0] if out.get(s) else None
+        p = prev.get(k)
+        gel[k] = [last, today] if last and (not p or last > p[0]) else (p or [last or "", None])
+    return gel
 
 
 def main():
@@ -55,8 +80,9 @@ def main():
     if h.get("d"):
         out["nd"] = [[d + "-01", v] for d, v in zip(h["d"], h["v"]["nd"]) if v is not None][-36:]
     u = get("urdl")
-    j = {"updated": max(upd) if upd else "", "series": out, "urdl": {"w": {d: {"k": v["k"]} for d, v in u.get("w", {}).items() if v.get("k") is not None}}}
+    j = {"updated": max(upd) if upd else "", "gel": arrivals(out), "series": out, "urdl": {"w": {d: {"k": v["k"]} for d, v in u.get("w", {}).items() if v.get("k") is not None}}}
     json.dump(j, open(os.path.join(DATA, "giris.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print("giriş, aylık verilerin geldiği gün:", j["gel"])
     print("giriş: " + ", ".join(f"{k} {v[-1][0]}" for k, v in out.items() if v))
 
 

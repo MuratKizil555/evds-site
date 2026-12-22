@@ -92,3 +92,21 @@ if os.path.exists(src):
         print(f"SEED {dst}: {len(new['d'])} hafta, son {new['d'][-1]}")
 else:
     print(f"SEED {dst}: {src} yok, atlandı")
+
+
+# Giriş: aylık verilerin geldiği gün (build_giris.py kaydı) ve HMB nakit gerçekleşmeleri yayındaki siteden alınır
+import urllib.request as _u
+_S = "https://muratkizil555.github.io/evds-site/data/"
+try:
+    gel = json.loads(_u.urlopen(_S + "giris.json", timeout=60).read()).get("gel")
+    if gel and set(gel) == {"en", "ca", "ks", "hz"}:
+        with open("seed/giris_gel.json", "w", encoding="utf-8") as f:
+            f.write(json.dumps(gel, separators=(",", ":")) + "\n")
+        print("SEED seed/giris_gel.json:", gel)
+    b = _u.urlopen(_S + "hmb_nakit.json", timeout=60).read()
+    new, old = json.loads(b), json.load(open("seed/hmb_nakit.json", encoding="utf-8"))
+    if new["d"][-1] > old["d"][-1] and set(old["v"]) <= set(new["v"]):
+        open("seed/hmb_nakit.json", "wb").write(b)
+        print("SEED seed/hmb_nakit.json: son", new["d"][-1])
+except Exception as e:
+    print(f"SEED giriş/HMB: yayındaki siteden okunamadı ({e}), atlandı")

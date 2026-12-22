@@ -12,7 +12,7 @@ function load(p){let H=null,n=0;for(const s of strs(p))for(const line of s.split
 const back=(y,m)=>{const d=new Date(today);return iso(Date.UTC(d.getUTCFullYear()-y,d.getUTCMonth()-m,1))};
 const REQ=[[['A02','A10','usd','swA','swS','px','N','R'],back(0,7)],[['wa','wz','wb','wt','tot','m7','m8','yp','yd','mf','kf','kt'],back(1,1)],[['rk','cpi','ca','ks'],back(3,2)]].map(([g,s])=>({q:g.map(k=>NS[k]).join('-'),s,ok:false,busy:false,tried:false,err:null,off:null}));
 const WHY={needs_reauth:'TCMB bağlantınızın oturumu dolmuş; Claude ayarlarındaki Bağlantılar bölümünden yeniden bağlanın.',server_not_connected:'TCMB bağlantısı hesabınızda bulunamadı; Claude ayarlarındaki Bağlantılar bölümünden ekleyin.',selection_required:'Aynı adla birden fazla TCMB bağlantısı var; kullanılacak olanı seçin.',not_in_manifest:'Bu sayfanın TCMB bağlantısını kullanmasına izin verilmemiş.',approval_required:'TCMB bağlantısını kullanmak için onayınız gerekiyor.',blocked_by_policy:'TCMB bağlantısı kuruluş ayarlarınızca engellenmiş.',server_unavailable:'EVDS şu an yanıt vermiyor.',tool_error:'EVDS isteğe hata döndürdü.',bos:'EVDS boş yanıt döndürdü.'};
-function done(){if(REQ.some(r=>r.ok))render(!REQ.some(r=>r.busy||r.err));
+function done(){if(!REQ.some(r=>r.busy))render();
   if(REQ.some(r=>r.busy)){status('EVDS\'ten yükleniyor… '+REQ.filter(r=>r.ok).length+'/'+REQ.length);return}
   const bad=REQ.filter(r=>r.err);
   if(!bad.length){status('Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));return}
@@ -24,8 +24,8 @@ function ask(r){if(r.off)r.off();r.off=null;r.busy=true;r.err=null;
   r.off=mcp.watchTool(SERVER,TOOL,{series_code:r.q,start_date:r.s,end_date:iso(today),full_data:true},ev=>{
     if(ev.type==='data'){if(load(ev.result&&ev.result.payload)){r.ok=true;r.busy=false;r.err=null;done()}else fail(r,'bos',true)}
     else if(ev.type==='error'){const e=ev.error||{};fail(r,e.code||'bilinmiyor',e.retryable===true,e.retryAfterMs)}})}
-loadURW(/*URDL-JSON*/null);
+loadURW(/*URDL-JSON*/null);GEL=/*GEL-JSON*/null||{};
 {const H=/*HMB-JSON*/null;if(H)H.d.forEach((m,i)=>{const v=H.v.nd[i];if(v!=null)data.nd.set(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1,1),v)})}
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){}
-  if(!mcp){render(false);status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
+  if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   for(const r of REQ)r.busy=true;status('EVDS\'ten yükleniyor…');for(const r of REQ)ask(r)})();

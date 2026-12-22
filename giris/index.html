@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* Giriş (kullanıcı isteği 22.12.2026): panonun özeti. Kart yığını değil, tarife tablosu gibi okunan tek liste;
-   satırlar verinin geliş sıklığına göre üç grupta (iş günü, hafta, ay); her satır kendi sayfasına gider. */
+/* Giriş (kullanıcı isteği 22.12.2026): panonun özeti, tarife tablosu gibi tek liste; her satır kendi sayfasına gider.
+   Yalnızca verisi en son güncelleme gününde gelen göstergeler görünür; o gün verisi gelmeyen satır ve boş grup gizlenir. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,syste
 .band{padding:clamp(22px,4vw,48px) max(4vw,16px);max-width:1240px}
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;font-stretch:112%}
 .sub{color:var(--mut);margin:0;font-size:15px}
-.new{margin:14px 0 0;font-size:15px}.new b{font-weight:700}
+.r[hidden],.grp[hidden]{display:none}
 .up{color:var(--up)}.dn{color:var(--red)}
 .grp{margin-top:30px}
 .hd,.r{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1.15fr) 170px 128px;column-gap:20px;align-items:center}
@@ -41,7 +41,6 @@ a.r:hover .n small{display:inline-block;width:100%}
 .c{font-size:15px;font-weight:600;white-space:nowrap}.c small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 .r svg{display:block;width:170px;height:34px}
 .d{font-size:14px;white-space:nowrap}.d small{display:block;font-size:13px;color:var(--mut)}
-.d .y{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;border-radius:3px;padding:0 6px;margin-right:6px}
 .foot{font-size:13px;color:var(--mut);margin-top:22px}.foot p{margin:0 0 4px}.status.err{color:var(--red)}
 @media(max-width:1080px){.hd,.r{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) 110px 112px;column-gap:14px}.r svg{width:110px}.v{font-size:20px}}
 @media(max-width:720px){.hd{display:block}.hv,.hc,.hs,.hdt{display:none}
@@ -54,27 +53,26 @@ a.r:hover .n small{display:inline-block;width:100%}
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><main class="main"><div class="band">
 <h1>Giriş</h1>
 <p class="sub" id="sub"></p>
-<p class="new" id="new" hidden></p>
-<section class="grp" aria-labelledby="h-g"><div class="hd"><h2 id="h-g">Her iş günü</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 60 iş günü</span><span class="hdt">Veri tarihi</span></div>
-<a class="r" id="r-usd" href="../kur/"><span class="n">USD/TRY<small>TCMB döviz alış</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-nrx" href="../kaynak/"><span class="n">Net rezerv, swap hariç<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-fx" href="../doviz-tahmin/"><span class="n">TCMB döviz alım-satımı<small>günlük tahmin, milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-nf" href="../likidite/"><span class="n">Net fonlama<small>TCMB’nin bankalara verdiği net TL, milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-ao" href="../likidite/"><span class="n">Fonlama maliyeti<small>TCMB ağırlıklı ortalama, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<section class="grp" hidden aria-labelledby="h-g"><div class="hd"><h2 id="h-g">Her iş günü</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 60 iş günü</span><span class="hdt">Veri tarihi</span></div>
+<a class="r" id="r-usd" hidden href="../kur/"><span class="n">USD/TRY<small>TCMB döviz alış</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-nrx" hidden href="../kaynak/"><span class="n">Net rezerv, swap hariç<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-fx" hidden href="../doviz-tahmin/"><span class="n">TCMB döviz alım-satımı<small>günlük tahmin, milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-nf" hidden href="../likidite/"><span class="n">Net fonlama<small>TCMB’nin bankalara verdiği net TL, milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-ao" hidden href="../likidite/"><span class="n">Fonlama maliyeti<small>TCMB ağırlıklı ortalama, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 </section>
-<section class="grp" aria-labelledby="h-h"><div class="hd"><h2 id="h-h">Her hafta</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 1 yıl</span><span class="hdt">Veri tarihi</span></div>
-<a class="r" id="r-br" href="../rezerv/"><span class="n">Brüt rezerv<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-yb" href="../menkul/"><span class="n">Yabancıların net alımı<small>hisse senedi + DİBS, milyon $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-yp" href="../yurtici-mevduat/"><span class="n">Yurt içi yerleşiklerin döviz mevduatı<small>milyar $, değişim parite etkisi hariç</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-mf" href="../faiz-mevduat/"><span class="n">Mevduat faizi<small>TL, 3 aya kadar vadeli, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-kf" href="../faiz-mevduat/"><span class="n">İhtiyaç kredisi faizi<small>TL, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-kh" href="../kart/"><span class="n">Kart harcaması<small>haftalık tutar, milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<section class="grp" hidden aria-labelledby="h-h"><div class="hd"><h2 id="h-h">Her hafta</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 1 yıl</span><span class="hdt">Veri tarihi</span></div>
+<a class="r" id="r-br" hidden href="../rezerv/"><span class="n">Brüt rezerv<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-yb" hidden href="../menkul/"><span class="n">Yabancıların net alımı<small>hisse senedi + DİBS, milyon $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-yp" hidden href="../yurtici-mevduat/"><span class="n">Yurt içi yerleşiklerin döviz mevduatı<small>milyar $, değişim parite etkisi hariç</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-mf" hidden href="../faiz-mevduat/"><span class="n">Mevduat faizi<small>TL, 3 aya kadar vadeli, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-kf" hidden href="../faiz-mevduat/"><span class="n">İhtiyaç kredisi faizi<small>TL, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-kh" hidden href="../kart/"><span class="n">Kart harcaması<small>haftalık tutar, milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 </section>
-<section class="grp" aria-labelledby="h-a"><div class="hd"><h2 id="h-a">Her ay</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 2 yıl</span><span class="hdt">Veri tarihi</span></div>
-<div class="r" id="r-en"><span class="n">Yıllık enflasyon<small>TÜFE, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></div>
-<a class="r" id="r-ca" href="../odemeler-dengesi/"><span class="n">Cari işlemler dengesi<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-ks" href="../konut/"><span class="n">Konut satışı<small>adet, mevsim ve takvim etkisinden arındırılmış</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-hz" href="../hmb/"><span class="n">Hazine nakit dengesi<small>milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<section class="grp" hidden aria-labelledby="h-a"><div class="hd"><h2 id="h-a">Her ay</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 2 yıl</span><span class="hdt">Veri tarihi</span></div>
+<div class="r" id="r-en" hidden><span class="n">Yıllık enflasyon<small>TÜFE, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></div>
+<a class="r" id="r-ca" hidden href="../odemeler-dengesi/"><span class="n">Cari işlemler dengesi<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-ks" hidden href="../konut/"><span class="n">Konut satışı<small>adet, mevsim ve takvim etkisinden arındırılmış</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-hz" hidden href="../hmb/"><span class="n">Hazine nakit dengesi<small>milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 </section>
 <div class="foot"><p>Kaynak: EVDS, TCMB, LBMA, HMB</p><p class="status" id="status"></p></div>
 </div></main></div>
@@ -98,7 +96,7 @@ const num=(v,k)=>(v<0?'−':'')+F[k].format(Math.abs(v));
 const sgn=(v,k)=>{const s=F[k].format(Math.abs(v)),z=!/[1-9]/.test(s);return (z?'':v>0?'+':'−')+s};
 const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),iso=t=>new Date(t).toISOString().slice(0,10);
 const dfd=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}),dfm=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
-$('sub').textContent=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long',timeZone:'UTC'}).format(new Date(today));
+const dfl=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long',timeZone:'UTC'});
 const S=k=>[...data[k].entries()].filter(x=>x[0]<=today).sort((a,b)=>a[0]-b[0]);
 const scale=(k,m)=>S(k).map(([d,v])=>[d,v*m]);
 function at(arr,t){let lo=0,hi=arr.length-1,a=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=t){a=arr[m];lo=m+1}else hi=m-1}return a}
@@ -122,29 +120,39 @@ function spark(v,flow){const W=170,H=34,p=3,y=v.map(x=>x[1]);let a=Math.min(...y
   const X=i=>p+i/(v.length-1||1)*(W-2*p),Y=z=>p+(b-z)/(b-a)*(H-2*p);
   if(flow){const w=Math.max(1,(W-2*p)/v.length*.7);return v.map((x,i)=>{const c=p+(i+.5)/v.length*(W-2*p),y0=Y(Math.max(0,x[1])),y1=Y(Math.min(0,x[1]));return `<rect x="${(c-w/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(.8,y1-y0).toFixed(1)}" fill="var(${x[1]>=0?'--up':'--red'})" opacity="${i===v.length-1?1:.5}"/>`}).join('')}
   return `<path d="M${v.map((x,i)=>X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${X(v.length-1)}" cy="${Y(y[y.length-1])}" r="2.8" fill="var(--ink)"/>`}
-// "Yeni": bu tarayıcıda önceki girişten sonra gelen veri; işaret o gün boyunca kalır
-const SK='evds.giris.gorulen';let seen={};try{seen=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
-function render(save){const fresh=[],T=iso(today);
-  for(const id in IT){const c=IT[id],el=$('r-'+id),q=f=>el.querySelector(`[data-f=${f}]`);let v=[];try{v=c.s()}catch(e){}
-    if(!v.length)continue;const L=v[v.length-1],P=v[v.length-2],fl=c.t==='f',ck=c.ck??c.k;
+// Verinin geldiği gün (01–22.12.2026 veri çekim kayıtlarıyla doğrulandı):
+//  bilanço kalemleri (net rezerv, döviz tahmini) veri gününden sonraki iş günü 14:30; net fonlama ve fonlama maliyeti aynı gün;
+//  haftalıkların hepsi Cuma'dan sonraki Perşembe (tatilse sonraki iş günü); aylıklar veri akışının ilk gördüğü gün (GEL, build_giris.py).
+//  GEL'den daha yeni bir ay geldiyse (artifact) bu tarayıcıda ilk görüldüğü gün. USD/TRY her iş günü yenilendiğinden son günü belirlemez, ona eşlik eder.
+let GEL={};const SK='evds.giris.gorulen';let seen={};try{seen=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+function bdays(){return [...new Set([...data.usd.keys(),...data.N.keys()])].filter(d=>d<=today).sort((a,b)=>a-b)}
+function arrival(id,d,B){const next=t=>B.find(x=>x>=t)??today,prev=t=>B.filter(x=>x<=t).pop()??0,g=IT[id].g;
+  if(id==='nrx'||id==='fx')return next(d+D);if(g==='d')return d;if(g==='w')return next(d+6*D);
+  const k=GEL[id],m=iso(d);if(!k||k[0]>m)return 0;if(k[0]===m)return k[1]?prev(Date.parse(k[1]+'T00:00:00Z')):0;
+  if(!seen[id]||seen[id][0]!==m){seen[id]=[m,iso(today)];try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}}
+  return prev(Date.parse(seen[id][1]+'T00:00:00Z'))}
+function render(){const B=bdays(),V={},A={};
+  for(const id in IT){let v=[];try{v=IT[id].s()}catch(e){}if(v.length){V[id]=v;A[id]=arrival(id,v[v.length-1][0],B)}}
+  const T=B.length?Math.max(0,...Object.keys(A).filter(i=>i!=='usd').map(i=>A[i]).filter(x=>x<=today)):0;
+  for(const id in IT){const c=IT[id],el=$('r-'+id),q=f=>el.querySelector(`[data-f=${f}]`),v=V[id];
+    el.hidden=!T||!v||(id==='usd'?A[id]<T:A[id]!==T);if(el.hidden)continue;
+    const L=v[v.length-1],P=v[v.length-2],fl=c.t==='f',ck=c.ck??c.k;
     q('v').textContent=fl?sgn(L[1],c.k):num(L[1],c.k);q('v').className='v'+(fl?(L[1]>0?' up':L[1]<0?' dn':''):'');
     let t='',x=null;if(P){const df=c.ch?c.ch(L[0]):L[1]-P[1];
       if(fl)t=`<small>önceki ${{d:'gün',w:'hafta',m:'ay'}[c.g]} ${sgn(P[1],c.k)}</small>`;
       else if(df!=null){x=df;t=c.t==='p'?sgn((L[1]/P[1]-1)*100,2).replace(/^([+−]?)/,'$1%'):c.t==='o'?sgn(df,ck)+' puan':sgn(df,ck);if(!/[1-9]/.test(t)){t='<small>değişmedi</small>';x=0}}}
     q('c').innerHTML=t;q('c').className='c'+(x>0?' up':x<0?' dn':'');
     const s=q('s');s.setAttribute('viewBox','0 0 170 34');s.setAttribute('preserveAspectRatio','none');s.innerHTML=spark(v.slice(-LEN[c.g]),fl);
-    let o=seen[id];if(save&&(!o||o[0]<iso(L[0]))){o=seen[id]=[iso(L[0]),o?T:null]}
-    const nw=o&&o[1]===T;if(nw)fresh.push(el.querySelector('.n').firstChild.textContent);
     const n=Math.round((today-L[0])/D);
-    q('d').innerHTML=(nw?'<span class="y">yeni</span>':'')+(c.g==='m'?dfm.format(new Date(L[0])):`${dfd.format(new Date(L[0]))}<small>${n<=0?'bugün':n===1?'dün':n+' gün önce'}</small>`)}
-  if(save)try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}
-  $('new').hidden=!fresh.length;if(fresh.length)$('new').innerHTML='<b>Bugün yeni gelen:</b> '+fresh.join(', ')}
+    q('d').innerHTML=c.g==='m'?dfm.format(new Date(L[0])):`${dfd.format(new Date(L[0]))}<small>${n<=0?'bugün':n===1?'dün':n+' gün önce'}</small>`}
+  for(const g of document.querySelectorAll('.grp'))g.hidden=!g.querySelector('.r:not([hidden])');
+  $('sub').textContent=T?dfl.format(new Date(T))+' günü güncellenen veriler':''}
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 (async()=>{status('Veriler yükleniyor…');
   try{const r=await fetch('../data/giris.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
     for(const k in j.series)if(data[k])for(const [d,v] of j.series[k])data[k].set(Date.parse(d+'T00:00:00Z'),v);
-    loadURW(j.urdl);render(true);
+    loadURW(j.urdl);GEL=j.gel||{};render();
     status('Veriler hafta içi her gün otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
   }catch(e){status('Veri dosyası okunamadı ('+String(e.message||e)+').',true)}})();
 /*LOADER-END*/

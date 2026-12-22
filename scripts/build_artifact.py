@@ -79,6 +79,9 @@ for page, (loader_file, _) in PAGES.items():
             # Kredi › Taşıt / Konut: banka grupları (BDDK) ve tasarruf finansman toplamı (FKB) gömülür
             loader = loader.replace("/*KREDI-JSON*/null", open(os.path.join(ROOT, "seed", "bddk_kredi.json"), encoding="utf-8").read())
             loader = loader.replace("/*FKB-JSON*/null", open(os.path.join(ROOT, "seed", "fkb_tasarruf.json"), encoding="utf-8").read())
+        if "/*GEL-JSON*/" in loader:
+            # Giriş: aylık verilerin geldiği gün (build_giris.py kaydı, seed.yml her sabah siteden alır)
+            loader = loader.replace("/*GEL-JSON*/null", open(os.path.join(ROOT, "seed", "giris_gel.json"), encoding="utf-8").read().strip())
         if "/*URDL-JSON*/" in loader:
             # TCMB haftalık uluslararası rezervler tablosu (fetch_urdl.py) gömülür; yoksa seed
             up = os.path.join(ROOT, "data", "urdl.json")
