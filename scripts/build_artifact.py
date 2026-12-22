@@ -22,7 +22,7 @@ PAGES = {
     "tarim": ("artifact_loader_tarim.js", "https://claude.ai/artifact/ResfqLn1oTrRPkDKLiLY2Q"),  # yer tutucu (16.12.2026)
     "traktor": (None, "https://claude.ai/artifact/K4QzFhchhT5YuvGVokoht9"),  # yer tutucu (16.12.2026)
     "hanehalki": ("artifact_loader_hanehalki.js", "https://claude.ai/artifact/9n7cydJrHKs1XiMVhKEHdt"),  # 21.12.2026
-    "fon": (None, "https://claude.ai/artifact/WtkmAcxhPJhWwJrVf8rc34"),  # yer tutucu (22.12.2026)
+    "fon": ("artifact_loader_fon.js", "https://claude.ai/artifact/WtkmAcxhPJhWwJrVf8rc34"),  # Vergi hesaplayıcısı (22.12.2026)
     "serbest-mevduat": ("artifact_loader_serbestmevduat.js", "https://claude.ai/artifact/Xv15uzhXrg3ju1sMHHeGiK"),  # yer tutucu (14.12.2026)
     "hmb": ("artifact_loader_hmb.js", "https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk"),  # yer tutucu (11.12.2026)
     "para": ("artifact_loader_para.js", "https://claude.ai/artifact/UNor6s3kvhHtnWdBFoa2sL"),  # yer tutucu (14.12.2026)
@@ -68,6 +68,8 @@ for page, (loader_file, _) in PAGES.items():
                 bd = _j.dumps({"updated": "", "m": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_aylik.json"))),
                                "w": _j.load(open(os.path.join(ROOT, "seed", "bddkswap_haftalik.json")))}, separators=(",", ":"))
             loader = loader.replace("/*BDDK-JSON*/null", bd)
+        if "/*KAP-JSON*/" in loader:
+            loader = loader.replace("/*KAP-JSON*/{}", open(os.path.join(ROOT, "seed", "kap_fonlar.json"), encoding="utf-8").read())
         if "/*BORC-JSON*/" in loader:
             # BDDK haftalık tüketici kredileri / kart / takipteki alacaklar (fetch_bddk.py ya da tarayıcıdan çekilen seed) gömülür
             bp = os.path.join(ROOT, "data", "bddkborc.json")
