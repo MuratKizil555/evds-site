@@ -1,5 +1,6 @@
-"""KAP'taki resmi aylık Portföy Dağılım Raporlarından fon büyüklüğü ve nakit giriş/çıkışı.
-Kaynak: kap.org.tr fon sayfasındaki "yıl bazında haberler" dosyası (zip). Birinci aşama: biçimi tanı."""
+"""KAP'taki "Fon Gider Bilgileri" bildirimlerinden dönem ortalama fon büyüklüğü (yıl başından kümülatif; TL).
+Kapalı (TEFAS dışı/özel) fonların aylık portföy raporu KAP'ta açık değil; bu ortalama resmi sağlama için kullanılır.
+Elle çalışır: Actions › KAP fon raporları. Kaynak: fon sayfasındaki yıl bazında haberler dosyası (zip)."""
 import html, io, re, sys, time, zipfile, urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0 (evds-site; aylik fon raporu)", "Accept-Language": "tr"}

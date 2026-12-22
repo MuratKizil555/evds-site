@@ -2,12 +2,9 @@ name: KAP fon raporları (yabancı fon izi)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["scripts/fetch_fonrapor.py", ".github/workflows/fonrapor.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: seed
