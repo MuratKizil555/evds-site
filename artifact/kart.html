@@ -406,7 +406,7 @@ function setPick(i){if(i===pick)i=null;if(i!=null&&pick==null){pvw=vw;vw='yoy'}e
   if(pick!=null&&$('ctl').getBoundingClientRect().bottom<40)$('ctl').scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 // ---- Gruplara göre (yalnızca Harcama tutarı; kullanıcı isteği 22.12.2026) ----
 // Zorunlu = çekirdek zaruri + sabit ödemeler; ihtiyari = dayanıklı mal ve yatırım + hizmet ve eğlence. Hizmet sektörleri (11) ve Diğer (49) gruplara girmez.
-const GR=[{id:'z',nm:'Zorunlu',cl:'--fx',sub:[['Çekirdek zaruri',[16,5,4,19,22]],['Sabit ödemeler',[25,21,7]]]},{id:'i',nm:'İhtiyari',cl:'--gi',sub:[['Dayanıklı mal ve yatırım',[23,8,3,17,15,18]],['Hizmet ve eğlence',[24,9,20,12,10,2,13,14,6]]]}];
+const GR=[{id:'z',nm:'Zorunlu',cl:'--fx',sub:[['Çekirdek zaruri',[16,5,4,19,22]],['Sabit ödemeler',[25,21,7]],['Giyim',[9]]]},{id:'i',nm:'İhtiyari',cl:'--gi',sub:[['Dayanıklı mal ve yatırım',[23,8,3,17,15,18]],['Hizmet ve eğlence',[24,20,12,10,2,13,14,6]]]}];
 for(const g of GR)g.ids=g.sub.flatMap(x=>x[1]);const GI=[1,...GR.flatMap(g=>g.ids)];
 let grp=false,rn='r',gsel=null,gv=[],gopen=new Set(),gsv=null;
 const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}),mn=d=>mf.format(new Date(d));
