@@ -103,11 +103,12 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .pct{font-size:18px;font-weight:600;margin-top:2px}.big.dn{color:var(--red)}.big.up{color:var(--up)}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
+@media(max-width:560px){.pk .hw{display:none}}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 .hb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:12.5px}.hb .bar{height:10px;background:var(--fx);border-radius:2px}.hb .n{text-align:right;font-variant-numeric:tabular-nums}.hb .h{color:var(--mut);font-size:11.5px}
 /* Seçili kalem: tarih bölümünün altında, grafiğin sağ üstünde; yeri hep ayrılı, seçimde düzen kaymaz */
 .ctl{position:relative}.lgr{display:flex;align-items:center;gap:12px;min-height:34px}.lgr .legend{flex:1 1 auto;margin:4px 0}
-.pk{display:flex;align-items:baseline;gap:8px;max-width:72%;font-size:13px}.pk[hidden]{display:none}.pk .nm{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .v{font-size:19px;font-weight:800;font-stretch:112%;white-space:nowrap}.pk .v.up{color:var(--up)}.pk .v.dn{color:var(--red)}
+.pk{display:flex;align-items:baseline;gap:8px;max-width:72%;font-size:13px}.pk[hidden]{display:none}.pk .wk{color:var(--mut);white-space:nowrap}.pk .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk .v{font-size:19px;font-weight:800;font-stretch:112%;white-space:nowrap}.pk .v.up{color:var(--up)}.pk .v.dn{color:var(--red)}
 .pk .x{font:500 17px/1 Archivo,sans-serif;border:0;background:none;color:var(--mut);cursor:pointer;padding:6px;margin:-6px}
 .it{all:unset;box-sizing:border-box;cursor:pointer}.it:focus-visible{outline:2px solid var(--red);outline-offset:2px}.it:hover{text-decoration:underline;text-underline-offset:3px}
 .lit{display:flex;gap:6px;align-items:baseline;font-size:12.5px;width:100%;padding:2px 4px;border-radius:3px}.lit.on{background:var(--soft);font-weight:700}
@@ -177,6 +178,7 @@ function rows(i=1){const out=[];const A=data[code('a',1)],T=data[code('t',1)],Ai
     // 4 haftalık hareketli ortalama (son 4 hafta, eksik varsa boş)
     const q=k>=3?[0,1,2,3].map(j=>out[k-j].v):[null];r.ma=q.includes(null)?null:(q[0]+q[1]+q[2]+q[3])/4}
   return out}
+const pkWeek=()=>!selOff&&sel!=null?view.find(r=>r.d===sel)||null:[...view].reverse().find(r=>r.y!=null)||null;
 const NM=i=>i===50?'İnternet alışverişi':(SEC.find(x=>x[0]===i)||[0,'Toplam'])[1];
 function vwBtns(){for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x.dataset.v===vw))}
 // Listede bir kaleme tıklama: grafik o kalemin yıllık değişimine geçer; aynı kaleme ikinci tıklama (ya da ×) toplama ve önceki görünüme döner
@@ -215,6 +217,7 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
     s+=`<path d="${a}" fill="${LC}" fill-opacity=".12"/><path d="${p}" fill="none" stroke="${LC}" stroke-width="2.2" stroke-linejoin="round"/>`}
   if(Y0){let p='',on=false;v.forEach((r,i)=>{if(r.ma==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(r.ma).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="#d08c2e" stroke-width="2"/>`}
   const si=selOff?-1:v.findIndex(r=>r.d===sel);if(si>=0){const y=Y0?v[si].v:v[si].y;if(y!=null){if(Y0){const y1=Y(Math.max(0,y)),y2=Y(Math.min(0,y));s+=`<rect x="${X(si)-bw/2-2}" y="${y1-2}" width="${bw+4}" height="${y2-y1+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}else s+=`<line x1="${X(si)}" x2="${X(si)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="4 3"/><circle cx="${X(si)}" cy="${Y(y)}" r="4.5" fill="#c2185b" stroke="#fff" stroke-width="1.5"/>`}}
+  if(pick!=null&&si<0){const q=pkWeek(),k=q?v.indexOf(q):-1;if(k>=0)s+=`<circle cx="${X(k)}" cy="${Y(q.y)}" r="4.5" fill="#c2185b" stroke="#fff" stroke-width="1.5"/>`}
   s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/><line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   s=s.replace('id="hov"','id="hov"');svg.innerHTML=s+'<circle id="hd" r="4" fill="#c2185b" visibility="hidden"/>';const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),hd=svg.querySelector('#hd');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(v.length-1,Math.floor((p-m.l)/w*n)))};
@@ -239,8 +242,10 @@ function renderPanel(){const el=$('pie');if(!view.length){el.innerHTML='<h3>Sekt
   const can=msr!=='adet',on=x=>can&&x.i===pick?' on':'',di=x=>can?` data-i="${x.i}"`:'';
   const nm=x=>can?`<div class="${on(x)}"${di(x)}><button class="it" aria-pressed="${x.i===pick}">${x.nm}</button></div>`:`<div>${x.nm}</div>`;
   const yc=x=>`<div class="n ${x.y>0?'up':x.y<0?'dn':''}${on(x)}"${di(x)}>${pct(x.y)}</div>`;
-  const pk=$('pk');pk.hidden=pick==null;if(pick!=null){const q=fin(NM(pick),raw(pick));pk.title=q.nm+' · '+(sel!=null&&!selOff?df.format(new Date(sel))+' haftası':'seçili dönem')+' · geçen yılın aynı dönemine göre';
-    pk.innerHTML=`<span class="nm">${q.nm}</span><span class="v ${q.y>0?'up':q.y<0?'dn':''}">${pct(q.y)}</span><button class="x" aria-label="Toplama dön" title="Toplama dön">×</button>`;pk.querySelector('.x').onclick=()=>setPick(pick)}
+  const pk=$('pk');pk.hidden=pick==null;if(pick!=null){
+    // Grafikteki değerin aynısı: tıklanan hafta, yoksa grafiğin son haftası (o haftanın geçen yılın aynı haftasına göre değişimi)
+    const q=pkWeek();pk.title=NM(pick)+' · '+(q?df.format(new Date(q.d))+' haftası · geçen yılın aynı haftasına göre':'veri yok');
+    pk.innerHTML=`<span class="nm">${NM(pick)}</span><span class="wk">${q?df.format(new Date(q.d))+'<span class="hw"> haftası</span>':''}</span><span class="v ${q&&q.y>0?'up':q&&q.y<0?'dn':''}">${pct(q?q.y:null)}</span><button class="x" aria-label="Toplama dön" title="Toplama dön">×</button>`;pk.querySelector('.x').onclick=()=>setPick(pick)}
   // Liste yeniden çizilince klavye odağı aynı kalemde kalsın
   const wire=()=>{if(can)for(const e of el.querySelectorAll('[data-i]'))e.addEventListener('click',()=>{const k=e.dataset.i;if(k==='o'){det=!det;renderPanel()}else setPick(+k);const f=el.querySelector(`[data-i="${k}"]`);if(f)(f.matches('button')?f:f.querySelector('button'))?.focus({preventScroll:true})})};
   const totRow=`<div style="border-top:1px solid var(--line);padding-top:4px"><b>Toplam</b></div><div style="border-top:1px solid var(--line)"></div><div class="n" style="border-top:1px solid var(--line);padding-top:4px"><b>${fmt(tot.v)}</b></div><div class="n ${tot.y>0?'up':tot.y<0?'dn':''}" style="border-top:1px solid var(--line);padding-top:4px"><b>${pct(tot.y)}</b></div>`;
