@@ -628,5 +628,19 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"UYARI hanehalkı verisi yazılamadı: {e}")
 
+    # Kredi › Taşıt / Konut (kredi/, 22.12.2026): kredileri kimin verdiği. Aylık banka kredileri (mevduat, katılım, kalkınma ve yatırım) + haftalık banka ve finansman şirketi toplamları, bin TL.
+    # Sayfa aylık banka toplamı haftalık tablodan %3'ten çok saparsa haftalık toplamı kullanır (Ağustos 2025 konut). Tasarruf finansman: seed/tfs_kredi.json (TCMB FİR grafiği), sayfaya gömülü.
+    try:
+        KM = {"mbt": "TP.KM.B12", "kbt": "TP.KB.KRE11", "kyt": "TP.KM.A12", "mbk": "TP.KM.B11", "kbk": "TP.KB.KRE10", "kyk": "TP.KM.A11"}
+        KW = {"hbt": "TP.HPBITABLO6.7", "fst": "TP.HPBITABLO7.6", "hbk": "TP.HPBITABLO6.3", "fsk": "TP.HPBITABLO7.2"}
+        me = lambda d: dt.date(d.year + (d.month == 12), d.month % 12 + 1, 1) - dt.timedelta(days=1)
+        kr = {k: {me(x): v for x, v in series(c, dt.date(2024, 6, 1), today, chunk_years=40).items()} for k, c in KM.items()}
+        kr.update({k: series(c, dt.date(2024, 6, 1), today, chunk_years=15) for k, c in KW.items()})
+        print(f"kredi: aylık son {max(kr['mbk'])}, haftalık son {max(kr['hbk'])}")
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "kredi.json"), "w", encoding="utf-8") as fo:
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kr.items()}}, fo, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI kredi verisi yazılamadı: {e}")
+
 if __name__ == "__main__":
     main()

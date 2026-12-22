@@ -18,7 +18,7 @@ PAGES = {
     "tcmb-menkul": ("artifact_loader_tcmbmenkul.js", "https://claude.ai/artifact/AFXJz2P7yDaaUrRTDhGPmg"),  # 18.12.2026
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
-    "kredi": (None, "https://claude.ai/artifact/8FcNJ46JBTEPUfW9jQwRTf"),  # yer tutucu (13.12.2026)
+    "kredi": ("artifact_loader_kredi.js", "https://claude.ai/artifact/8FcNJ46JBTEPUfW9jQwRTf"),  # taşıt ve konut kredilerinin kaynağı (22.12.2026)
     "tarim": ("artifact_loader_tarim.js", "https://claude.ai/artifact/ResfqLn1oTrRPkDKLiLY2Q"),  # yer tutucu (16.12.2026)
     "traktor": (None, "https://claude.ai/artifact/K4QzFhchhT5YuvGVokoht9"),  # yer tutucu (16.12.2026)
     "hanehalki": ("artifact_loader_hanehalki.js", "https://claude.ai/artifact/9n7cydJrHKs1XiMVhKEHdt"),  # 21.12.2026

@@ -104,18 +104,139 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tiles.t3 .big{font-size:clamp(24px,3.4vw,42px)}.tiles.t3 .date,.tiles.t3 b{font-size:13px}.tiles.t3 .tile>b{min-height:0}
+.strip{display:flex;gap:2px;height:74px;margin-top:8px}.strip>div{color:#fff;overflow:hidden;min-width:3px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.15;transition:flex .35s}.strip>div:first-child{border-radius:6px 0 0 6px}.strip>div:last-child{border-radius:0 6px 6px 0}.strip b{margin:8px 10px 0;font-size:24px;font-weight:800;font-stretch:112%}.strip span{margin:0 10px 8px;font-size:13px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mode.sm{margin-top:0;margin-bottom:8px}.mode.sm button{font-size:14px;min-height:38px;padding:0 14px;border-color:var(--line)}
+input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.tip .k{display:inline-block;width:9px;height:9px;margin-right:5px}.side tr.sub2 td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft);font-weight:600}.side tr.sub2 td:first-child{padding-left:6px}
+:root{--c1:light-dark(#24527a,#5b93c4);--c2:light-dark(#2a8f84,#3cb3a5);--c3:light-dark(#6b3f7d,#a878bd);--c4:light-dark(#b3701a,#d9963f);--c5:light-dark(#b8245f,#e0588e)}
+@media(max-width:560px){.tiles.t3{gap:10px}.tiles.t3 .date,.tiles.t3 b{font-size:12px}.strip{height:60px}.strip b{margin:5px 6px 0;font-size:18px}.strip span{margin:0 6px 5px;font-size:11px}}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Kredi</h1>
-  <p class="sub">Kredi istatistikleri</p>
+  <p class="sub" id="sub"></p>
+  <div class="mode" id="tabs" role="group" aria-label="Kredi türü"><button data-t="t" aria-pressed="true">Taşıt</button><button data-t="k" aria-pressed="false">Konut</button></div>
+  <div class="tiles t3">
+    <div class="tile"><b id="t1b"></b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b>Bankaların payı</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile"><b>Tasarruf finansman payı</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
+  </div>
 </header>
-<section class="band" style="padding-top:8px">
-  <p class="note2" style="font-size:15px">Bu bölüm hazırlanıyor.</p>
+<section class="band" style="padding-top:6px;padding-bottom:0">
+  <h2 class="ch" id="sh"></h2>
+  <div class="strip" id="strip"></div>
+</section>
+<section class="band ctrl" aria-label="Tarih aralığı">
+  <label>Başlangıç<input type="month" id="from"></label><label>Bitiş<input type="month" id="to"></label>
+  <div class="presets" id="presets"><button data-y="3" aria-pressed="false">3M</button><button data-y="6" aria-pressed="false">6M</button><button data-y="ytd" aria-pressed="false">YTD</button><button data-y="12" aria-pressed="false">1Y</button><button data-y="all" aria-pressed="true">Tümü</button></div>
+</section>
+<section class="band" style="padding-top:6px">
+  <div class="chartwrap">
+    <div>
+      <div class="mode sm" id="vm" role="group" aria-label="Gösterim"><button data-v="p" aria-pressed="true">Pay (%)</button><button data-v="a" aria-pressed="false">Tutar (milyar TL)</button></div>
+      <div class="legend" id="legend"></div>
+      <div class="fig"><svg id="svg" role="img" aria-label="Kredilerin kaynaklara göre dağılımı"></svg><div class="tip" id="tip"></div></div>
+      <div class="rng" id="rng"></div>
+    </div>
+    <aside class="pie" id="pie" style="border-top-color:var(--ink)"></aside>
+  </div>
+  <p class="status" id="status" style="margin-top:14px"></p>
 </section>
 </div></div>
 <script src="../assets/nav.js"></script>
+<script>
+{
+// Kredi › Taşıt / Konut (kullanıcı isteği 22.12.2026): kredileri kimin verdiği. Bankalar: EVDS aylık krediler (bie_kmmbkre mevduat, bie_kbkmkre katılım, bie_kmkykre kalkınma ve yatırım; bin TL);
+// finansman şirketleri: EVDS haftalık bie_hpbitablo7 (ayın son Cuması); tasarruf finansman şirketleri: TCMB Finansal İstikrar Raporu, Kasım 2026, Grafik III.1.23–24'ten okundu (seed/tfs_kredi.json).
+// Yeni rapor çıkınca (Mayıs, Kasım) TFS güncellenir.
+const TFS=/*TFS-JSON*/{"konut":{"2024-06":11,"2024-07":7,"2024-08":12,"2024-09":14,"2024-10":8,"2024-11":13,"2024-12":6,"2025-01":16,"2025-02":14,"2025-03":11,"2025-04":17,"2025-05":14,"2025-06":17,"2025-07":25,"2025-08":22,"2025-09":26,"2025-10":38,"2025-11":41,"2025-12":51,"2026-01":49,"2026-02":55,"2026-03":59,"2026-04":75,"2026-05":79,"2026-06":101,"2026-07":106,"2026-08":125,"2026-09":131},"tasit":{"2024-06":9,"2024-07":8,"2024-08":9,"2024-09":10,"2024-10":11,"2024-11":12,"2024-12":16,"2025-01":18,"2025-02":21,"2025-03":23,"2025-04":25,"2025-05":30,"2025-06":32,"2025-07":40,"2025-08":46,"2025-09":52,"2025-10":54,"2025-11":60,"2025-12":78,"2026-01":89,"2026-02":104,"2026-03":115,"2026-04":123,"2026-05":134,"2026-06":151,"2026-07":167,"2026-08":175,"2026-09":185}}/*TFS-END*/;
+const $=id=>document.getElementById(id);
+const NS={mbt:'TP.KM.B12',kbt:'TP.KB.KRE11',kyt:'TP.KM.A12',mbk:'TP.KM.B11',kbk:'TP.KB.KRE10',kyk:'TP.KM.A11',hbt:'TP.HPBITABLO6.7',fst:'TP.HPBITABLO7.6',hbk:'TP.HPBITABLO6.3',fsk:'TP.HPBITABLO7.2'};
+const data={};for(const k in NS)data[k]=new Map();
+const PT=[['tf','Tasarruf finansman şirketleri','--c5'],['mb','Mevduat bankaları','--c1'],['kb','Katılım bankaları','--c2'],['fs','Finansman şirketleri','--c4'],['ky','Kalkınma ve yatırım bankaları','--c3']];
+const TX={t:{ad:'taşıt',tfs:'tasit',big:'Taşıt'},k:{ad:'konut',tfs:'konut',big:'Konut'}};
+let tab='t',vm='p',range={from:null,to:null},preset='all',usr=false,sel=null;const MIN=Date.UTC(2024,6,0);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const n1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0});
+const cl=v=>v>0?'up':v<0?'dn':'fl',sg=v=>(v>0?'+':v<0?'−':''),S1=v=>v==null?'—':(Math.abs(v)<.05?'0,0':sg(v)+n1.format(Math.abs(v)));
+const pc=v=>v>0&&v<.5?'<%1':'%'+n0.format(v);
+const am=(k,v)=>v==null?'—':(k==='tf'?'≈ '+n0.format(v):v>0&&v<.05?'<0,1':n1.format(v));
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const mL=d=>{const x=new Date(d);return AY[x.getUTCMonth()]+' '+x.getUTCFullYear()},mS=d=>{const x=new Date(d);return AY[x.getUTCMonth()].slice(0,3)+' '+String(x.getUTCFullYear()).slice(2)},ym=d=>new Date(d).toISOString().slice(0,7);
+const dT=d=>new Date(d).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+const niceStep=(r,n)=>{const w=r/n,p=10**Math.floor(Math.log10(w)),f=w/p;return (f<1.5?1:f<3?2:f<7?5:10)*p};
+const lastW=(m,d,g=7)=>{for(let i=0;i<g;i++){const v=m.get(d-i*864e5);if(v!=null)return [v,d-i*864e5]}return null};
+let R={t:[],k:[]};
+// Aylık satırlar (milyar TL). Aylık banka toplamı haftalık tablodan %3'ten çok sapıyorsa mevduat bankaları o ay haftalık toplamdan bulunur (EVDS'te Ağustos 2025 konut: 662,7; haftalık 608,2)
+function build(){for(const t of ['t','k']){const T=TFS[TX[t].tfs]||{},o=[];for(const m in T){const d=Date.UTC(+m.slice(0,4),+m.slice(5),0);
+    let mb=data['mb'+t].get(d),kb=data['kb'+t].get(d),ky=data['ky'+t].get(d)??0,h=lastW(data['hb'+t],d),f=lastW(data['fs'+t],d);if(mb==null||kb==null||!f)continue;let fix=false;
+    if(h&&Math.abs((mb+kb+ky)/h[0]-1)>.03){mb=h[0]-kb-ky;fix=true}
+    const r={d,fix,mb:mb/1e6,kb:kb/1e6,ky:ky/1e6,fs:f[0]/1e6,tf:T[m]};r.v=r.mb+r.kb+r.ky+r.fs+r.tf;r.bk=(r.mb+r.kb+r.ky)/r.v*100;o.push(r)}
+  R[t]=o.sort((a,b)=>a.d-b.d)}}
+const share=(r,k)=>r[k]/r.v*100;
+function smooth(P){const n=P.length;if(n<3)return 'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');const dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(P[i][0]+h).toFixed(1)},${(P[i][1]+t[i]*h).toFixed(1)} ${(P[i+1][0]-h).toFixed(1)},${(P[i+1][1]-t[i+1]*h).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`}return d}
+const svg=$('svg'),tip=$('tip');
+const key=c=>`<i class="k" style="background:var(${c})"></i>`;
+const tipf=r=>`<b>${mL(r.d)}</b><br>Toplam: <b>≈ ${n0.format(r.v)} milyar TL</b>`+PT.map(([k,n,c])=>`<br>${key(c)}${n}: ${am(k,r[k])} · ${pc(share(r,k))}`).join('')+(r.fix?'<br><span style="color:var(--mut)">Bankalar haftalık tablodan</span>':'');
+function draw(v,B){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<520,pv=vm==='p',m={l:nar?38:48,r:pv?(nar?44:54):(nar?14:20),t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=v.length,X=i=>m.l+(n===1?w/2:i/(n-1)*w);let g='';
+  const mx=pv?100:Math.max(...v.flatMap(r=>PT.map(p=>r[p[0]])))*1.1,st=pv?25:niceStep(mx,nar?4:6),hi=pv?100:Math.ceil(mx/st)*st,Y=x=>m.t+(hi-x)/hi*h,L=v[n-1];
+  const grid=()=>{let s='';for(let x=0;x<=hi+1e-6;x+=st)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${pv?'#fff':css('--line')}" ${pv?'opacity=".35"':''}/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${pv?'%':''}${n0.format(x)}</text>`;return s};
+  if(pv){// yüzde 100 alan: kaynaklar üst üste, genişlik = pay
+    const base=v.map(()=>0),ends=[];for(const [k,nm,c] of PT){const lo=v.map((r,i)=>[X(i),Y(base[i])]);v.forEach((r,i)=>{base[i]+=share(r,k)});const up=v.map((r,i)=>[X(i),Y(base[i])]);
+      if(n===1)g+=`<rect x="${X(0)-40}" y="${up[0][1]}" width="80" height="${Math.max(0,lo[0][1]-up[0][1])}" fill="${css(c)}"/>`;
+      else g+=`<path d="${smooth(up)}L${smooth(lo.slice().reverse()).slice(1)}Z" fill="${css(c)}" stroke="${css('--bg')}" stroke-width="1"/>`;
+      const s=share(L,k);if(s>=4)ends.push([(up[n-1][1]+lo[n-1][1])/2,pc(s),c])}
+    g+=grid();for(const [y,t,c] of ends)g+=`<text x="${m.l+w+7}" y="${y+5}" font-size="${nar?13:15}" font-weight="800" fill="${css(c)}">${t}</text>`}
+  else{g+=grid();const E=[];for(const [k,nm,c] of PT){if(Math.max(...v.map(r=>share(r,k)))<.5)continue;const P=v.map((r,i)=>[X(i),Y(r[k])]);g+=`<path d="${smooth(P)}" fill="none" stroke="${css(c)}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" ${k==='tf'?'stroke-dasharray="7 4"':''}/><circle cx="${P[n-1][0]}" cy="${P[n-1][1]}" r="4.5" fill="${css(c)}" stroke="${css('--bg')}" stroke-width="1.5"/>`;E.push([P[n-1][1]-10,am(k,L[k]),c])}
+    E.sort((a,b)=>a[0]-b[0]);for(let i=1;i<E.length;i++)if(E[i][0]-E[i-1][0]<30)E[i][0]=Math.max(E[i][0]+28,E[i-1][0]+16);for(const [y,t,c] of E)g+=`<text x="${m.l+w-8}" y="${Math.max(12,y)}" text-anchor="end" font-size="13" font-weight="800" fill="${css(c)}" stroke="${css('--bg')}" stroke-width="4" paint-order="stroke">${t}</text>`}
+  const kx=Math.max(1,Math.ceil(n/Math.max(1,w/62)));for(let i=n-1;i>=0;i-=kx)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${mS(v[i].d)}</text>`;
+  if(sel){const i=v.findIndex(r=>r.d===sel);if(i>=0)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="2.5"/>`}
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-dasharray="4 3" visibility="hidden"/><rect x="${m.l-8}" y="${m.t}" width="${w+16}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;svg.innerHTML=g;
+  const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),at=e=>{const p=e.clientX-svg.getBoundingClientRect().left-m.l;return n===1?0:Math.max(0,Math.min(n-1,Math.round(p/w*(n-1))))};
+  hov.addEventListener('mousemove',e=>{const i=at(e),x=X(i);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');tip.innerHTML=tipf(v[i]);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+12+tw>W?Math.max(x-tw-12,0):x+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const d=v[at(e)].d;sel=sel===d?null:d;tip.style.display='none';render()})}
+function render(){const T=TX[tab],all=R[tab];$('sub').textContent=`${T.big} kredilerini kim veriyor · canlı kredi bakiyesi · aylık · milyar TL`;$('t1b').textContent=`Toplam ${T.ad} finansmanı (milyar TL)`;
+  if(!all.length){for(const i of [1,2,3]){$('k'+i).textContent='—';$('d'+i).textContent=''}svg.innerHTML='';$('strip').innerHTML='';$('pie').innerHTML='';return}
+  const from=range.from??MIN,to=range.to??Infinity,v=all.filter(r=>r.d>=from&&r.d<=to);$('from').min=$('to').min=ym(all[0].d);$('from').max=$('to').max=ym(all[all.length-1].d);
+  if(!v.length){svg.innerHTML='';$('rng').textContent='Seçili aralıkta veri yok.';return}
+  if(sel&&!v.some(r=>r.d===sel))sel=null;
+  const B=sel?v.find(r=>r.d===sel):usr?v[v.length-1]:all[all.length-1],bi=all.indexOf(B),Y=all.find(r=>ym(r.d)===(+ym(B.d).slice(0,4)-1)+ym(B.d).slice(4));
+  const A=sel?all[bi-1]:([...all].reverse().find(r=>r.d<from)||all[0]);const yo=x=>Y?` · bir yıl önce ${x(Y)}`:'';
+  $('k1').textContent='≈ '+n0.format(B.v);$('d1').innerHTML=mL(B.d)+yo(r=>'≈ '+n0.format(r.v));$('k2').textContent=pc(B.bk);$('d2').textContent=mL(B.d)+yo(r=>pc(r.bk));$('k3').textContent=pc(share(B,'tf'));$('d3').textContent=mL(B.d)+yo(r=>pc(share(r,'tf')));
+  $('sh').textContent=`Her 100 TL ${T.ad} finansmanının kaynağı · ${mL(B.d)}`;
+  $('strip').innerHTML=PT.map(([k,n,c])=>{const s=share(B,k);return s<.05?'':`<div style="flex:${s.toFixed(3)} 1 0;background:var(${c})" title="${n} · ${pc(s)}">${s>=5?`<b>${n0.format(s)}</b>`:''}${s>=20?`<span>${n}</span>`:''}</div>`}).join('');
+  $('legend').innerHTML=PT.filter(p=>Math.max(...v.map(r=>share(r,p[0])))>=.5).map(([k,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('');
+  draw(v,B);
+  const bt=B.mb+B.kb+B.ky,at=A&&A.mb+A.kb+A.ky,row=(k,n,c,b,a,s)=>`<tr${c?'':' class="sub2"'}><td>${c?key(c):''}${n}</td><td>${am(k,b)}</td><td>${pc(b/B.v*100)}</td><td class="${a==null||Math.abs(b-a)<.05?'fl':cl(b-a)}">${a==null?'—':(k==='tf'?'≈ '+sg(b-a)+n0.format(Math.abs(b-a)):S1(b-a))}</td></tr>`,P=Object.fromEntries(PT.map(p=>[p[0],p]));const rr=k=>row(k,P[k][1],P[k][2],B[k],A&&A[k]);
+  // haftalık güncel durum: bankalar ve finansman şirketleri (tasarruf finansman haftalık yayımlanmıyor)
+  const hb=data['hb'+tab],fs=data['fs'+tab],hd=Math.max(...[...hb.keys()].filter(d=>fs.has(d))),yk=hb.has(hd-364*864e5)?hd-364*864e5:null;const wk=isFinite(hd)?`<h3 style="margin-top:18px">Haftalık son durum · ${dT(hd)}</h3><div class="dt">milyar TL · tasarruf finansman haftalık yayımlanmıyor</div><div class="side"><table><tr><td></td><td class="g">Tutar</td><td class="g">Yıllık</td></tr>`+[['Bankalar',hb],['Finansman şirketleri',fs]].map(([n,m])=>{const x=m.get(hd)/1e6,p=x>=.05&&yk&&m.get(yk)!=null?(m.get(hd)/m.get(yk)-1)*100:null;return `<tr><td>${n}</td><td>${am('',x)}</td><td class="${p==null?'fl':cl(p)}">${p==null?'—':sg(p)+'%'+n1.format(Math.abs(p))}</td></tr>`}).join('')+`</table></div>`:'';
+  $('pie').innerHTML=`<h3>${mL(B.d)}</h3><div class="dt">milyar TL · değişim: ${A?mL(A.d)+'’'+ek(A.d)+' göre':'—'}</div><div class="side"><table><tr><td></td><td class="g">Tutar</td><td class="g">Pay</td><td class="g">Değişim</td></tr>${rr('mb')}${rr('kb')}${rr('ky')}${row('','= Bankalar','',bt,at)}${rr('fs')}${rr('tf')}<tr class="sum"><td>= Toplam</td><td>≈ ${n0.format(B.v)}</td><td>%100</td><td class="${A?cl(B.v-A.v):'fl'}">${A?'≈ '+sg(B.v-A.v)+n0.format(Math.abs(B.v-A.v)):'—'}</td></tr></table></div>${wk}`;
+  $('rng').innerHTML=`${mL(v[0].d)} – ${mL(v[v.length-1].d)} · Kaynak: EVDS, TCMB Finansal İstikrar Raporu<br>≈ Tasarruf finansman tutarı rapordaki grafikten okundu, yaklaşıktır; son veri ${mL(all[all.length-1].d)}.`}
+const ek=d=>{const y=new Date(d).getUTCFullYear()%10;return ({0:'ya',1:'e',2:'ye',3:'e',4:'e',5:'e',6:'ya',7:'ye',8:'e',9:'a'})[y]};
+function setPreset(p){preset=p;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===p));const a=R[tab];if(!a.length){render();return}const L=a[a.length-1].d,x=new Date(L);
+  const f=p==='all'?a[0].d:p==='ytd'?Date.UTC(x.getUTCFullYear(),1,0):Date.UTC(x.getUTCFullYear(),x.getUTCMonth()-(+p)+2,0);range={from:Math.max(f,a[0].d),to:L};$('from').value=ym(range.from);$('to').value=ym(L);render()}
+function onInput(){const f=$('from').value,t=$('to').value;if(!/^20\d\d-\d\d$/.test(f)||!/^20\d\d-\d\d$/.test(t))return;const E=s=>Date.UTC(+s.slice(0,4),+s.slice(5),0);let a=E(f),b=E(t);if(a>b)[a,b]=[b,a];if(range.from===a&&range.to===b)return;usr=true;preset=null;sel=null;for(const x of document.querySelectorAll('#presets button'))x.setAttribute('aria-pressed','false');range={from:a,to:b};render()}
+for(const id of ['from','to'])for(const e of ['change','blur'])$(id).addEventListener(e,onInput);
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{sel=null;usr=true;setPreset(b.dataset.y)});
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',String(x===b));render()});
+for(const b of document.querySelectorAll('#vm button'))b.addEventListener('click',()=>{vm=b.dataset.v;for(const x of document.querySelectorAll('#vm button'))x.setAttribute('aria-pressed',String(x===b));render()});
+new ResizeObserver(()=>{if(R[tab].length)render()}).observe(document.querySelector('.fig'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render());
+function ready(){build();setPreset(preset??'all')}
+/*LOADER-START*/
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+(async()=>{status('Veriler yükleniyor…');render();
+  try{const r=await fetch('../data/kredi.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+    for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(Date.parse(d+'T00:00:00Z'),v);ready();
+    status('Banka ve finansman şirketi verileri otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+  }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}})();
+/*LOADER-END*/
+}
+</script>
 </body>
 </html>
