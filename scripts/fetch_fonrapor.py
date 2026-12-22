@@ -32,7 +32,13 @@ def main():
             if b[:2] == b"PK":
                 z = zipfile.ZipFile(io.BytesIO(b))
                 for i in z.infolist():
-                    print("     ", i.filename, i.file_size)
+                    t = z.read(i).decode("utf-8", "replace")
+                    print("     ", i.filename, i.file_size, t[:120].replace("\n", " "))
+                    print("     BAĞ", sorted(set(re.findall(r'(?:href|src)="([^"]{5,200})"', t)))[:40])
+                    x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<style.*?</style>", " ", t, flags=re.S)))
+                    print("     UZUNLUK", len(x), [m.start() for m in re.finditer("Dağılım Raporu", x)][:40])
+                    k = x.find("Dağılım Raporu")
+                    print("     METİN", x[max(0, k - 600):k + 2500])
         except Exception as e:
             print("  HATA", c, repr(e))
         time.sleep(2)
