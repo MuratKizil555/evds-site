@@ -291,7 +291,7 @@ function render(){CACHE={};const all=rows(),W=freq!=='d',K0=view==='s';
   if(K0){const x=sp(K),sw=K.ab==null?null:x.out+x.abr;
     setTile(1,'TCMB ve Hazine altını',V(K.E,K.px),K.E==null?'yurt dışı swap bu dönemde bilinmiyor':'swapla verilen dahil',false);
     setTile(2,'TCMB ve Hazine, kasada',V(K.a-K.bank,K.px),'swapla verilen hariç',false);
-    setTile(3,'Swapla verilen altın',V(sw,K.px),`bankalarda ${F(V(x.out,K.px))} · yurt dışında ${F(V(x.abr,K.px))}`,false);
+    setTile(3,'Swapla verilen altın',V(sw,K.px),'',false);
     setTile(4,'Fiziki altın',V(K.a,K.px),'bankalara ait kısım dahil',false)}
   else{// TCMB ve Hazine, kasada (23.12.2026'ya kadar adı "TCMB net altın stoku") = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat)
     const N=W?L:rowsW().slice(-1)[0];if(N)setTile(4,'TCMB ve Hazine, kasada',V(N.a-N.bank,N.px),W?'':df.format(new Date(N.d))+' (haftalık veri)',false);else{$('t4').textContent='TCMB ve Hazine, kasada';$('k4').textContent='—';$('d4').textContent=''}
