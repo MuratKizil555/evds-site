@@ -257,7 +257,10 @@ def main():
     # g6 TL karşılığı altın swap piyasası stoku, g14 altın karşılığı TL swap ihaleleri alım yönlü stok,
     # g16 altın karşılığı TL swap ihaleleri satım yönlü stok (TCMB altın verir), g18 döviz karşılığı altın swap stoku (net alım)
     GOLDSW = {"g6": "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR", "g14": "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR",
-              "g16": "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR", "g18": "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR", "px": "TP.ALTINPIYASA.KAP03"}
+              "g16": "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR", "g18": "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR", "px": "TP.ALTINPIYASA.KAP03",
+              # aynı swapların günlük yeni işlem tutarları (stokla birlikte vadesi dolanı verir)
+              "f5": "TP.SWAPTEKTAR.SWAPAUSDTUTAR", "f13": "TP.SWAPTEKTAR.SWAPXALIMUSDTUTAR",
+              "f15": "TP.SWAPTEKTAR.SWAPXSATIMUSDTUTAR", "f17": "TP.SWAPTEKTAR.SWAPDUSDTUTAR"}
     gs = {k: series(c, SWAP_START, today) for k, c in GOLDSW.items()}
     # Haftalık vaziyet (Cuma, safi gram): A11 uluslararası standartta altın, P3232 ZK altını, P3213 bankaların altın mevduatı,
     # P32122 teminat altını → "TCMB'nin kendi altını" (kullanıcı onayı 05.12.2026)
