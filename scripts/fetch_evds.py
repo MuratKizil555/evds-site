@@ -267,11 +267,13 @@ def main():
     # hesapları (K44) → yurt dışı altın swapları = K44 − g16 − g18 (ay sonu); kullanıcı onayı 06.12.2026
     # aylık vaziyet (ay sonu, safi gram) → Satış ve swap sekmesinin aylık görünümü
     for k, c in {"k40": "TP.DOVVARNC.K40", "k44": "TP.DOVVARNC.K44", "ma": "TP.BL0021.A", "mz": "TP.BL0891.A",
-                 "mb": "TP.BL137.A", "mt": "TP.BL128.A", "k10": "TP.REZVARPD.K10"}.items():
+                 "mb": "TP.BL137.A", "mt": "TP.BL128.A", "k10": "TP.REZVARPD.K10", "yba": "TP.BL142.A"}.items():
         gs[k] = series(c, dt.date(2019, 1, 1), today, chunk_years=40)
     # Altının brüt rezervdeki payı (Altın stoku görünümü, 23.12.2026): haftalık altın ve döviz rezervi, milyon $
     # hz Hazine'nin altın mevduatı (P3112, 2021-12-31'den), yb yurt dışı bankalar altını (P4.2, 2023 sonundan) — bilgi satırları, safi gram
-    for k, c in {"c1": "TP.AB.C1", "c2": "TP.AB.C2", "hz": "TP.BL0823", "yb": "TP.BL142"}.items():
+    # hz0 Hazine altınının 31.12.2021 öncesindeki satırı; mk1-3 bankalardaki altın hesapları (gerçek, tüzel, yurt dışı yerleşik; milyon $, 2024-06'dan)
+    for k, c in {"c1": "TP.AB.C1", "c2": "TP.AB.C2", "hz": "TP.BL0823", "yb": "TP.BL142", "hz0": "TP.BL1111",
+                 "mk1": "TP.HPBITABLO4.7", "mk2": "TP.HPBITABLO4.12", "mk3": "TP.HPBITABLO4.20"}.items():
         gs[k] = series(c, dt.date(2020, 12, 1), today, chunk_years=15)
     for k, v in gs.items():
         if not v:

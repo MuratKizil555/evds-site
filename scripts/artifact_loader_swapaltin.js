@@ -14,7 +14,7 @@ function ensure(){}
 loadUR(/*URDL-JSON*/null);
 const REQ=[],add=(ks,s,e)=>REQ.push({q:ks.map(k=>NS[k]||NX[k]).join('-'),s,e,ok:false,busy:true,tried:false,err:null,off:null});
 {const t=today.getTime();let s=MINS.d;while(s<=t){const e=Math.min(Date.UTC(new Date(s).getUTCFullYear()+2,0,1)-864e5,t);add(['g6','g14','g16','g18','px'],s,e);s=e+864e5}
-  add(['wa','wz','wb','wt','hz','yb','c1','c2'],Date.UTC(2020,11,1),t);add(['ma','mz','mb','mt'],Date.UTC(2020,11,1),t);add(['k40','k44','k10'],Date.UTC(2020,11,1),t);
+  add(['wa','wz','wb','wt','hz','yb','c1','c2','hz0','mk1','mk2','mk3'],Date.UTC(2020,11,1),t);add(['ma','mz','mb','mt','yba'],Date.UTC(2020,11,1),t);add(['k40','k44','k10'],Date.UTC(2020,11,1),t);
   add(['A02','A10','usd','swA','swS'],t-60*864e5,t)} // geçici hafta: yalnızca son 60 gün
 const WHY={needs_reauth:'TCMB bağlantınızın oturumu dolmuş; Claude ayarlarındaki Bağlantılar bölümünden yeniden bağlanın.',server_not_connected:'TCMB bağlantısı hesabınızda bulunamadı; Claude ayarlarındaki Bağlantılar bölümünden ekleyin.',approval_required:'TCMB bağlantısını kullanmak için onayınız gerekiyor.',server_unavailable:'EVDS şu an yanıt vermiyor.',tool_error:'EVDS isteğe hata döndürdü.',bos:'EVDS boş yanıt döndürdü.'};
 function done(){if(REQ.some(r=>r.busy)){status('EVDS\'ten yükleniyor… '+REQ.filter(r=>r.ok).length+'/'+REQ.length);return}
