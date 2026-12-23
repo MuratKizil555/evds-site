@@ -210,8 +210,8 @@ function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0
   const CF=[];{let cum=0,pv=null;for(const [dd] of S('g16')){const q=at(ps,dd),v=ga('g16',dd)-gsum(ALIM,dd);if(pv!=null&&q)cum+=(v-pv)/q*OZ;pv=v;CF.push([dd,cum])}}
   // Yurt dışı swapın resmî gözlemleri: ay sonları + haftalık tablolar (II.3.e = geri ödenecek $). Ton: e = 0 ise 0; e bir önceki gözlemle aynıysa swap değişmemiştir, ton aynı; değiştiyse (f − g16) ÷ fiyat.
   const px$=d=>{const u=UR.w.get(d),c=at(S('c1'),d),a=at(S('wa'),d);return u&&u.au&&u.oz?u.au/u.oz:c&&a?c/(a/1e6/OZ):at(ps,d)};
-  const AN=[];for(const [d,r] of MM)if(r.ab!=null)AN.push({d,k:r.k40||0,ab:r.ab});for(const [d,u] of UR.w)if(u.e!=null&&!MM.has(d))AN.push({d,k:u.e,f:u.f});AN.sort((a,b)=>a.d-b.d);
-  AN.forEach((x,i)=>{if(x.ab!=null)return;const q=AN[i-1],n=AN.slice(i+1).find(y=>y.f==null&&y.ab!=null);x.ab=Math.abs(x.k)<1?0:q&&q.k===x.k&&q.ab>0?q.ab:n&&n.k===x.k?n.ab:x.f!=null?Math.max(0,(x.f-ga('g16',x.d))/px$(x.d)*OZ):null});
+  const AN=[];for(const [d,r] of MM)if(r.ab!=null)AN.push({d,k:r.k40||0,ab:r.ab});for(const [d,u] of UR.w)if(u.e!=null&&!MM.has(d))AN.push({d,k:u.e,f:u.f,x:u.x});AN.sort((a,b)=>a.d-b.d);
+  AN.forEach((x,i)=>{if(x.ab!=null)return;const q=AN[i-1],n=AN.slice(i+1).find(y=>y.f==null&&y.ab!=null);x.ab=Math.abs(x.k)<1?0:q&&q.k===x.k&&q.ab>0?q.ab:n&&n.k===x.k?n.ab:x.x?Math.abs(x.k)/px$(x.d)*OZ:x.f!=null?Math.max(0,(x.f-ga('g16',x.d))/px$(x.d)*OZ):null});
   // İki gözlem arasındaki hafta: iki uçta da swap yoksa 0; geri ödenecek tutar aynıysa ton aynı; farklıysa hangi hafta değiştiği bilinmez
   const abAt=d=>{let q=null,n=null;for(const x of AN){if(x.d<=d)q=x;else{n=x;break}}if(q&&d-q.d<=0)return q.ab;if(n&&n.d-d<=2*DAY)return n.ab;return q&&n&&q.ab!=null&&q.k===n.k?q.ab:null};
   const out=[];let p=null;
@@ -219,7 +219,7 @@ function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0
     const r={d,s:d-6*DAY,px,a:data.wa.get(d)/1e6,bank:((data.wz.get(d)||0)+(data.wb.get(d)||0)+(data.wt.get(d)||0))/1e6};
     r.dg=T(ga('g16',d)-al$);r.dom=r.dg;r.ab=al$>0?0:null;
     const u=UR.w.get(d)||(me(d)-d<=2*DAY?UR.m.get(me(d)):null),e1=me(d),e0=ms0(d)-DAY,M0=MM.get(e0),M1=MM.get(e1);
-    if(!al$)r.ab=abAt(d);
+    if(!al$){r.ab=abAt(d);if(u&&u.x)r.est='e'}
     if(u&&u.f!=null&&r.ab!=null&&!al$){
       // Kullanıcı onayı 20.12.2026 ("çevir"): swaptaki altın, TCMB Uluslararası Rezervler tablosundaki "geri alınacak altın"dan (II.3.f, piyasa değeri)
       //   toplam ton = f ÷ TCMB altın fiyatı (altın rezervinin değeri ÷ ons) × 31,1035. Bankalarla = toplam − yurt dışı.
@@ -227,8 +227,16 @@ function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0
     else if(M0&&M1){
       // Haftalık tablo yoksa iki ay sonu tablosu arasında köprü: ileri = önceki ay sonu tonu + günlük akım, geri = bu ay sonu tonu − sonraki akım; ay sonuna uzaklıkla ağırlıklı
       const c=at(CF,d),c0=at(CF,e0),c1=at(CF,e1),w=(e1-d)/(e1-e0);if(c!=null&&c0!=null&&c1!=null)r.dom=w*(M0.dom+c-c0)+(1-w)*(M1.dom-(c1-c))}
-    r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab;
-    flow(r,p);if(p)out.push(r);p=r}
+    if(p)out.push(r);else out.first=r;p=r}
+  // Haftalık tablosu bulunamayan haftalar (kullanıcı onayı 23.12.2026 "ekle ama kaynakları iyi araştır"): iki resmî gözlem arasındaki swap değişiminin haftası.
+  //   1) O haftanın TCMB bülteninde "altın swapları kaynaklı net alacak" (n) varsa: (bankalarla + yurt dışı ton) × fiyat ÷ 31,1035 − |geri ödenecek $| iki durumdan hangisine yakınsa o (est 'b')
+  //   2) Yoksa alım-satımların toplam büyüklüğünü en küçük yapan hafta (est 'e', sayfada tahmini). Katsayı ya da sabit yok.
+  {const R=out.first?[out.first,...out]:out,B=r=>r.a-r.bank+r.dom;delete out.first;
+    for(let i=1;i<AN.length;i++){const q=AN[i-1],n=AN[i];if(q.ab==null||n.ab==null)continue;const ix=[];R.forEach((r,j)=>{if(r.ab==null&&r.d>q.d&&r.d<n.d)ix.push(j)});if(!ix.length||!ix[0])continue;
+      const nt=j=>UR.w.get(R[j].d)?.n,df$=(j,x)=>Math.abs((R[j].dom+x.ab)*px$(R[j].d)/OZ-Math.abs(x.k)-nt(j)),end=ix[ix.length-1]+1;let best=null;
+      for(let k=0;k<=ix.length;k++){let c=0,pr=R[ix[0]-1].ab??q.ab;ix.forEach((j,m)=>{const x=m<k?q:n,o=m<k?n:q;if(nt(j)!=null&&df$(j,x)>df$(j,o))c+=1e4;c+=Math.abs(B(R[j])-B(R[j-1])+x.ab-pr);pr=x.ab});if(R[end])c+=Math.abs(B(R[end])-B(R[end-1])+(R[end].ab??n.ab)-pr);if(!best||c<best.c-1e-9)best={c,k}}
+      ix.forEach((j,m)=>{const x=m<best.k?q:n,o=m<best.k?n:q;R[j].ab=x.ab;R[j].ue=x.k;R[j].est=nt(j)!=null&&df$(j,x)<=df$(j,o)?'b':'e'})}
+    let z=null;for(const r of R){r.E=r.ab==null?null:B(r)+r.ab;flow(r,z);r.fe=r.est==='e'||!!(z&&z.est==='e');z=r}}
   // Geçici hafta (kullanıcı onayı 20.12.2026): haftalık vaziyet yayımlanmadan, son Cuma'dan sonraki günlerin bankalarla swap kısmı günlük stoktan
   //   (aynı formül: −Δ(g16 − g6 − g14) ton; son günün fiyatıyla). Alım-satım ve yurt dışı swap o hafta için bilinmez.
   // TL karşılığı döviz + altın alımı (birlikte): Döviz alım-satım tahmini sayfasının onaylı formülü, (önceki Cuma, son gün] toplamı
@@ -288,6 +296,7 @@ function render(){CACHE={};const all=rows(),W=freq!=='d',K0=view==='s';
   // Kutuların tarihi tek yerde, kutuların altında (kullanıcı isteği 20.12.2026)
   $('tdate').textContent='Son veri: '+(K0?df.format(new Date(K.d)):PN(K)+(freq==='w'?' haftası':''));
   const pv=!K0&&freq==='w'&&to>=L.d?PV:[];if(pv.length)$('lg').innerHTML+='<span><i style="background:var(--gi);opacity:.45"></i>Geçici · bankalarla swap, günlük veriden</span>';
+  if(freq==='w'&&v.some(r=>K0?r.est==='e':r.fe))$('lg').innerHTML+=`<span><i style="background:var(${K0?'--ab':'--go'});opacity:.45"></i>Soluk: yurt dışı swap o hafta tahmini</span>`;
   cur=v.concat(pv);draw(cur);yearTable();renderPanel();
   $('rng').textContent=!v.length?'Seçili aralıkta veri yok.':(freq==='m'?PN(v[0])+' – '+PN(v[v.length-1]):df.format(new Date(v[0].s))+' – '+df.format(new Date(v[v.length-1].d)))+(pv.length?' · geçici: '+df.format(new Date(pv[pv.length-1].as))+"'a kadar":'')+(K0?(v.some(r=>r.E==null)?' · Çizginin kesildiği haftalarda yurt dışındaki altın haftalık yayımlanmadı, çubukta yok; ay sonları Aylık görünümde':''):' · + TCMB\'ye altın girdi (alım, swaptan geri gelen), − altın çıktı (satış, swapla verilen)')}
 // Yıl yıl, ay ay döküm: her zaman aylık resmî tablolardan; içinde bulunulan ay son haftalık veriye kadar (son Cuma E − önceki ay sonu E)
@@ -316,7 +325,7 @@ function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;i
   const lab=spanY>3?(d=>String(d.getUTCFullYear())):spanY>.25?(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})):(d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'}));
   let last=null,lx=-1e9;const gap=narrow?48:64;v.forEach((r,i)=>{const d=new Date(r.d),k=key(d);if(k!==last){const x=X(i);if(last!==null&&x-lx>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lx=x}else if(last===null)lx=x-gap*.6;last=k}});
   const bw=Math.min(26,Math.max(1,w/n*.75));
-  v.forEach((r,i)=>{const x=X(i),op=r.prov?' opacity=".45"':'';let ps=0,ng=0;for(const [val,col] of parts(r)){if(!val)continue;const c=css(col);if(val>0){g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ps+val).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ps)-Y(ps+val)).toFixed(1)}" fill="${c}"${op}/>`;ps+=val}else{g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ng).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ng+val)-Y(ng)).toFixed(1)}" fill="${c}"${op}/>`;ng+=val}}});
+  v.forEach((r,i)=>{const x=X(i);let ps=0,ng=0;for(const [val,col] of parts(r)){if(!val)continue;const c=css(col),op=r.prov||(view==='s'?r.est==='e'&&col==='--ab':r.fe&&col!=='--gi')?' opacity=".45"':'';if(val>0){g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ps+val).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ps)-Y(ps+val)).toFixed(1)}" fill="${c}"${op}/>`;ps+=val}else{g+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(ng).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(ng+val)-Y(ng)).toFixed(1)}" fill="${c}"${op}/>`;ng+=val}}});
   if(view==='s'){let d='',on=false;v.forEach((r,i)=>{if(r.E==null){on=false;return}const y=Y(V(r.E,r.px)).toFixed(1),x=X(i),h=Math.max(bw/2,w/n/2);d+=(on?'L':'M')+(x-h).toFixed(1)+' '+y+'L'+(x+h).toFixed(1)+' '+y;on=true});g+=`<path d="${d}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`}
   const si=sel==null?-1:v.findIndex(r=>r.d===sel);if(si>=0)g+=`<rect x="${X(si)-bw/2-3}" y="${m.t}" width="${bw+6}" height="${h}" fill="none" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
@@ -324,7 +333,7 @@ function draw(v){const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;i
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();return Math.max(0,Math.min(v.length-1,Math.round((e.clientX-rc.left-m.l)/w*n-.5)))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=(b.prov?`<b>${df.format(new Date(b.prev.d+864e5))} – ${df.format(new Date(b.as))}</b><br>Geçici · günlük veriden`:`<b>${freq==='m'?PN(b):df.format(new Date(b.d))}</b>`)+parts(b).filter(z=>view!=='s'||z[0]==null||z[0]>.004).map(([x,c,l])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${l}: <b>${view==='s'?(x==null?'bilinmiyor':F(x)):FS(x)}</b> ${view==='s'&&x==null?'':U()}`).join('')+(b.prov&&b.fx?`<br>TL karşılığı döviz + altın alımı: <b>${sgn(b.fx.v)+nf2.format(Math.abs(b.fx.v)/1000)}</b> mr $`:'')+(view==='s'?`<br>TCMB ve Hazine altını: <b>${F(V(b.E,b.px))}</b> ${U()}<br>Fiziki altın: ${F(V(b.a,b.px))} ${U()}`:freq!=='d'&&!b.prov?`<br>Fiziki altın değişimi: <b>${FS(V(b.fa,fp(b)))}</b> ${U()}`:`<br>Swapta duran: ${F(V(b.dom,b.px))} ${U()}`);
+    tip.innerHTML=(b.prov?`<b>${df.format(new Date(b.prev.d+864e5))} – ${df.format(new Date(b.as))}</b><br>Geçici · günlük veriden`:`<b>${freq==='m'?PN(b):df.format(new Date(b.d))}</b>`)+parts(b).filter(z=>view!=='s'||z[0]==null||z[0]>.004).map(([x,c,l])=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${c});margin-right:5px"></i>${l}: <b>${view==='s'?(x==null?'bilinmiyor':F(x)):FS(x)}</b> ${view==='s'&&x==null?'':U()}`).join('')+(b.prov&&b.fx?`<br>TL karşılığı döviz + altın alımı: <b>${sgn(b.fx.v)+nf2.format(Math.abs(b.fx.v)/1000)}</b> mr $`:'')+(view==='s'?`<br>TCMB ve Hazine altını: <b>${F(V(b.E,b.px))}</b> ${U()}<br>Fiziki altın: ${F(V(b.a,b.px))} ${U()}`:freq!=='d'&&!b.prov?`<br>Fiziki altın değişimi: <b>${FS(V(b.fa,fp(b)))}</b> ${U()}`:`<br>Swapta duran: ${F(V(b.dom,b.px))} ${U()}`)+((view==='s'?b.est==='e':b.fe)?'<br>Yurt dışı swap tahmini':'');
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>Wd?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=v[near(e)];sel=sel===b.d?null:b.d;renderPanel();draw(cur)})}
@@ -345,6 +354,7 @@ function renderPanel(){const el=$('pie'),W=freq!=='d';if(!cur.length){if(view===
     h+=`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn("TCMB ve Hazine altını (swapla verilen dahil)",V(B.E,B.px))+(B.dom<0?tn('Swapla bankalardan gelen altın',V(-B.dom,B.px)):tn('Swapla bankalarda duran altın',V(B.dom,B.px)))+tn('Swapla yurt dışında duran altın',V(B.ab,B.px))+tn('Fiziki altın',V(B.a,B.px))+tn('Bunun bankalara ait kısmı',V(B.bank,B.px))+'</table>'}
   else{let out=0,inn=0;for(const r of v){const x=V(r.fdom,r.px);if(x<0)out+=x;else inn+=x}
     const net=netD(v),pf=net-(out+inn),eps=unit==='t'?.05:.005;h=`<table><tr><th></th><th>${U()}</th></tr>`+tr('Swapla bankalara verilen',out)+tr('Bankalardan geri gelen',inn)+(Math.abs(pf)>=eps?tr('Fiyat farkı',pf):'')+tr('= Net',net,null,1)+'</table>'+`<h4>Dönem sonu · ${df.format(new Date(B.d))}</h4><table>`+tn('Swapla bankalarda duran altın',V(B.dom,B.px))+'</table>'}
+  if(one&&(one.fe||one.est))h+=`<div class="dt">${one.fe?'Bu haftada yurt dışı swap tahminidir; alım-satım ondan etkilenir.':'Yurt dışı swap, TCMB haftalık bültenindeki net alacak tutarıyla belirlendi.'}</div>`;
   if(freq==='w'&&!one&&pv.length)h+=`<h4>Geçici · ${pvD(pv)} · günlük veriden</h4>`+pvT(pv);
   el.innerHTML=`<h3>${title}</h3><div class="dt">${dt}</div>${h}`}
 // Altın stoku görünümünün sağ tablosu. Değer değişimi onaylı zincirleme yöntemle: miktar = Σ (E_k − E_{k−1}) × P_k, fiyat = Σ E_{k−1} × (P_k − P_{k−1})
