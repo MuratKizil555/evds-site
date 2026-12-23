@@ -571,6 +571,10 @@ def main():
 
     # TCMB'nin DİBS portföyü (analitik bilanço A.2Aa1 Menkul Kıymetler, TP.AB.A051, bin TL, iş günü, 2011'den; tcmb-menkul sayfası, kullanıcı isteği 18.12.2026)
     tm = {"stk": series("TP.AB.A051", dt.date(2011, 1, 1), today),
+          # Sektör kredisi düğmesi (23.12.2026): haftalık Toplam Kredi, öncesi için aylık bankacılık sektörü bilançosu Krediler; GSYH cari, üç aylık (hepsi bin TL)
+          "skw": series("TP.HPBITABLO2.22", dt.date(2024, 6, 28), today, chunk_years=15),
+          "skm": series("TP.TOP.T18", dt.date(2010, 12, 1), today, chunk_years=40),
+          "gdp": series("TP.GSYIH20.BY.B1GQ", dt.date(2010, 1, 1), today, chunk_years=40),
           "krd": series("TP.AB.A06", dt.date(2011, 1, 1), today),  # Kredi düğmesi: A.2Ab Bankacılık Sektörüne Açılan Nakit Krediler (23.12.2026)
           "top": series("TP.AB.A01", dt.date(2011, 1, 1), today),  # A. AKTİF (bilanço toplamı) — oran grafiği
           # İçerik düğmesi: haftalık (Cuma), milyon TL; piyasa değeri = kalan vade ≤1 yıl + >1 yıl
