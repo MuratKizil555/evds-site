@@ -442,20 +442,25 @@ const rowsM=()=>monthly().slice(1);
 function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0,MM=new Map(monthly().map(r=>[r.d,r]));
   // günlük swap akımının birikimli tonu (o günün $ değişimi ÷ o günün fiyatı): iki ay sonu tablosu arasında köprü için
   const CF=[];{let cum=0,pv=null;for(const [dd] of S('g16')){const q=at(ps,dd),v=ga('g16',dd)-gsum(ALIM,dd);if(pv!=null&&q)cum+=(v-pv)/q*OZ;pv=v;CF.push([dd,cum])}}
+  // Yurt dışı swapın resmî gözlemleri: ay sonları + haftalık tablolar (II.3.e = geri ödenecek $). Ton: e = 0 ise 0; e bir önceki gözlemle aynıysa swap değişmemiştir, ton aynı; değiştiyse (f − g16) ÷ fiyat.
+  const px$=d=>{const u=UR.w.get(d),c=at(S('c1'),d),a=at(S('wa'),d);return u&&u.au&&u.oz?u.au/u.oz:c&&a?c/(a/1e6/OZ):at(ps,d)};
+  const AN=[];for(const [d,r] of MM)if(r.ab!=null)AN.push({d,k:r.k40||0,ab:r.ab});for(const [d,u] of UR.w)if(u.e!=null&&!MM.has(d))AN.push({d,k:u.e,f:u.f});AN.sort((a,b)=>a.d-b.d);
+  AN.forEach((x,i)=>{if(x.ab!=null)return;const q=AN[i-1],n=AN.slice(i+1).find(y=>y.f==null&&y.ab!=null);x.ab=Math.abs(x.k)<1?0:q&&q.k===x.k&&q.ab>0?q.ab:n&&n.k===x.k?n.ab:x.f!=null?Math.max(0,(x.f-ga('g16',x.d))/px$(x.d)*OZ):null});
+  // İki gözlem arasındaki hafta: iki uçta da swap yoksa 0; geri ödenecek tutar aynıysa ton aynı; farklıysa hangi hafta değiştiği bilinmez
+  const abAt=d=>{let q=null,n=null;for(const x of AN){if(x.d<=d)q=x;else{n=x;break}}if(q&&d-q.d<=0)return q.ab;if(n&&n.d-d<=2*DAY)return n.ab;return q&&n&&q.ab!=null&&q.k===n.k?q.ab:null};
   const out=[];let p=null;
   for(const d of [...data.wa.keys()].sort((a,b)=>a-b)){if(d<MINS.w)continue;const px=at(ps,d);if(px==null||at(S('g16'),d)==null)continue;const T=x=>x/px*OZ,al$=gsum(ALIM,d);
     const r={d,s:d-6*DAY,px,a:data.wa.get(d)/1e6,bank:((data.wz.get(d)||0)+(data.wb.get(d)||0)+(data.wt.get(d)||0))/1e6};
     r.dg=T(ga('g16',d)-al$);r.dom=r.dg;r.ab=al$>0?0:null;
     const u=UR.w.get(d)||(me(d)-d<=2*DAY?UR.m.get(me(d)):null),e1=me(d),e0=ms0(d)-DAY,M0=MM.get(e0),M1=MM.get(e1);
-    if(u&&u.f!=null&&u.e!=null&&!al$){
-      // Kullanıcı onayı 20.12.2026 ("çevir"): swaptaki altın, TCMB haftalık Uluslararası Rezervler tablosundaki "geri alınacak altın"dan (II.3.f, piyasa değeri)
-      //   toplam ton = f ÷ TCMB altın fiyatı (I.A.4 değer ÷ ons) × 31,1035. Yurt dışı payı: geri ödenecek $ (II.3.e) 0 ise yok; değişmediyse ton aynı kalır; değiştiyse (f − g16) ÷ fiyat. Bankalarla = toplam − yurt dışı.
-      const pu=u.au&&u.oz?u.au/u.oz:px,tot=u.f/pu*OZ;r.ue=u.e;r.ab=Math.abs(u.e)<1?0:p&&p.ue===u.e&&p.ab>0?p.ab:Math.max(0,(u.f-ga('g16',d))/pu*OZ);r.dom=tot-r.ab}
+    if(!al$)r.ab=abAt(d);
+    if(u&&u.f!=null&&r.ab!=null&&!al$){
+      // Kullanıcı onayı 20.12.2026 ("çevir"): swaptaki altın, TCMB Uluslararası Rezervler tablosundaki "geri alınacak altın"dan (II.3.f, piyasa değeri)
+      //   toplam ton = f ÷ TCMB altın fiyatı (altın rezervinin değeri ÷ ons) × 31,1035. Bankalarla = toplam − yurt dışı.
+      r.ue=u.e;r.dom=u.f/px$(d)*OZ-r.ab}
     else if(M0&&M1){
       // Haftalık tablo yoksa iki ay sonu tablosu arasında köprü: ileri = önceki ay sonu tonu + günlük akım, geri = bu ay sonu tonu − sonraki akım; ay sonuna uzaklıkla ağırlıklı
-      const c=at(CF,d),c0=at(CF,e0),c1=at(CF,e1),w=(e1-d)/(e1-e0);if(c!=null&&c0!=null&&c1!=null)r.dom=w*(M0.dom+c-c0)+(1-w)*(M1.dom-(c1-c));
-      // yurt dışı swap: iki ay sonunda da yoksa 0; geri ödenecek döviz iki ay sonunda aynıysa ton değişmemiştir; değiştiyse hafta hafta bilinmez (Aylık görünümde var)
-      if(M0.ab===0&&M1.ab===0)r.ab=0;else if(M0.ab>0&&M0.k40===M1.k40){r.ab=M0.ab;r.ue=M0.k40}}
+      const c=at(CF,d),c0=at(CF,e0),c1=at(CF,e1),w=(e1-d)/(e1-e0);if(c!=null&&c0!=null&&c1!=null)r.dom=w*(M0.dom+c-c0)+(1-w)*(M1.dom-(c1-c))}
     r.E=r.ab==null?null:r.a-r.bank+r.dom+r.ab;
     flow(r,p);if(p)out.push(r);p=r}
   // Geçici hafta (kullanıcı onayı 20.12.2026): haftalık vaziyet yayımlanmadan, son Cuma'dan sonraki günlerin bankalarla swap kısmı günlük stoktan
@@ -625,7 +630,7 @@ function load(p){let H=null,n=0;for(const s of strs(p))for(const line of s.split
     for(let i=1;i<c.length;i++){const v=parseFloat(c[i]);if(H[i]&&c[i]!==''&&isFinite(v)){data[H[i]].set(d,v);n++}}}return n}
 function ensure(){}
 // TCMB haftalık Uluslararası Rezervler tablosu (EVDS'te yok) yayın anında gömülür (build_artifact.py; urdl.json ya da seed)
-loadUR({"kaynak":"TCMB Uluslararası Rezervler ve Döviz Likiditesi haftalık tablosu (CI çıktısı urdl.json, 13.12.2026)","w":{"2026-11-06":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3678.0,"f1":3678.0,"f2":0.0,"f3":0.0,"au":104041.0,"oz":25.560613853746364},"2026-11-13":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3748.0,"f1":3748.0,"f2":0.0,"f3":0.0,"au":99700.0,"oz":25.576224958605945},"2026-11-20":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3934.0,"f1":3934.0,"f2":0.0,"f3":0.0,"au":91596.0,"oz":25.557996945681353},"2026-11-27":{"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8940.0,"f1":1716.0,"f2":7224.0,"f3":0.0,"au":86332.0,"oz":23.51016300416352},"2026-12-04":{"au":85796.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8666.0,"f1":1496.0,"f2":7170.0,"f3":0.0,"k":-34571.0,"k1":-18262.0,"k2":0.0,"k3":-16309.0},"2026-12-11":{"au":87605.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":9814.0,"f1":2492.0,"f2":7322.0,"f3":0.0,"k":-34806.0,"k1":-18498.0,"k2":0.0,"k3":-16308.0}},"m":{"2026-10-31":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":2821.0,"f1":2821.0,"f2":0.0,"f3":0.0,"au":102017.0,"oz":25.625},"2026-11-30":{"au":85907.0,"oz":23.487,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8490.0,"f1":1295.0,"f2":7195.0,"f3":0.0,"k":-30576.0,"k1":-14259.0,"k2":0.0,"k3":-16317.0}}});
+loadUR({"kaynak":"TCMB Uluslararası Rezervler ve Döviz Likiditesi haftalık tablosu (CI çıktısı urdl.json, 13.12.2026)","w":{"2026-03-20":{"e":-5184.0,"e1":-5019.0,"e2":-165.0,"e3":0.0,"f":7136.0,"f1":6986.0,"f2":150.0,"f3":0.0},"2026-07-17":{"e":-5571.0,"e1":-3748.0,"e2":-1823.0,"e3":0.0,"f":8694.0,"f1":6937.0,"f2":1757.0,"f3":0.0},"2026-08-14":{"e":-1823.0},"2026-11-06":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3678.0,"f1":3678.0,"f2":0.0,"f3":0.0,"au":104041.0,"oz":25.560613853746364},"2026-11-13":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3748.0,"f1":3748.0,"f2":0.0,"f3":0.0,"au":99700.0,"oz":25.576224958605945},"2026-11-20":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3934.0,"f1":3934.0,"f2":0.0,"f3":0.0,"au":91596.0,"oz":25.557996945681353},"2026-11-27":{"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8940.0,"f1":1716.0,"f2":7224.0,"f3":0.0,"au":86332.0,"oz":23.51016300416352},"2026-12-04":{"au":85796.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8666.0,"f1":1496.0,"f2":7170.0,"f3":0.0,"k":-34571.0,"k1":-18262.0,"k2":0.0,"k3":-16309.0},"2026-12-11":{"au":87605.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":9814.0,"f1":2492.0,"f2":7322.0,"f3":0.0,"k":-34806.0,"k1":-18498.0,"k2":0.0,"k3":-16308.0}},"m":{"2026-10-31":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":2821.0,"f1":2821.0,"f2":0.0,"f3":0.0,"au":102017.0,"oz":25.625},"2026-11-30":{"au":85907.0,"oz":23.487,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8490.0,"f1":1295.0,"f2":7195.0,"f3":0.0,"k":-30576.0,"k1":-14259.0,"k2":0.0,"k3":-16317.0}}});
 const REQ=[],add=(ks,s,e)=>REQ.push({q:ks.map(k=>NS[k]||NX[k]).join('-'),s,e,ok:false,busy:true,tried:false,err:null,off:null});
 {const t=today.getTime();let s=MINS.d;while(s<=t){const e=Math.min(Date.UTC(new Date(s).getUTCFullYear()+2,0,1)-864e5,t);add(['g6','g14','g16','g18','px'],s,e);s=e+864e5}
   add(['wa','wz','wb','wt','hz','yb','c1','c2'],Date.UTC(2020,11,1),t);add(['ma','mz','mb','mt'],Date.UTC(2020,11,1),t);add(['k40','k44','k10'],Date.UTC(2020,11,1),t);
