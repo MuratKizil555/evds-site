@@ -192,6 +192,7 @@ const U=()=>unit==='t'?'ton':'mr $';const NF=()=>unit==='t'?nf1:nf2;
 const V=(ton,px)=>ton==null?null:unit==='t'?ton:ton*px/OZ/1000;
 const zr=v=>v!=null&&Math.abs(v)<(unit==='t'?.05:.005)?0:v;const F=v=>v==null?'—':NF().format(v).replace('-','−');const FS=x=>{const v=zr(x);return v==null?'—':sgn(v)+NF().format(Math.abs(v))};
 function niceStep(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+/*ALTIN-START: bu blok scripts/build_altin.py ile assets/altin.js'e kopyalanır (Brüt rezerv sayfası da kullanır)*/
 const S=k=>CACHE['s_'+k]||(CACHE['s_'+k]=[...data[k].entries()].sort((a,b)=>a[0]-b[0]));const PS=()=>CACHE.ps||(CACHE.ps=lbmaPx(S('px')));
 const at=(arr,d)=>{let lo=0,hi=arr.length-1,v=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=d){v=arr[m][1];lo=m+1}else hi=m-1}return v};
 // TCMB'ye ait altın E = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat + yurt dışı bankaların altın hesabı) + swapla verilen altın (bankalar + yurt dışı) − swapla bankalardan gelen altın (g6 + g14 + g18; Temmuz 2024'te bitti)
@@ -257,6 +258,7 @@ function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0
       for(let k=0;k<=ix.length;k++){let c=0,pr=R[ix[0]-1].ab??q.ab;ix.forEach((j,m)=>{const x=m<k?q:n,o=m<k?n:q;if(nt(j)!=null&&df$(j,x)>df$(j,o))c+=1e4;c+=Math.abs(B(R[j])-B(R[j-1])+x.ab-pr);pr=x.ab});if(R[end])c+=Math.abs(B(R[end])-B(R[end-1])+(R[end].ab??n.ab)-pr);if(!best||c<best.c-1e-9)best={c,k}}
       ix.forEach((j,m)=>{const x=m<best.k?q:n,o=m<best.k?n:q;R[j].ab=x.ab;R[j].ue=x.k;R[j].est=nt(j)!=null&&df$(j,x)<=df$(j,o)?'b':'e'})}
     let z=null;for(const r of R){own0(r);flow(r,z);r.fe=r.est==='e'||!!(z&&z.est==='e');z=r}}
+/*ALTIN-END*/
   // Geçici hafta (kullanıcı onayı 20.12.2026): haftalık vaziyet yayımlanmadan, son Cuma'dan sonraki günlerin bankalarla swap kısmı günlük stoktan
   //   (günlük görünümle aynı ton: her işlem kendi gününün fiyatıyla). Alım-satım ve yurt dışı swap o hafta için bilinmez.
   // TL karşılığı döviz + altın alımı (birlikte): Döviz alım-satım tahmini sayfasının onaylı formülü, (önceki Cuma, son gün] toplamı

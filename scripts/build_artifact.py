@@ -54,6 +54,9 @@ PAGES = {
     "uzlasmali": ("artifact_loader_uzlasmali.js", "https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc"),
     "depo": ("artifact_loader_depo.js", "https://claude.ai/artifact/WKWpAitaVs5ajYXVcVUFKK"),  # 24.12.2026
 }
+import subprocess
+subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_altin.py")], check=True)  # assets/altin.js (Altın sayfasındaki ortak hesap)
+al_src = open(os.path.join(ROOT, "assets", "altin.js"), encoding="utf-8").read()
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
 ck_src = open(os.path.join(ROOT, "assets", "chartkit.js"), encoding="utf-8").read()
 os.makedirs(os.path.join(ROOT, "artifact"), exist_ok=True)
@@ -115,13 +118,14 @@ for page, (loader_file, _) in PAGES.items():
         html = html.replace(f'href="../{p}/"', f'href="{url}"')
     html = html.replace('<script src="../assets/nav.js"></script>', "<script>\n" + nav + "\n</script>")
     html = html.replace('<script src="../assets/chartkit.js"></script>', "<script>\n" + ck_src + "\n</script>")
+    html = html.replace('<script src="../assets/altin.js"></script>', "<script>\n" + al_src + "\n</script>")
     if '<script src="../assets/lbma.js"></script>' in html:
         import subprocess, tempfile
         _t = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8")
         _t.write(open(os.path.join(ROOT, "assets", "lbma.js"), encoding="utf-8").read()); _t.close()
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "embed_lbma.py"), _t.name], check=True, capture_output=True)
         html = html.replace('<script src="../assets/lbma.js"></script>', "<script>\n" + open(_t.name, encoding="utf-8").read() + "\n</script>")
-    assert "chartkit.js" not in html
+    assert "chartkit.js" not in html and 'src="../assets/' not in html
     assert (not loader_file or "watchTool" in html or page == "hmb") and "data/" not in html.split("<script>")[-1] and "nav.js" not in html
     open(os.path.join(ROOT, "artifact", page + ".html"), "w", encoding="utf-8").write(html)
     print(f"artifact/{page}.html yazıldı")

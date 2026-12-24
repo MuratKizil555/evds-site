@@ -81,7 +81,7 @@ def monthly_avg(daily):
     return {m: sum(v) / len(v) for m, v in groups.items()}
 
 # Seri kodları (skill: onaylanmış formüller)
-WEEKLY = {"tot": "TP.AB.TOPLAM", "gold": "TP.AB.C1", "fx": "TP.AB.C2"}  # haftalık (Cuma), milyon $
+WEEKLY = {"tot": "TP.AB.TOPLAM", "gold": "TP.AB.C1", "fx": "TP.AB.C2", "a11": "TP.BL0021"}  # haftalık (Cuma), milyon $; a11 fiziki altın (safi gram, 2013'ten düzenli) → Brüt rezervde fiyat/miktar ayrımı
 DAILY_TO_WEEKLY = {"A02": "TP.AB.A02", "A10": "TP.AB.A10", "A13": "TP.AB.A13", "usd": "TP.DK.USD.A.YTL"}  # iş günü -> haftanın son değeri, Cuma etiketli
 DAILY = {"px": "TP.ALTINPIYASA.KAP03"}  # BİST altın USD/ons, iş günü
 
