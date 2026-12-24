@@ -109,13 +109,17 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .thead2{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.ghost{font:500 14px Archivo,sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .hov{cursor:pointer}
 .note2{font-size:13px;color:var(--mut);margin:10px 0 0}
+.mode{align-items:flex-start}.mc{display:flex;flex-direction:column;align-items:center;gap:12px}.mode #ub{position:relative;font-size:14px;min-height:38px;padding:0 14px}.mode #ub[hidden]{display:none}#ub::before{content:"";position:absolute;left:50%;top:-13px;height:12px;border-left:1px solid var(--ink)}
+.ur{display:grid;grid-template-columns:190px minmax(0,1fr) 64px 76px 58px;gap:12px;align-items:center;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}.ur i{height:18px}.ur b{display:block;height:100%;min-width:1px;background:var(--red)}.ur span:nth-of-type(n+2){text-align:right;font-weight:700}.ur span:last-child{font-weight:500;color:var(--mut)}@media(max-width:520px){.mc{flex:1 1 auto}.mc button[data-m]{flex:none;width:100%}.mode #ub{flex:none}.ur{grid-template-columns:104px minmax(0,1fr) 44px 58px 44px;gap:6px;font-size:13px}}
+.legend[hidden]{display:none}.mode button{white-space:nowrap}@media(max-width:520px){.mode button{flex:1 1 auto;font-size:14px;padding:0 8px}}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
   <h1>Altın ithalatı</h1>
-  <p class="sub">Borsa İstanbul Kıymetli Madenler Piyasası · aylık</p>
+  <p class="sub" id="sub">Borsa İstanbul Kıymetli Madenler Piyasası · aylık</p>
+  <div class="mode" id="mode" role="group" aria-label="Altın verisi"><button data-m="b" aria-pressed="true">BİST ithalatı</button><div class="mc"><button data-m="n" aria-pressed="false">Parasal olmayan altın</button><button id="ub" aria-pressed="false" hidden>Ülke dağılımı</button></div></div>
   <div class="tiles">
     <div class="tile"><b>İthalat</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>USD karşılığı</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -132,6 +136,8 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
     </div>
   </div>
   <h2 class="ch">Aylık altın ithalatı (kg)</h2>
+  <div class="legend" id="leg" hidden><span><i style="background:var(--up)"></i>İhracat</span><span><i style="background:var(--red)"></i>İthalat (sıfırın altında)</span></div>
+  <div id="ulk" hidden></div>
   <div class="fig" id="f1" style="min-height:380px"><svg id="s1" role="img" aria-label="Aylık altın ithalatı, kilogram"></svg><div class="tip" id="t1"></div></div>
   <div class="thead2"><h2 class="ch" style="margin-top:28px">Ons fiyatıyla USD ve TL karşılığı</h2></div>
   <div class="scroll"><table class="tbl" id="tbl"></table></div>
@@ -358,8 +364,8 @@ window.wkSnap = function (from, to) {
 <script>
 {
 const $=id=>document.getElementById(id);
-const S={kg:'TP.GOLDIMPRT.V1',px:'TP.ALTINPIYASA.KAP03',usd:'TP.DK.USD.A.YTL'};
-const data={kg:new Map(),px:new Map(),usd:new Map()};
+const S={kg:'TP.GOLDIMPRT.V1',px:'TP.ALTINPIYASA.KAP03',usd:'TP.DK.USD.A.YTL',ix:'TP.HARICCARIACIK.K2',im:'TP.HARICCARIACIK.K3',nt:'TP.HARICCARIACIK.K4'};let mode='b';
+const data={kg:new Map(),px:new Map(),usd:new Map(),ix:new Map(),im:new Map(),nt:new Map()};
 const MIN=Date.UTC(1995,6,1),OZ=32.1507466;
 const kf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0});
 const d1=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -370,7 +376,7 @@ let range={from:null,to:null},preset='3',cur=[],sel=null;
 const ym=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')};
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 // USD karşılığı = kg × 32,1507 × ons fiyatı (aylık ort.); TL karşılığı = USD karşılığı × USD/TL (aylık ort.)
-function rows(){return [...data.kg.keys()].sort((a,b)=>a-b).map(d=>{const kg=data.kg.get(d),p=data.px.get(d),k=data.usd.get(d);const oz=kg*OZ;const u=p!=null?oz*p:null;return {d,kg,oz,p:p??null,k:k??null,u,t:(u!=null&&k!=null)?u*k:null}})}
+function rows(){if(mode==='n')return nrows();return [...data.kg.keys()].sort((a,b)=>a-b).map(d=>{const kg=data.kg.get(d),p=data.px.get(d),k=data.usd.get(d);const oz=kg*OZ;const u=p!=null?oz*p:null;return {d,kg,oz,p:p??null,k:k??null,u,t:(u!=null&&k!=null)?u*k:null}})}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function axisX(view,X,H,narrow){if(!view.length)return '';const yrs=(view[view.length-1].d-view[0].d)/(365*864e5);let g='',last=null,lastX=-1e9;const minGap=narrow?48:64;
   const key=yrs>2?(d=>d.getUTCFullYear()):(d=>d.getUTCFullYear()*12+d.getUTCMonth());
@@ -378,7 +384,7 @@ function axisX(view,X,H,narrow){if(!view.length)return '';const yrs=(view[view.l
   for(const r of view){const d=new Date(r.d),k=key(d);if(k!==last){const x=X(r.d);if(x-lastX>=minGap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${lab(d)}</text>`;lastX=x}last=k}}
   return g}
 const fU=v=>v==null?'—':d1.format(v/1e6), fT=v=>v==null?'—':d2.format(v/1e9);
-function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!view.length){svg.innerHTML='';return}
+function draw(view){if(mode==='n')return drawN(view);const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!view.length){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?48:64,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b;const n=Math.max(view.length,12);const idx=new Map(view.map((r,i)=>[r.d,i]));const X=d=>m.l+(idx.get(d)+.5)/n*w;
   const hi=Math.max(...view.map(r=>r.kg))*1.08||1;const Y=v=>m.t+(hi-v)/hi*h;const st=niceStep(hi,narrow?4:5);let g='';
   for(let v=0;v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${kf.format(v)}</text>`;
@@ -390,7 +396,7 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
   svg.innerHTML=g;const tip=$('t1'),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
   hov.addEventListener('mousemove',e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=view[0],bd=1e9;for(const q of view){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}const bx=X(b.d);
     hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>İthalat: <b>${kf.format(b.kg)}</b> kg<br>USD karşılığı: ${fU(b.u)} milyon $<br>TL karşılığı: ${fT(b.t)} milyar TL`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>İthalat: <b>${kf.format(b.kg)}</b> kg (${d1.format(b.kg/1e3)} ton)<br>USD karşılığı: ${fU(b.u)} milyon $<br>TL karşılığı: ${fT(b.t)} milyar TL`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=view[0],bd=1e9;for(const q of view){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}sel=(sel===b.d)?null:b.d;draw(cur);table(cur);$('tbl').scrollIntoView({block:'nearest',behavior:'smooth'})})}
 const mm=t=>new Intl.DateTimeFormat('tr-TR',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(t));
@@ -401,9 +407,9 @@ const prevY=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear()-1,d.getUT
 function agg(rs){const kg=rs.reduce((a,r)=>a+r.kg,0),pr=rs.filter(r=>r.u!=null&&r.t!=null);const oz=pr.reduce((a,r)=>a+r.oz,0),U=pr.reduce((a,r)=>a+r.u,0),T=pr.reduce((a,r)=>a+r.t,0);return {kg,U,T,p:pr.length?U/oz:null,k:pr.length?T/U:null,full:pr.length===rs.length}}
 const pct=(a,b)=>(a==null||b==null||!b)?null:(a/b-1)*100;
 const pf=v=>v==null?'—':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':v<0?'−':''}%${d1.format(Math.abs(v))}</span>`;
-function row(lab,A,cls){return `<tr${cls?` class="${cls}"`:''}><td>${lab}</td><td>${kf.format(A.kg)}</td><td>${A.full&&A.p!=null?d2.format(A.p):'—'}</td><td>${A.full?fU(A.U):'—'}</td><td>${A.full&&A.k!=null?d2.format(A.k):'—'}</td><td>${A.full?fT(A.T):'—'}</td></tr>`}
-function table(view){const t=$('tbl');if(!view.length){t.innerHTML='';return}if(sel!=null&&!view.some(r=>r.d===sel))sel=null;
-  let h='<thead><tr><th>Dönem</th><th>İthalat (kg)</th><th>Ons fiyatı ($)</th><th>USD karşılığı (milyon $)</th><th>USD/TL</th><th>TL karşılığı (milyar TL)</th></tr></thead><tbody>';
+function row(lab,A,cls){return `<tr${cls?` class="${cls}"`:''}><td>${lab}</td><td>${kf.format(A.kg)}</td><td>${d1.format(A.kg/1e3)}</td><td>${A.full&&A.p!=null?d2.format(A.p):'—'}</td><td>${A.full?fU(A.U):'—'}</td><td>${A.full&&A.k!=null?d2.format(A.k):'—'}</td><td>${A.full?fT(A.T):'—'}</td></tr>`}
+function table(view){if(mode==='n')return tableN(view);const t=$('tbl');if(!view.length){t.innerHTML='';return}if(sel!=null&&!view.some(r=>r.d===sel))sel=null;
+  let h='<thead><tr><th>Dönem</th><th>İthalat (kg)</th><th>İthalat (ton)</th><th>Ons fiyatı ($)</th><th>USD karşılığı (milyon $)</th><th>USD/TL</th><th>TL karşılığı (milyar TL)</th></tr></thead><tbody>';
   const cur=sel!=null?view.filter(x=>x.d===sel):view;const all=rows(),byD=new Map(all.map(r=>[r.d,r]));
   const prev=cur.map(r=>byD.get(prevY(r.d)));const okPrev=prev.every(Boolean);
   const A=agg(cur),B=okPrev?agg(prev):null;
@@ -411,14 +417,62 @@ function table(view){const t=$('tbl');if(!view.length){t.innerHTML='';return}if(
   const labB=sel!=null?mf.format(new Date(prevY(sel))):`${mm(prevY(cur[0].d))} – ${mm(prevY(cur[cur.length-1].d))}`;
   h+=row(lab,A,'tot');
   if(B){h+=row('Geçen yılın aynı dönemi · '+labB,B);
-    const both=A.full&&B.full;h+=`<tr class="chg"><td>Geçen yılın aynı dönemine göre değişim</td><td>${pf(pct(A.kg,B.kg))}</td><td>${both?pf(pct(A.p,B.p)):'—'}</td><td>${both?pf(pct(A.U,B.U)):'—'}</td><td>${both?pf(pct(A.k,B.k)):'—'}</td><td>${both?pf(pct(A.T,B.T)):'—'}</td></tr>`}
-  else h+=`<tr><td colspan="6" style="text-align:left;color:var(--mut)">Geçen yılın aynı dönemi için veri yok.</td></tr>`;
+    const both=A.full&&B.full;h+=`<tr class="chg"><td>Geçen yılın aynı dönemine göre değişim</td><td>${pf(pct(A.kg,B.kg))}</td><td>${pf(pct(A.kg,B.kg))}</td><td>${both?pf(pct(A.p,B.p)):'—'}</td><td>${both?pf(pct(A.U,B.U)):'—'}</td><td>${both?pf(pct(A.k,B.k)):'—'}</td><td>${both?pf(pct(A.T,B.T)):'—'}</td></tr>`}
+  else h+=`<tr><td colspan="7" style="text-align:left;color:var(--mut)">Geçen yılın aynı dönemi için veri yok.</td></tr>`;
   t.innerHTML=h+'</tbody>'}
 function render(){const all=rows();if(!all.length)return;const L=all[all.length-1];const lm='Son veri: '+mf.format(new Date(L.d));
   const set=(id,v,u)=>{$(id).textContent=v+' ';const s=document.createElement('small');s.textContent=u;$(id).append(s)};
-  set('k1',kf.format(L.kg),'kg');set('k2',fU(L.u),'milyon $');set('k3',fT(L.t),'milyar TL');for(const k of ['d1','d2','d3'])$(k).textContent=lm;
+  if(mode==='n'){set('k1',kf.format(L.m),'milyon $');set('k2',kf.format(L.x),'milyon $');set('k3',sg(L.n),'milyon $')}else{set('k1',kf.format(L.kg),'kg');set('k2',fU(L.u),'milyon $');set('k3',fT(L.t),'milyar TL')}for(const k of ['d1','d2','d3'])$(k).textContent=lm;
+  if(mode==='n'){if(L.p)[['d1',L.m],['d2',L.x],['d3',L.n]].forEach(([k,v])=>$(k).textContent=`≈ ${tf(TN(v,L.p),k==='d3')} ton · ${lm}`)}else $('d1').textContent=`${d1.format(L.kg/1e3)} ton · ${lm}`;
   const from=range.from??(L.d-3*365*864e5),to=range.to??L.d;const view=all.filter(r=>r.d>=from&&r.d<=to);cur=view;table(view);draw(view);
   $('rng').textContent=view.length?'Kaynak: EVDS':'Seçili aralıkta veri yok.'}
+// Parasal olmayan altın (ödemeler dengesi, milyon $): x ihracat, m ithalat, n net = ihracat − ithalat (EVDS'in kendi net serisi)
+function nrows(){return [...data.im.keys()].filter(d=>data.ix.has(d)&&data.nt.has(d)).sort((a,b)=>a-b).map(d=>({d,x:data.ix.get(d),m:data.im.get(d),n:data.nt.get(d),p:data.px.get(d)??null}))}
+// Ton karşılığı (tahmini) = tutar ÷ o ayın ortalama BİST ons fiyatı ÷ 32.150,7466; fiyat Temmuz 2018'den
+const TN=(v,p)=>p?v*1e6/p/OZ/1e3:null,tsum=(rs,f)=>rs.some(r=>!r.p)?null:rs.reduce((a,r)=>a+TN(f(r),r.p),0),tf=(v,s)=>v==null?'—':(v<0?'−':s&&v>0?'+':'')+d1.format(Math.abs(v)),tt=(v,p,s)=>p?` (≈ ${tf(TN(v,p),s)} ton)`:'';
+const sg=v=>(v<0?'−':v>0?'+':'')+kf.format(Math.abs(v)),cl=v=>v>0?'up':v<0?'dn':'';
+function drawN(view){if(ul)return drawU(view);const svg=$('s1'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!view.length){svg.innerHTML='';return}
+  const narrow=W<520,m={l:narrow?48:64,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=Math.max(view.length,12),X=i=>m.l+(i+.5)/n*w,ink=css('--ink');
+  const hi=Math.max(1,...view.map(r=>Math.max(r.x,r.n)))*1.08,lo=Math.min(-1,...view.map(r=>Math.min(-r.m,r.n)))*1.05,Y=v=>m.t+(hi-v)/(hi-lo)*h,st=niceStep(hi-lo,narrow?5:7);let g='';
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${v<0?'−':''}${kf.format(Math.abs(v))}</text>`;
+  const at=new Map(view.map((r,i)=>[r.d,i]));g+=axisX(view,d=>X(at.get(d)),H,narrow);const bw=Math.min(22,Math.max(1,w/n*.7));
+  view.forEach((r,i)=>{g+=`<rect x="${X(i)-bw/2}" y="${Y(r.x)}" width="${bw}" height="${Y(0)-Y(r.x)}" fill="${css('--up')}"/><rect x="${X(i)-bw/2}" y="${Y(0)}" width="${bw}" height="${Y(-r.m)-Y(0)}" fill="${css('--red')}"/>`;
+    if(r.d===sel)g+=`<rect x="${X(i)-bw/2-2}" y="${Y(r.x)-2}" width="${bw+4}" height="${Y(-r.m)-Y(r.x)+4}" fill="none" stroke="${ink}" stroke-width="2"/>`});
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${ink}"/>`;
+  g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${ink}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
+  svg.innerHTML=g;const tip=$('t1'),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx'),near=e=>Math.max(0,Math.min(view.length-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-m.l)/w*n)));
+  hov.addEventListener('mousemove',e=>{const i=near(e),b=view[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${mf.format(new Date(b.d))}</b><br>İthalat: <b>${kf.format(b.m)}</b> milyon $${tt(b.m,b.p)}<br>İhracat: ${kf.format(b.x)} milyon $${tt(b.x,b.p)}<br>Net: ${sg(b.n)} milyon $${tt(b.n,b.p,1)}`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const b=view[near(e)];sel=sel===b.d?null:b.d;draw(cur);table(cur)})}
+function tableN(view){if(ul)return;const t=$('tbl');if(!view.length){t.innerHTML='';return}if(sel!=null&&!view.some(r=>r.d===sel))sel=null;
+  const c=sel!=null?view.filter(r=>r.d===sel):view,by=new Map(nrows().map(r=>[r.d,r])),pv=c.map(r=>by.get(prevY(r.d))),sum=rs=>({n:rs.reduce((a,r)=>a+r.n,0),tn:tsum(rs,r=>r.n)});
+  const lab=f=>c.length===1?mf.format(new Date(f(c[0].d))):`${mm(f(c[0].d))} – ${mm(f(c[c.length-1].d))}`,A=sum(c),tr=(l,q,k)=>`<tr${k?' class="tot"':''}><td>${l}</td><td class="${cl(q.n)}">${sg(q.n)}</td><td class="${cl(q.tn)}">${tf(q.tn,1)}</td></tr>`;
+  let h='<thead><tr><th>Dönem</th><th>Net (milyon $)</th><th>Net (≈ ton)</th></tr></thead><tbody>'+tr(lab(d=>d)+(c.length>1?` (${c.length} ay)`:''),A,1);
+  if(pv.every(Boolean)){const B=sum(pv);h+=tr('Geçen yılın aynı dönemi · '+lab(prevY),B)+`<tr class="chg"><td>Geçen yılın aynı dönemine göre değişim</td><td class="${cl(A.n-B.n)}">${sg(A.n-B.n)}</td><td class="${A.tn==null||B.tn==null?'':cl(A.tn-B.tn)}">${A.tn==null||B.tn==null?'—':tf(A.tn-B.tn,1)}</td></tr>`}
+  else h+='<tr><td colspan="3" style="text-align:left;color:var(--mut)">Geçen yılın aynı dönemi için veri yok.</td></tr>';
+  t.innerHTML=h+'</tbody>'}
+// Ülke dağılımı: ithalat, bin $ (TP.AUITHULKE.*). Diğer ülkeler = toplam ithalat − listedeki ülkeler. Ülke verisi EVDS'te eksik olan aylar toplama girmez
+const UC={ISVI:'İsviçre',BIRL:'Birleşik Arap Emirlikleri',IRAK:'Irak',GAFR:'Güney Afrika',ABDE:'ABD',ALMA:'Almanya',AVST:'Avustralya',KANA:'Kanada',INGI:'Birleşik Krallık',RUSY:'Rusya',HONG:'Hong Kong',GANA:'Gana',BOLI:'Bolivya',ITAL:'İtalya',
+LIBY:'Libya',PERU:'Peru',VENE:'Venezuela',MORI:'Moritanya',HOLL:'Hollanda',BELC:'Belçika',MISI:'Mısır',BREZ:'Brezilya',KOLO:'Kolombiya',GNE:'Gine',LIBE:'Liberya',KIRG:'Kırgızistan',KAZA:'Kazakistan',MADA:'Madagaskar',
+FILR:'Filipinler',MALE:'Malezya',YUNA:'Yunanistan',PANA:'Panama',MEKS:'Meksika',JAPO:'Japonya',SING:'Singapur',ISRA:'İsrail',LUBN:'Lübnan',URDU:'Ürdün',RUAN:'Ruanda',TANZ:'Tanzanya',NIJE:'Nijer',BULG:'Bulgaristan',
+FRAN:'Fransa',SUUD:'Suudi Arabistan',AZER:'Azerbaycan',GURC:'Gürcistan',POLO:'Polonya',CINH:'Çin',TAYL:'Tayland',GKOR:'Güney Kore',KUVE:'Kuveyt',KATA:'Katar',SENE:'Senegal',SUDA:'Sudan',MALI:'Mali',KUZE:'KKTC'};
+const UK=Object.keys(UC),ulk=new Map();let ul=false,loadU=()=>{},uErr='';
+function putU(d,k,v){if(!ulk.has(d))ulk.set(d,{});ulk.get(d)[k]=v/1e3}
+function drawU(view){const el=$('ulk'),ok=[],miss=[];
+  if(!UK.every(k=>[...ulk.values()].some(o=>o[k]!=null))){el.innerHTML=`<p class="note2">${uErr||'Ülke verileri yükleniyor…'}</p>`;return}
+  for(const r of view){const o=ulk.get(r.d);if(!o)continue;const s=UK.reduce((a,k)=>a+(o[k]||0),0);if(UK.some(k=>o[k]==null)&&s<r.m*.9)miss.push(r);else ok.push(r)}
+  const no=miss.length?`<p class="note2">${miss.map(r=>mf.format(new Date(r.d))).join(', ')} dahil değil: EVDS'te ülke verisi eksik.</p>`:'';
+  if(!ok.length){el.innerHTML=no||'<p class="note2">Seçili aralıkta ülke verisi yok (2017\'den başlar).</p>';return}
+  const all=UK.map(k=>[UC[k],ok.reduce((a,r)=>a+(ulk.get(r.d)[k]||0),0),tsum(ok,r=>ulk.get(r.d)[k]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),tot=Math.max(ok.reduce((a,r)=>a+r.m,0),all.reduce((a,x)=>a+x[1],0)),top=all.slice(0,10),rest=tot-top.reduce((a,x)=>a+x[1],0),tm=tsum(ok,r=>r.m),tot2=tm==null?null:Math.max(tm,all.reduce((a,x)=>a+x[2],0)),rest2=tm==null?null:tot2-top.reduce((a,x)=>a+x[2],0),mx=Math.max(rest,top.length?top[0][1]:0)||1;
+  const row=([n,v,q],o)=>`<div class="ur"><span>${n}</span><i><b style="width:${v/mx*100}%${o?';background:var(--mut)':''}"></b></i><span>${v<10?d1.format(v):kf.format(v)}</span><span>${q==null?'—':'≈ '+tf(q)+' t'}</span><span>%${d1.format(v/tot*100)}</span></div>`;
+  el.innerHTML=`<p class="note2" style="margin:0 0 8px">${ok.length>1?mm(ok[0].d)+' – '+mm(ok[ok.length-1].d)+` (${ok.length} ay)`:mf.format(new Date(ok[0].d))} · toplam ${kf.format(tot)} milyon $${tot2==null?'':` (≈ ${tf(tot2)} ton)`}</p>`+top.map(x=>row(x)).join('')+(rest>=.05?row(['Diğer ülkeler',rest,rest2],1):'')+no}
+$('ub').addEventListener('click',()=>{ul=!ul;sel=null;if(ul)loadU();heads();render()});
+function heads(){const n=mode==='n',b=document.querySelectorAll('.tile>b'),c=document.querySelectorAll('.ch');['İthalat',n?'İhracat':'USD karşılığı',n?'Net':'TL karşılığı'].forEach((t,i)=>b[i].textContent=t);
+  $('sub').textContent=n?'Ödemeler dengesi · aylık':'Borsa İstanbul Kıymetli Madenler Piyasası · aylık';c[0].textContent=ul?'Ülkelere göre ithalat (milyon $ ve ton)':n?'Aylık parasal olmayan altın ticareti (milyon $)':'Aylık altın ithalatı (kg)';c[1].textContent=n?'Dönem toplamı':'Ons fiyatıyla USD ve TL karşılığı';
+  $('leg').hidden=!n||ul;$('ulk').hidden=!ul;$('ub').hidden=!n;$('ub').setAttribute('aria-pressed',String(ul));for(const q of ['.fig','.thead2','.scroll'])document.querySelector(q).style.display=ul?'none':'';$('s1').setAttribute('aria-label',n?'Aylık parasal olmayan altın ihracatı ve ithalatı, milyon dolar':'Aylık altın ithalatı, kilogram')}
+for(const b of document.querySelectorAll('#mode [data-m]'))b.addEventListener('click',()=>{if(mode===b.dataset.m&&!ul)return;mode=b.dataset.m;sel=null;ul=false;for(const q of document.querySelectorAll('#mode [data-m]'))q.setAttribute('aria-pressed',String(q===b));
+  heads();for(const k of ['k1','k2','k3','d1','d2','d3'])$(k).textContent=k[0]==='k'?'—':'';cur=[];draw(cur);table(cur);if(preset)setPreset(preset);else render()});
 const ro=new ResizeObserver(()=>draw(cur));ro.observe($('s1'));
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
@@ -437,14 +491,19 @@ function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
   const end=new Date().toISOString().slice(0,10);
-  const jobs=[['kg','1995-07-01',null],['px','2018-07-01','5'],['usd','1995-07-01','5']];
+  // Ülke serileri yalnızca düğmeye basılınca çekilir: tek istekte 14 ülke, 4 istek
+  let asked=false;loadU=()=>{if(asked)return;asked=true;for(let i=0;i<UK.length;i+=14)mcp.watchTool(SERVER,TOOL,{series_code:UK.slice(i,i+14).map(k=>'TP.AUITHULKE.'+k).join('-'),start_date:'2017-01-01',end_date:end,full_data:true},ev=>{
+    if(ev.type==='data'){let hd=null;for(const s of strs(ev.result&&ev.result.payload))for(const l of s.split('\n')){if(!l.includes('|'))continue;const c=l.split('|').slice(1,-1).map(z=>z.trim());if(/^Tarih/.test(c[0])){hd=c.map(z=>z.split('_').pop());continue}const d=pdate(c[0]||'');if(d==null||!hd)continue;c.forEach((z,j)=>{if(j&&z!==''&&isFinite(+z)&&UC[hd[j]])putU(d,hd[j],+z)})}}
+    else if(ev.type==='error')uErr='Ülke verileri alınamadı: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor');
+    if(ul)render()})};if(ul)loadU();
+  const jobs=[['kg','1995-07-01',null],['px','2018-07-01','5'],['usd','1995-07-01','5'],['ix','1996-01-01',null],['im','1996-01-01',null],['nt','1996-01-01',null]];
   for(const [k,start,freq] of jobs){
     // aylık seriler 1000 satır sınırının altında; tek istekte gelir
     const inp={series_code:S[k],start_date:start,end_date:end,full_data:true};if(freq){inp.frequency=freq;inp.aggregation='avg'}
     pending.add(k);mcp.watchTool(SERVER,TOOL,inp,ev=>{
       if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(k);
         status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
-        if(range.to==null){if(rows().length)setPreset(preset??'3')}else render()}
+        if(range.to==null||preset){if(rows().length)setPreset(preset??'3')}else render()}
       else if(ev.type==='error'){pending.delete(k);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}})();
 }
 </script>

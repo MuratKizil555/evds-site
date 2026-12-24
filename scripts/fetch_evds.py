@@ -29,6 +29,8 @@ OUT_ALTIN = os.path.join(os.path.dirname(__file__), "..", "data", "altin.json")
 # Altın ithalatı (BİST, aylık kg). Ons fiyatı ve USD/TL kuru günlük verinin aylık ortalaması.
 ALTIN_KG = "TP.GOLDIMPRT.V1"
 ALTIN_START = dt.date(1995, 7, 1)
+# altin/index.html içindeki UC listesiyle aynı olmalı
+ALTIN_ULKE = "ISVI BIRL IRAK GAFR ABDE ALMA AVST KANA INGI RUSY HONG GANA BOLI ITAL LIBY PERU VENE MORI HOLL BELC MISI BREZ KOLO GNE LIBE KIRG KAZA MADA FILR MALE YUNA PANA MEKS JAPO SING ISRA LUBN URDU RUAN TANZ NIJE BULG FRAN SUUD AZER GURC POLO CINH TAYL GKOR KUVE KATA SENE SUDA MALI KUZE".split()
 OUT_KUR = os.path.join(os.path.dirname(__file__), "..", "data", "kur.json")
 # Rezerv kaynakları: analitik bilanço kalemleri ve TCMB taraflı swap stokları (iş günü)
 OUT_KAYNAK = os.path.join(os.path.dirname(__file__), "..", "data", "kaynak.json")
@@ -200,14 +202,25 @@ def main():
         "kg": series(ALTIN_KG, ALTIN_START, today, chunk_years=15),
         "px": monthly_avg(data["px"]),
         "usd": monthly_avg(raw_daily["usd"]),
+        # Parasal olmayan altın (ödemeler dengesi, aylık, milyon $): ihracat, ithalat, net
+        "ix": series("TP.HARICCARIACIK.K2", dt.date(1996, 1, 1), today, chunk_years=15),
+        "im": series("TP.HARICCARIACIK.K3", dt.date(1996, 1, 1), today, chunk_years=15),
+        "nt": series("TP.HARICCARIACIK.K4", dt.date(1996, 1, 1), today, chunk_years=15),
     }
+    for d, v in altin["nt"].items():
+        if d in altin["ix"] and d in altin["im"] and abs(altin["ix"][d] - altin["im"][d] - v) > 2:
+            raise RuntimeError(f"altin net denkliği tutmuyor: {d}")
     for k, v in altin.items():
         if not v:
             raise RuntimeError(f"altin {k} boş geldi")
         print(f"altin {k}: {len(v)} gözlem, son {max(v)}")
+    # Parasal olmayan altın ithalatı, ülke dağılımı (bie_auithulke, aylık, bin $, 2017'den)
+    ulke = {k: series("TP.AUITHULKE." + k, dt.date(2017, 1, 1), today, chunk_years=20) for k in ALTIN_ULKE}
+    print(f"altin ulke: {len(ulke)} seri, bos {[k for k, v in ulke.items() if not v]}")
     with open(OUT_ALTIN, "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
-                   "series": {k: pairs(v) for k, v in altin.items()}}, f, separators=(",", ":"))
+                   "series": {k: pairs(v) for k, v in altin.items()},
+                   "ulke": {k: pairs(v) for k, v in ulke.items()}}, f, separators=(",", ":"))
     # Kur: USD/TRY ve EUR/TRY günlük (TCMB döviz alış); sepet kur = (USD + EUR) / 2 ve yıllıklandırma sayfada hesaplanır
     eur = series("TP.DK.EUR.A.YTL", dt.date(1999, 1, 1), end)
     if not eur:
