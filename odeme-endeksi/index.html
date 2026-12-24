@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ödeme endeksi · EVDS Pano</title>
-<meta name="claude:search" content="BKM Kartlı Ödeme Endeksi (Kartmetre). Türkiye'de kartla yapılan ödemelerin nominal ve reel (TÜFE'den arındırılmış) yıllık değişimi ve endeks düzeyi, genel ve hanehalkı ayrımıyla aylık çizgi grafikler ve tarih seçimi. Kaynak TCMB EVDS.">
+<meta name="claude:search" content="BKM Kartlı Ödeme Endeksi (Kartmetre). Türkiye'de kartla yapılan ödemelerin nominal ve reel (TÜFE'den arındırılmış) yıllık değişimi, genel ve hanehalkı ayrımıyla aylık çizgi grafik ve tarih seçimi. Kaynak TCMB EVDS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -101,7 +101,6 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
 .math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 :root{--nm:light-dark(#1f6fb2,#4a9be0);--re:light-dark(#d2601a,#e07a35)}
-.mode.two{margin-top:8px}.mode.two button{border-color:var(--line);font-weight:500}.mode.two button[aria-pressed=true]{border-color:var(--ink)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
 .chartwrap{grid-template-columns:minmax(0,1fr) 320px}.pie{border-top-color:var(--ink)}
 .pie td{padding:8px 0 8px 8px}.pie td:first-child,.pie th:first-child{padding-left:0}.pie tr.on td:first-child{font-weight:700}
@@ -116,7 +115,6 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
   <h1>Kartlı ödeme endeksi</h1>
   <p class="sub" id="sub"></p>
   <div class="mode" id="grp" role="group" aria-label="Kapsam"><button data-g="g" aria-pressed="true">Genel</button><button data-g="h" aria-pressed="false">Hanehalkı</button></div>
-  <div class="mode two" id="vw" role="group" aria-label="Gösterim"><button data-v="y" aria-pressed="true">Yıllık değişim</button><button data-v="e" aria-pressed="false">Endeks</button></div>
   <div class="tiles">
     <div class="tile"><b>Reel yıllık değişim</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Nominal yıllık değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
@@ -132,10 +130,9 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
     </div>
   </div>
   <div class="chartwrap"><div>
-    <div class="legend" id="lg"><span><i style="background:var(--nm);height:3px;vertical-align:3px"></i>Nominal</span><span><i style="background:var(--re);height:3px;vertical-align:3px"></i>Reel (enflasyondan arındırılmış)</span><span><i style="background:var(--mut);opacity:.25"></i>Enflasyon etkisi</span></div>
-    <div class="sm" id="t1" hidden>Reel endeks (enflasyondan arındırılmış)</div>
+    <div class="sm" style="margin-top:0">Geçen yılın aynı ayına göre değişim</div>
+    <div class="legend"><span><i style="background:var(--nm);height:3px;vertical-align:3px"></i>Nominal</span><span><i style="background:var(--re);height:3px;vertical-align:3px"></i>Reel (enflasyondan arındırılmış)</span><span><i style="background:var(--mut);opacity:.25"></i>Enflasyon etkisi</span></div>
     <div class="fig" id="f1" style="min-height:400px"><svg id="s1" role="img" aria-label="Kartlı ödeme endeksi grafiği"></svg><div class="tip" id="p1"></div></div>
-    <div id="w2" hidden><div class="sm">Nominal endeks</div><div class="fig" id="f2" style="min-height:260px"><svg id="s2" role="img" aria-label="Nominal kartlı ödeme endeksi grafiği"></svg><div class="tip" id="p2"></div></div></div>
   </div><aside class="pie" id="pie" aria-live="polite"></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
@@ -156,7 +153,7 @@ const NAME={g:'Genel',h:'Hanehalkı'};
 const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setUTCHours(0,0,0,0);
-let grp='g',vw='y',range={from:null,to:null},preset='3',usr=false,sel=null,cur=[];
+let grp='g',range={from:null,to:null},preset='3',usr=false,sel=null,cur=[];
 const iso=t=>new Date(t).toISOString().slice(0,10),ym=t=>iso(t).slice(0,7);
 const prev=d=>{const x=new Date(d);return Date.UTC(x.getUTCFullYear()-1,x.getUTCMonth(),1)};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -174,9 +171,8 @@ function axisX(v,X,H,narrow){if(!v.length)return '';const yrs=(v[v.length-1].d-v
   const key=yrs>2?(d=>d.getUTCFullYear()):(d=>d.getUTCFullYear()*12+d.getUTCMonth()),lab=yrs>2?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
   const T=[];for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){T.push([X(r.d),lab(d)]);last=k}}if(T.length>1&&T[1][0]-T[0][0]<gap)T.shift();
   for(const [x,s] of T)if(x-lastX>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${s}</text>`;lastX=x}return g}
-const PE={};
 // L: çizgiler [{k: alan, c: renk, t: ad}]; pct: yüzde ekseni; fill: ilk iki çizgi arası dolgu
-function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));PE[id]=null;if(!v.length){svg.innerHTML='';return}
+function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));if(!v.length){svg.innerHTML='';return}
   const narrow=W<560,m={l:narrow?46:56,r:narrow?58:96,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=Math.max(v.length,12),ix=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((ix.get(d)??0)+.5)/n*w;
   const vals=v.flatMap(r=>L.map(l=>r[l.k]));let lo=Math.min(...vals),hi=Math.max(...vals);if(pct){lo=Math.min(0,lo);hi=Math.max(0,hi)}const sp=(hi-lo)||Math.abs(hi)||1;hi+=sp*.07;if(!pct||lo<0)lo-=sp*.07;
   const Y=x=>m.t+(hi-x)/(hi-lo)*h,st=niceStep(hi-lo,narrow?4:6);let g='';
@@ -194,14 +190,13 @@ function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.cl
   const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   const show=d=>{const i=ix.get(d);if(i==null)return;const r=v[i],x=X(d);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');
     tip.innerHTML=`<b>${mf.format(new Date(d))}</b>`+L.map(l=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${l.c});margin-right:5px"></i>${l.n}: <b>${pct?pc(r[l.k]):of.format(r[l.k])}</b>`).join('');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+12+tw>W?Math.max(x-tw-12,0):x+12)+'px';tip.style.top='12px'};
-  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};PE[id]={show,hide};const other=()=>PE[id==='s1'?'s2':'s1'];
-  hov.addEventListener('mousemove',e=>{const d=near(e).d;show(d);if(vw==='e')other()?.show(d)});hov.addEventListener('mouseleave',()=>{hide();other()?.hide()});
+  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
+  hov.addEventListener('mousemove',e=>{const d=near(e).d;show(d)});hov.addEventListener('mouseleave',hide);
   hov.addEventListener('click',e=>{const d=near(e).d;sel=sel===d?null:d;render()})}
-function drawAll(){if(vw==='y')draw('s1','p1',cur,[{k:'ny',c:'--nm',t:'nominal',n:'Nominal'},{k:'ry',c:'--re',t:'reel',n:'Reel'}],true,true);
-  else{draw('s1','p1',cur,[{k:'ri',c:'--re',n:'Reel endeks'}],false);draw('s2','p2',cur,[{k:'ni',c:'--nm',n:'Nominal endeks'}],false)}}
+function drawAll(){draw('s1','p1',cur,[{k:'ny',c:'--nm',t:'nominal',n:'Nominal'},{k:'ry',c:'--re',t:'reel',n:'Reel'}],true,true)}
 function render(){const all=rows();if(!all.length)return;const E=all[all.length-1],from=range.from??MIN,to=range.to??E.d;
-  cur=all.filter(r=>r.d>=from&&r.d<=to&&(vw==='e'||r.ny!=null));if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;
-  $('sub').textContent=SUB[grp];$('w2').hidden=vw!=='e';$('t1').hidden=vw!=='e';$('lg').hidden=vw==='e';$('f1').style.minHeight=vw==='e'?'300px':'400px';drawAll();
+  cur=all.filter(r=>r.d>=from&&r.d<=to&&r.ny!=null);if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;
+  $('sub').textContent=SUB[grp];drawAll();
   if(!cur.length){$('rng').textContent='Seçili aralıkta veri yok.';$('pie').innerHTML='';return}
   // Kutular: seçim yoksa son ay; ay tıklandıysa o ay; tarih seçildiyse seçili aylar, geçen yılın aynı aylarına göre
   const s=SER[grp],B=sel!=null?cur.find(r=>r.d===sel):usr?cur[cur.length-1]:E,yv=cur.filter(r=>r.ny!=null),ds=sel!=null||!usr||!yv.length?[B.d]:yv.map(r=>r.d);
@@ -213,10 +208,9 @@ function render(){const all=rows();if(!all.length)return;const E=all[all.length-
   <h3 style="margin-top:18px">Endeks</h3><div class="dt">${mf.format(new Date(B.d))} · Nisan 2015 = 100</div>
   <table><tr><th></th><th>Nominal</th><th>Reel</th></tr>${['g','h'].map(k=>{const a=data[SER[k].n].get(B.d),b=data[SER[k].r].get(B.d);return `<tr class="${k===grp?'on':''}"><td>${NAME[k]}</td><td>${a==null?'—':of.format(a)}</td><td>${b==null?'—':of.format(b)}</td></tr>`}).join('')}</table>`;
   $('rng').textContent=mf.format(new Date(cur[0].d))+' – '+mf.format(new Date(cur[cur.length-1].d))+' · Kaynak: EVDS (BKM)'}
-const ro=new ResizeObserver(()=>drawAll());ro.observe($('s1'));ro.observe($('s2'));
+const ro=new ResizeObserver(()=>drawAll());ro.observe($('s1'));
 const press=(q,f)=>{for(const b of document.querySelectorAll(q))b.setAttribute('aria-pressed',String(f(b)))};
 for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;press('#grp button',x=>x===b);render()});
-for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;press('#vw button',x=>x===b);render()});
 function setPreset(y){preset=y;sel=null;press('#presets button',b=>b.dataset.y===y);const all=rows(),end=all.length?all[all.length-1].d:today.getTime(),d=new Date(end);
   if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setUTCMonth(0);else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else if(y==='6m')d.setUTCMonth(d.getUTCMonth()-5);else{d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCMonth(d.getUTCMonth()+1)}
   const f=Math.max(d.getTime(),MIN);range={from:f,to:end};$('from').value=ym(f);$('to').value=ym(end);render()}
