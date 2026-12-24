@@ -103,7 +103,7 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 :root{--nm:light-dark(#1f6fb2,#4a9be0);--re:light-dark(#d2601a,#e07a35)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin:12px 0 6px}
-.ib{flex:none;visibility:hidden;min-width:168px;border:1px solid var(--ink);padding:7px 12px;font-size:13px;line-height:1.5}
+.ib{flex:none;position:relative;top:40px;z-index:2;pointer-events:none;background:var(--bg);visibility:hidden;min-width:168px;border:1px solid var(--ink);padding:7px 12px;font-size:13px;line-height:1.5}
 .ib b{display:block}.ib p{margin:0;display:flex;align-items:center;gap:6px}.ib i{width:10px;height:10px;border-radius:2px}.ib strong{margin-left:auto;padding-left:16px}
 @media(max-width:620px){.top{flex-direction:column;align-items:stretch}.ib{align-self:flex-end}}
 [hidden]{display:none!important}
@@ -176,7 +176,7 @@ function axisX(v,X,H,narrow){if(!v.length)return '';const yrs=(v[v.length-1].d-v
 // L: çizgiler [{k: alan, c: renk, t: ad}]; pct: yüzde ekseni; fill: ilk iki çizgi arası dolgu
 function draw(id,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));if(!v.length){svg.innerHTML='';return}
   const narrow=W<560,m={l:narrow?46:56,r:narrow?58:96,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=Math.max(v.length,12),ix=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((ix.get(d)??0)+.5)/n*w;
-  const vals=v.flatMap(r=>L.map(l=>r[l.k]));let lo=Math.min(...vals),hi=Math.max(...vals);if(pct){lo=Math.min(0,lo);hi=Math.max(0,hi)}const sp=(hi-lo)||Math.abs(hi)||1;hi+=sp*.07;if(!pct||lo<0)lo-=sp*.07;
+  const vals=v.flatMap(r=>L.map(l=>r[l.k]));let lo=Math.min(...vals),hi=Math.max(...vals);if(pct){lo=Math.min(0,lo);hi=Math.max(0,hi)}const sp=(hi-lo)||Math.abs(hi)||1;hi+=sp*.11;if(!pct||lo<0)lo-=sp*.07;
   const Y=x=>m.t+(hi-x)/(hi-lo)*h,st=niceStep(hi-lo,narrow?4:6);let g='';
   for(let x=Math.ceil(lo/st)*st;x<=hi;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*100)/100||0).toLocaleString('tr-TR')}${pct?'%':''}</text>`;
   g+=axisX(v,X,H,narrow);const P=L.map(l=>v.map(r=>[X(r.d),Y(r[l.k])])),path=q=>q.length<2?'':`M${q[0]}${smooth(q)}`;
