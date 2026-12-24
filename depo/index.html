@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depo · EVDS Pano</title>
+<meta name="claude:search" content="Döviz depoları: TCMB swap işlemlerinden depoya dönen işlemler, döviz depo ihaleleri, döviz depo piyasası hacmi (TCMB EVDS)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, kesin; bir gazetenin ekonomi grafik masası (Rezerv sayfasıyla aynı dil)
+   IDEA: İsviçre tarifesi — sol kenara asılı büyük rakamlar, kalın üst çizgi
+   PICTURE: altın + döviz yığılmış alan grafiği, toplam çizgisi, hover ile haftalık değer
+   COLOUR and TYPE: beyaz zemin, siyah mürekkep, altın için okra, düşüşte sinyal kırmızısı; Archivo
+   LAYOUT: başlık + toplam, değişim şeridi, grafik, altında kırılım kartları ve tablo */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.nav{background:var(--ink);color:var(--bg);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav .brand{font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;margin:0 0 4px}
+.nav .tag{font-size:12px;opacity:.7;margin:0 0 22px}
+.nav a{display:block;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;min-height:44px;opacity:.85}
+.nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.nav a[aria-current=page]{opacity:1;background:var(--bg);color:var(--ink)}
+.nav .soon{display:block;padding:10px 12px;font-size:14px;opacity:.45}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.nav{position:static;height:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px}.nav .tag,.nav .soon{display:none}.nav .brand{margin:0 12px 0 0;font-size:18px}}
+.band{max-width:1240px}
+
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;font-stretch:112%;text-wrap:balance}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:22px}
+.big{font-size:clamp(44px,7vw,76px);font-weight:800;font-stretch:112%;line-height:1}
+.big small{font-size:.38em;font-weight:500;color:var(--mut);margin-left:6px}
+.date{font-size:14px;color:var(--mut);margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.chip{padding:10px 10px 4px 0}
+.chip b{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.chip .v{font-size:20px;font-weight:700;white-space:nowrap}
+.chip .p{font-size:13px;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--red)}.fl{color:var(--mut)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding-top:6px;padding-bottom:6px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mode{display:flex;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chartwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.pie{border-top:5px solid var(--gold);padding-top:10px;font-size:14px}
+.pie h3{font-size:17px;margin:0 0 2px;font-weight:700}.pie .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.pie svg{display:block;width:120px;height:120px;flex:none}
+.pierow{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.side{border-left:2px solid var(--ink);padding-left:14px;flex:1}
+.side table{font-size:13px}.side td{border:0;padding:4px 0 4px 8px}.side td:first-child{padding-left:0;white-space:normal}
+.side .g{color:var(--mut);font-weight:400}.side tr.sum td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+@media(max-width:420px){.pierow{flex-direction:column;align-items:flex-start}}
+.pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
+@media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:700}
+.rng{font-size:14px;color:var(--mut);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border-top:5px solid var(--c);padding-top:12px}
+.card h2{font-size:20px;margin:0;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 span{font-size:14px;font-weight:500;color:var(--mut)}
+.card .val{font-size:34px;font-weight:800;font-stretch:112%;margin:4px 0 2px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.share{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 12px}.share>div{height:100%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut);border-top:2px solid var(--ink);padding-top:14px}
+.note p{margin:0 0 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:14px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.math{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.status{font-size:13px;color:var(--mut)}
+.status.err{color:var(--red)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.share>div{transition:width .4s}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-top:22px}
+.tile>b{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.ch{font-size:18px;font-weight:700;margin:0 0 4px}
+.pie td,.pie th{white-space:nowrap}
+.lk .chartwrap{grid-template-columns:minmax(0,1fr)}
+.lk .pie{max-width:none}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:8px}
+.cards2>div{border-top:2px solid var(--ink);padding-top:10px}.cards2 b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cards2 .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.1}.cards2 .c{font-size:14px;margin-top:2px}
+.pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
+.hov{cursor:default}
+.ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;margin-top:18px}.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pct{font-size:18px;font-weight:600;margin-top:2px}.big.dn{color:var(--red)}.big.up{color:var(--up)}
+.note2{font-size:13px;color:var(--mut);margin:6px 0 0}
+.rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
+@media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+:root{--olive:light-dark(#5f6f1f,#a9c14e)}
+:root{--c1:light-dark(#173a73,#4f7fd1);--c2:light-dark(#d08c2e,#e7a54a);--c3:light-dark(#8a8d93,#9a9ea6);--c4:light-dark(#0f7c7a,#3cc2bf)}
+.hb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:3px 0 0;width:100%}.hb>div{height:100%}
+.cp td{vertical-align:top}.cp .nm{white-space:normal;padding-right:6px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}.hgrid .pie{margin-top:20px}@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+#tip{font-size:12px;padding:5px 8px;line-height:1.35}
+.fig{overflow:hidden;overscroll-behavior:contain}
+.pie[hidden]{display:none}
+.crs{margin-top:12px;border-top:1px solid var(--line)}.cr{display:grid;grid-template-columns:minmax(0,1fr) auto 54px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.cr i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}.cr b{font-weight:600}.cr em{font-style:normal;color:var(--mut);text-align:right}
+.tot{font-size:30px;font-weight:800;font-stretch:112%;line-height:1.1;margin:4px 0 0}
+:root{--c1:light-dark(#0f766e,#2fb3a6);--c2:light-dark(#e0562f,#ff8f6b)}
+.hgrid:has(.pie[hidden]){grid-template-columns:minmax(0,1fr)}@media(max-width:1160px){.hgrid{grid-template-columns:minmax(0,1fr);gap:12px}}
+#mode{flex-wrap:nowrap}#mode button{white-space:nowrap}@media(max-width:520px){#mode{gap:5px}#mode button{flex:1 1 auto;font-size:clamp(10.5px,3.3vw,13px);padding:0 4px}}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
+<header class="band hgrid"><div>
+  <h1>Döviz depoları</h1>
+  <div class="mode" id="mode" role="group" aria-label="Döviz deposu türü"><button data-m="s" aria-pressed="true">Swaptan dönen depo</button><button data-m="i" aria-pressed="false">Depo ihaleleri</button><button data-m="p" aria-pressed="false">Depo piyasası</button></div>
+</div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--c1)" hidden></aside>
+</header>
+<section class="band" style="padding-top:8px">
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from"></label>
+    <label>Bitiş<input type="date" id="to"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="m">1M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="legend" id="lg"></div>
+  <div class="fig" id="fig" style="min-height:400px"><svg id="svg" role="img" aria-label="Döviz depoları grafiği"></svg><div class="tip" id="tip"></div></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
+</section>
+</div></div>
+<script src="../assets/nav.js"></script>
+<script src="../assets/chartkit.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('svg'),tip=$('tip');
+// s,f: bie_swaptektarf 22 (stok) ve 21 (günlük işlem), milyon $ · i*: bie_fxswap TP.FXSWAP01–05, ABD doları ve % · p,n: bie_pydovef döviz depo hacmi (ABD doları) ve adedi, aylık toplam
+const NS={s:'TP.SWAPTEKTAR.SWAPKPDEPOSTOKUSDTUTAR',f:'TP.SWAPTEKTAR.SWAPKPDEPOUSDTUTAR',i1:'TP.FXSWAP01',i2:'TP.FXSWAP02',i3:'TP.FXSWAP03',i4:'TP.FXSWAP04',i5:'TP.FXSWAP05',p:'TP.DF.DP.HACM',n:'TP.DF.DP.ADED'};
+const DIV={i1:1e6,i2:1e6,i3:1e6,p:1e6};
+const data={};for(const k in NS)data[k]=new Map();
+const MODES={
+  s:{main:'s',keys:['s','f'],min:Date.UTC(2021,0,4),end:null,name:'Depo stoku',lg:[['--c1','Stok (milyon $)'],['--c2','Günlük işlem (milyon $)']]},
+  i:{main:'i3',keys:['i1','i2','i3','i4','i5'],min:Date.UTC(2017,0,18),end:Date.UTC(2019,2,22),name:'Döviz depo miktarı',lg:[['--c1','Döviz depo miktarı'],['--c2','TL faiz oranı (%, sağ eksen)']]},
+  p:{main:'p',keys:['p','n'],min:Date.UTC(1990,10,1),end:Date.UTC(2018,9,31),name:'İşlem hacmi',lg:[['--c1','İşlem hacmi (aylık toplam, milyon $)']]}};
+const DAY=864e5,today=new Date();today.setUTCHours(0,0,0,0);
+const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),n2=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}),mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+const iso=d=>new Date(d).toISOString().slice(0,10),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let mode='s',range=null,preset='all',view=[],sel=null,gran='d';
+const lab=d=>{const g=mode==='i'&&gran!=='d'&&view.find(r=>r.d===d);return g?(gran==='m'?mf.format(d):df.format(g.rs[0])+' – '+df.format(g.rs[g.rs.length-1])):mode==='p'?mf.format(d):df.format(d)};
+const val=(k,d)=>{const v=data[k].get(d);return v==null?null:v/(DIV[k]||1)};
+function rows(){return [...data[MODES[mode].main].keys()].filter(d=>d>=MODES[mode].min&&d<=today.getTime()).sort((a,b)=>a-b).map(d=>({d,v:val(MODES[mode].main,d)}))}
+// İhaleler: aralık ≤ 100 gün günlük, ≤ 400 gün haftalık toplam (Pzt–Cum), daha uzun aylık toplam. Dönemler hep tamdır; ortası aralığa düşen dönem çizilir. a,z: dönemin başı ve sonu
+function groups(all){const span=(range.to-range.from)/DAY;gran=span<=100?'d':span<=400?'w':'m';const out=[];
+  for(const r of all){const x=new Date(r.d),a=gran==='d'?r.d:gran==='w'?r.d-((x.getUTCDay()+6)%7)*DAY:Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),1);let g=out[out.length-1];
+    if(!g||g.d!==a){g={d:a,a,z:gran==='d'?a:gran==='w'?a+4*DAY:Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0),v:0,rs:[]};out.push(g)}g.v+=r.v;g.rs.push(r.d)}
+  return out.filter(g=>{const m=Math.min(Math.max((g.a+g.z)/2,g.rs[0]),g.rs[g.rs.length-1]);return m>=range.from&&m<=range.to})}
+// Seçilen gün ya da ay için satırlar (bilgi kutusu ve sağ üst kutu aynı satırları kullanır)
+function items(d){const mn=(k)=>{const v=val(k,d);return v==null?'—':nf.format(v)+' mn $'};
+  if(mode==='s')return [['Stok',mn('s')],['Günlük işlem',mn('f')]];
+  if(mode==='i'){const g=view.find(r=>r.d===d);if(!g)return [['',''],['','']];const sum=k=>nf.format(g.rs.reduce((a,x)=>a+(val(k,x)??0),0))+' mn $',e=g.rs[g.rs.length-1],pe=k=>{const v=val(k,e);return v==null?'—':'% '+n2.format(v)},q=gran==='d'?'':' (dönem sonu)';
+    return [['Döviz depo miktarı',sum('i3')],['İhale miktarı',sum('i1')],['Teklif miktarı',sum('i2')],['Döviz faiz oranı'+q,pe('i4')],['TL faiz oranı'+q,pe('i5')]]}
+  const c=val('n',d);return [['İşlem hacmi',mn('p')],['İşlem adedi',c==null?'—':n0.format(c)]]}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function render(){const all=rows();if(!range)return;view=mode==='i'?groups(all):all.filter(r=>r.d>=range.from&&r.d<=range.to);
+  if(mode==='i')$('lg').querySelector('span').lastChild.textContent='Döviz depo miktarı ('+{d:'günlük',w:'haftalık toplam',m:'aylık toplam'}[gran]+', milyon $)';
+  if(sel!=null&&!view.some(r=>r.d===sel))sel=null;draw();panel();
+  $('rng').textContent=view.length?`Grafik: ${mode==='i'?df.format(view[0].rs[0])+' – '+df.format(view[view.length-1].rs.at(-1)):lab(view[0].d)+' – '+lab(view[view.length-1].d)} · Kaynak: EVDS`:all.length?'Seçili aralıkta veri yok.':''}
+function panel(){const el=$('pie');el.hidden=sel==null;if(sel==null)return;const it=items(sel);
+  el.innerHTML=`<h3>${MODES[mode].name}</h3><div class="dt">${lab(sel)}</div><div class="tot">${it[0][1].replace(' mn $','')} <small style="font-size:14px;font-weight:500;color:var(--mut)">mn $</small></div><table>${it.slice(1).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table>`}
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;if(!view.length){svg.innerHTML='';return}
+  const m={l:W<520?46:56,r:mode==='i'?40:12,t:10,b:28},w=W-m.l-m.r,h=H-m.t-m.b,I=mode==='i',unit=mode==='p'?30.4*DAY:DAY,per=I&&gran!=='d'?(gran==='w'?7*DAY:30.4*DAY):unit;
+  const a=Math.min(Math.max(range.from,MODES[mode].min),I?view[0].a:Infinity),b=Math.max(range.to,a+DAY,I?view[view.length-1].z:0),X=d=>m.l+(d-a+unit/2)/(b-a+unit)*w;
+  let top=Math.max(0,...view.map(r=>r.v));if(mode==='s')top=Math.max(top,...view.map(r=>val('f',r.d)??0));
+  const xc=r=>X(I?(r.a+r.z)/2:r.d);
+  const ymax=(top||100)*1.08,Y=v=>m.t+(ymax-v)/ymax*h,st=niceStep(ymax,W<520?4:6);let g='';
+  for(let y=0;y<=ymax;y+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(y)}" y2="${Y(y)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${n0.format(y)}</text>`;
+  // Tarih ekseni gerçek zamana göre: verinin olmadığı dönemler boş görünür
+  const yrs=(b-a)/(365*DAY),A=new Date(a),t=[];
+  if(yrs>(I?3:2)){for(let y=A.getUTCFullYear()+1;Date.UTC(y,0,1)<=b;y++)t.push([Date.UTC(y,0,1),String(y)])}
+  else if(yrs>.2){for(let k=1;;k++){const d=Date.UTC(A.getUTCFullYear(),A.getUTCMonth()+k,1);if(d>b)break;t.push([d,new Date(d).toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})])}}
+  else for(let d=a+3*DAY;d<=b;d+=7*DAY)t.push([d,new Date(d).toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'})]);
+  let lx=-1e9;for(const [d,s] of t){const x=X(d);if(x-lx<(W<520?48:60)||x<m.l+14||x>m.l+w-14)continue;lx=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${s}</text>`}
+  g+=`<clipPath id="pc"><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#pc)">`;
+  const bw=Math.min(I?30:18,Math.max(1,w*per/(b-a+unit)*.72)),bar=(d,v)=>v>0?`<rect x="${(X(d)-bw/2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Y(0)-Y(v)).toFixed(1)}"/>`:'';
+  if(mode==='s'){const p=view.map((r,i)=>(i?'L':'M')+X(r.d).toFixed(1)+' '+Y(r.v).toFixed(1)).join('');
+    g+=`<path d="${p}L${X(view[view.length-1].d).toFixed(1)} ${Y(0)}L${X(view[0].d).toFixed(1)} ${Y(0)}Z" fill="${css('--c1')}" fill-opacity=".16"/><g fill="${css('--c2')}">${view.map(r=>bar(r.d,val('f',r.d))).join('')}</g><path d="${p}" fill="none" stroke="${css('--c1')}" stroke-width="2" stroke-linejoin="round"/>`}
+  else g+=`<g fill="${css('--c1')}">${view.map(r=>bar(I?(r.a+r.z)/2:r.d,r.v)).join('')}</g>`;
+  let ra='';if(I){const rt=rows().map(r=>[r.d,val('i5',r.d)]).filter(q=>q[1]!=null&&q[0]>=a&&q[0]<=b);if(rt.length){const R=v=>m.t+(1-v/27)*h;let p='';rt.forEach((q,i)=>{p+=i?`H${X(q[0]).toFixed(1)}V${R(q[1]).toFixed(1)}`:`M${X(q[0]).toFixed(1)} ${R(q[1]).toFixed(1)}`});
+    g+=`<path d="${p}" fill="none" stroke="${css('--bg')}" stroke-width="5"/><path d="${p}" fill="none" stroke="${css('--c2')}" stroke-width="2.5" stroke-linejoin="round"/>`;for(let v=0;v<=25;v+=5)ra+=`<text x="${m.l+w+8}" y="${R(v)+4}" font-size="12" fill="${css('--mut')}">%${v}</text>`}}
+  g+='</g>'+ra;
+  if(sel!=null){const r=view.find(r=>r.d===sel);g+=`<circle cx="${xc(r)}" cy="${Y(r.v)}" r="5" fill="${css('--bg')}" stroke="${css('--ink')}" stroke-width="2"/>`}
+  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/><line id="hx" y1="${m.t}" y2="${m.t+h}" visibility="hidden" pointer-events="none"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
+  svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),xs=view.map(xc);
+  const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let i=0;for(let k=1;k<xs.length;k++)if(Math.abs(xs[k]-p)<Math.abs(xs[i]-p))i=k;return i};
+  hov.addEventListener('mousemove',e=>{const i=near(e),r=view[i];hx.setAttribute('x1',xs[i]);hx.setAttribute('x2',xs[i]);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${lab(r.d)}</b>`+items(r.d).map((x,k)=>`<br>${x[0]}: ${k?x[1]:'<b>'+x[1]+'</b>'}`).join('');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(xs[i]+12+tw>W?Math.max(xs[i]-tw-12,0):xs[i]+12)+'px';tip.style.top='12px'});
+  hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
+  hov.addEventListener('click',e=>{const d=view[near(e)].d;sel=sel===d?null:d;panel();draw()})}
+new ResizeObserver(()=>{if(range)draw()}).observe(svg);
+const press=y=>{preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y))};
+function setRange(f,t){range={from:f,to:t};$('from').value=iso(f);$('to').value=iso(t);render()}
+function setPreset(y){press(y);const M=MODES[mode],all=rows(),end=M.end??(all.length?all[all.length-1].d:today.getTime()),d=new Date(end);
+  if(y==='all')d.setTime(M.min);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else{if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCDate(d.getUTCDate()+1)}
+  sel=null;setRange(Math.max(d.getTime(),M.min),end)}
+function setMode(k){mode=k;const M=MODES[k];for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.m===k));
+  $('lg').innerHTML=M.lg.map(x=>`<span><i style="background:var(${x[0]})"></i>${x[1]}</span>`).join('');
+  for(const id of ['from','to']){$(id).min=iso(M.min);$(id).max=iso(M.end??today.getTime())}
+  tip.style.display='none';ensure(k);setPreset('all')}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>setMode(b.dataset.m));
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;const M=MODES[mode];press(null);setRange(Math.max(M.min,Math.min(f,t)),Math.min(M.end??today.getTime(),Math.max(f,t)))}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+/*LOADER-START*/
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function ensure(){}
+(async()=>{
+  status('Veriler yükleniyor…');
+  try{
+    const r=await fetch('../data/depo.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(Date.parse(d+'T00:00:00Z'),v);
+    status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+    setPreset(preset??'all');
+  }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
+})();
+/*LOADER-END*/
+setMode('s');
+}
+</script>
+</body>
+</html>

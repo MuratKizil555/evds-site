@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faiz-Mevduat · EVDS Pano</title>
+<meta name="claude:search" content="TCMB EVDS faiz oranları: haftalık TL kredi ve mevduat faizleri, aylık azami mevduat ve işletme kredisi faizleri, günlük reeskont iskonto ve avans faiz oranları. Tarih seçimli çizgi grafikler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +49,8 @@ input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid 
 .presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.mode{display:flex;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mode.sub2{margin-top:8px}.mode.sub2[hidden]{display:none}.mode.sub2 button{font-weight:500;font-size:14px;border-color:var(--line);padding:0 14px}
 .legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -111,7 +113,8 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 <header class="band">
   <h1>Faiz-Mevduat</h1>
   <p class="sub" id="sub"></p>
-  <div class="mode" id="grp" role="group" aria-label="Faiz türü"><button data-g="kredi" aria-pressed="true">Kredi faizleri</button><button data-g="mevduat" aria-pressed="false">Mevduat faizleri</button></div>
+  <div class="mode" id="grp" role="group" aria-label="Faiz türü"><button data-g="kredi" aria-pressed="true">Kredi faizleri</button><button data-g="mevduat" aria-pressed="false">Mevduat faizleri</button><button data-g="azami" aria-pressed="false">Azami faizler</button><button data-g="reeskont" aria-pressed="false">Reeskont ve avans</button></div>
+  <div class="mode sub2" id="az" role="group" aria-label="Azami faiz türü" hidden><button data-a="azami" aria-pressed="true">Mevduat · tüm bankalar</button><button data-a="azamiK" aria-pressed="false">Mevduat · kamu bankaları</button><button data-a="azamiI" aria-pressed="false">İşletme kredisi</button></div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -123,7 +126,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   </div>
   <div class="legend" id="legend"></div>
   <div id="wk" aria-live="polite" style="display:none;flex-wrap:wrap;align-items:baseline;gap:6px 22px;min-height:44px;padding:10px 14px;margin:6px 0 4px;border:1px solid var(--line);border-radius:6px;font-size:14px"></div>
-  <div class="chartwrap" style="grid-template-columns:minmax(0,1fr)"><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="TL kredi ve mevduat faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div></div>
+  <div class="chartwrap" style="grid-template-columns:minmax(0,1fr)"><div class="fig" id="fig" style="min-height:420px"><svg id="svg" role="img" aria-label="Faiz oranları çizgi grafiği"></svg><div class="tip" id="tip"></div></div></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -154,6 +157,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     { id: 'odeme-endeksi', title: 'Ödeme endeksi', href: 'https://claude.ai/artifact/Vvt9zcM129pM1mQRjYKRSN', sub: true },
     { id: 'doviz', title: 'Döviz İşlemleri', href: 'https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8' },
     { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: 'https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc', sub: true },
+    { id: 'depo', title: 'Depo', href: 'https://claude.ai/artifact/WKWpAitaVs5ajYXVcVUFKK', sub: true },
     { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: 'https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs' },
     { id: 'odemeler-ayrintili', title: 'Ayrıntılı Sunum', href: 'https://claude.ai/artifact/DijELU2x6RZKAnfunUQzeJ', sub: true },
     { id: 'yurtdisi-borclanma', title: 'Yurtdışı Borçlanma', href: 'https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG', sub: true },
@@ -351,14 +355,24 @@ const GROUPS={
   kredi:{sub:'Bankaların yeni kullandırdığı TL kredilerin faiz oranları (akım) · haftalık (Cuma) · yıllık %',what:'kredilerin',
     ser:[['TP.KTF10','İhtiyaç','#c4483e'],['TP.KTF11','Taşıt','#d08c2e'],['TP.KTF12','Konut','#1d3f72'],['TP.KTF17','Ticari','#2f8f83']]},
   mevduat:{sub:'Bankaların yeni açılan TL mevduata ödediği faiz oranları (akım), vadeye göre · haftalık (Cuma) · yıllık %',what:'mevduatın',
-    ser:[['TP.TRY.MT01','1 aya kadar','#5f88a8'],['TP.TRY.MT02','3 aya kadar','#1d3f72'],['TP.TRY.MT03','6 aya kadar','#2f8f83'],['TP.TRY.MT04','1 yıla kadar','#d08c2e'],['TP.TRY.MT05','1 yıl ve üzeri','#8e5ba8']]}};
+    ser:[['TP.TRY.MT01','1 aya kadar','#5f88a8'],['TP.TRY.MT02','3 aya kadar','#1d3f72'],['TP.TRY.MT03','6 aya kadar','#2f8f83'],['TP.TRY.MT04','1 yıla kadar','#d08c2e'],['TP.TRY.MT05','1 yıl ve üzeri','#8e5ba8']]},
+  // Kullanıcı isteği 24.12.2026. f: 'm' aylık, 'd' günlük (basamaklı çizgi); yazılmayan grup haftalık. min: serinin EVDS başlangıcı
+  azami:{f:'m',min:Date.UTC(2011,11,1),sub:'Bankaların TL mevduata fiilen uyguladığı azami faiz oranları, vadeye göre · aylık · yıllık %',
+    ser:[['TP.TRY.MT02.S','3 aya kadar','#1d3f72'],['TP.TRY.MT03.S','6 aya kadar','#2f8f83'],['TP.TRY.MT04.S','1 yıla kadar','#d08c2e'],['TP.TRY.MT05.S','1 yıl ve üzeri','#8e5ba8']]},
+  azamiK:{f:'m',min:Date.UTC(2000,11,1),sub:'Kamu bankalarının TL mevduata fiilen uyguladığı azami faiz oranları, vadeye göre · aylık · yıllık %',
+    ser:[['TP.TRY.MT01.K','1 aya kadar','#5f88a8'],['TP.TRY.MT02.K','3 aya kadar','#1d3f72'],['TP.TRY.MT03.K','6 aya kadar','#2f8f83'],['TP.TRY.MT04.K','1 yıla kadar','#d08c2e'],['TP.TRY.MT05.K','1 yıl ve üzeri','#8e5ba8']]},
+  azamiI:{f:'m',min:Date.UTC(2012,6,1),sub:'Bankaların TL işletme kredilerine fiilen uyguladığı en yüksek faiz oranı · aylık · yıllık %',
+    ser:[['TP.IKF.7','İşletme kredisi (azami)','#c4483e']]},
+  reeskont:{f:'d',min:Date.UTC(1990,0,1),sub:'TCMB\'nin reeskont işlemlerinde uyguladığı iskonto oranı ve avans işlemlerinde uyguladığı faiz oranı · günlük · yıllık %',
+    ser:[['TP.REESAVANS.RIO','Reeskont (iskonto oranı)','#3f7fc0'],['TP.REESAVANS.AFO','Avans faiz oranı','#d08c2e']]}};
 let grp='kredi',SER=GROUPS.kredi.ser,vis=null;
 const isOn=j=>vis==null||vis.has(j);
 const NS={};for(const g of Object.values(GROUPS))for(const [c] of g.ser)NS[c]=c;
 const data={};for(const c in NS)data[c]=new Map();
-const MIN=Date.UTC(2002,0,1);
+const MIN=Date.UTC(2002,0,1);const gmin=()=>GROUPS[grp].min??MIN;let ensure=()=>{};
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});const lbl=d=>(GROUPS[grp].f==='m'?mf:df).format(new Date(d));
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
 let range={from:null,to:null},preset='ytd',view=[],sel=null,selOff=true;
@@ -368,7 +382,7 @@ const sp=v=>{if(v==null)return '—';const t=nf.format(Math.abs(v));return (t===
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
-function rows(){const ds=new Set();for(const c in NS)for(const d of data[c].keys())ds.add(d);const out=[];for(const d of [...ds].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,v:SER.map(([c])=>data[c].get(d)??null)})}return out}
+function rows(){const ds=new Set();for(const [c] of SER)for(const d of data[c].keys())ds.add(d);const out=[];for(const d of [...ds].sort((a,b)=>a-b)){if(d>today.getTime())continue;out.push({d,v:SER.map(([c])=>data[c].get(d)??null)})}return out}
 // Seçenek tıklaması: hepsi görünürken tıklanan tek başına kalır; sonra her tıklama o seriyi ekler/çıkarır; hiçbiri kalmazsa ya da tek görünene tıklanırsa hepsi geri gelir
 function legend(){$('legend').innerHTML=SER.map(([,n,col],j)=>`<button type="button" data-j="${j}" aria-pressed="${isOn(j)}" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:4px;border:1px solid ${vis&&isOn(j)?'var(--ink)':'transparent'};opacity:${isOn(j)?1:.35}"><i style="display:inline-block;width:16px;background:${col};height:3px"></i>${n}</button>`).join('')+(vis?`<button type="button" id="showall" style="all:unset;cursor:pointer;padding:4px 8px;color:var(--mut);text-decoration:underline">Tümünü göster</button>`:'');
   for(const b of $('legend').querySelectorAll('button[data-j]'))b.addEventListener('click',()=>{const j=+b.dataset.j;if(vis==null)vis=new Set([j]);else if(vis.has(j)){vis.delete(j);if(!vis.size)vis=null}else{vis.add(j);if(vis.size===SER.length)vis=null}legend();draw();strip()});
@@ -377,12 +391,12 @@ function lastOf(all,i){for(let k=all.length-1;k>=0;k--)if(all[k].v[i]!=null)retu
 function strip(){const el=$('wk');const all=rows();const i=selOff?-1:all.findIndex(r=>r.d===sel);
   if(i<0){el.innerHTML='';el.style.display='none';return}
   const B=all[i];el.style.display='flex';
-  el.innerHTML=`<b style="font-size:15px">${df.format(new Date(B.d))}</b>`+SER.map(([,nm,col],j)=>!isOn(j)?'':`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
+  el.innerHTML=`<b style="font-size:15px">${lbl(B.d)}</b>`+SER.map(([,nm,col],j)=>!isOn(j)?'':`<span><span style="display:inline-block;width:10px;height:10px;background:${col};margin-right:6px"></span>${nm}: <b style="font-size:16px">${pc(B.v[j])}</b></span>`).join('')}
 function render(){const all=rows();$('sub').textContent=GROUPS[grp].sub;legend();
-  if(!all.length){svg.innerHTML='';return}
-  const L=all[all.length-1];const [from,to]=wkSnap(range.from??MIN,range.to??L.d);const a0=all.find(r=>r.d>=from);
+  if(!all.length){view=[];svg.innerHTML='';strip();$('rng').textContent='';return}
+  const L=all[all.length-1];const F=GROUPS[grp].f,f0=range.from??gmin(),t0=range.to??L.d;const [from,to]=!F?wkSnap(f0,t0):F==='m'?[Date.UTC(new Date(f0).getUTCFullYear(),new Date(f0).getUTCMonth(),1),t0]:[f0,t0];const a0=all.find(r=>r.d>=from);
   view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);draw();strip();
-  $('rng').textContent=view.length>1?`Grafik: ${df.format(new Date(view[0].d))} – ${df.format(new Date(view[view.length-1].d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+  $('rng').textContent=view.length?`Grafik: ${view.length>1?lbl(view[0].d)+' – ':''}${lbl(view[view.length-1].d)} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 const svg=$('svg'),tip=$('tip');
 function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||v.length<1){svg.innerHTML='';return}
   const narrow=W<520,m={l:narrow?34:46,r:16,t:10,b:36},w=W-m.l-m.r,h=H-m.t-m.b;
@@ -394,17 +408,17 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   for(let x=lo;x<=hi+1e-9;x+=st)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*10)/10).toLocaleString('tr-TR')}</text>`;
   // x ekseni: gg.aa. biçiminde, eşit aralıklı etiketler; yıl değiştiğinde altında yıl
   const nl=Math.max(2,Math.floor(w/(narrow?58:72)));const stepI=Math.max(1,Math.ceil((n-1)/nl));let py=null;
-  for(let i=0;i<n;i+=stepI){const d=new Date(v[i].d),x=X(i);const t=String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.';const y=d.getUTCFullYear();
+  for(let i=0;i<n;i+=stepI){const d=new Date(v[i].d),x=X(i);const t=GROUPS[grp].f==='m'?d.toLocaleDateString('tr-TR',{month:'short',timeZone:'UTC'}):String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.';const y=d.getUTCFullYear();
     s+=`<line x1="${x}" x2="${x}" y1="${m.t+h}" y2="${m.t+h+4}" stroke="${css('--mut')}"/><text x="${x}" y="${m.t+h+16}" text-anchor="middle" font-size="11" fill="${css('--mut')}">${t}</text>`;
     if(y!==py){s+=`<text x="${x}" y="${m.t+h+29}" text-anchor="middle" font-size="10" fill="${css('--mut')}">${y}</text>`;py=y}}
-  SER.forEach(([,,col,dash],j)=>{if(!isOn(j))return;let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}p+=(on?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?2.5:2}" ${dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`});
+  SER.forEach(([,,col,dash],j)=>{if(!isOn(j))return;let p='',on=false;v.forEach((r,i)=>{const y=r.v[j];if(y==null){on=false;return}const px=X(i).toFixed(1),py=Y(y).toFixed(1);p+=!on?'M'+px+','+py:GROUPS[grp].f==='d'?'H'+px+'V'+py:'L'+px+','+py;on=true;if(GROUPS[grp].f==='m'&&n<=3)s+=`<circle cx="${px}" cy="${py}" r="4" fill="${col}"/>`});s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?2.5:2}" ${dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`});
   const si=selOff?-1:v.findIndex(r=>r.d===sel);if(si>=0)s+=`<line x1="${X(si)}" x2="${X(si)}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   s+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><g id="dots"></g><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
   svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx'),dots=svg.querySelector('#dots');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;return Math.max(0,Math.min(n-1,Math.round((p-m.l)/(w||1)*(n-1))))};
   hov.addEventListener('mousemove',e=>{const i=near(e),b=v[i],bx=X(i);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
     dots.innerHTML=SER.map(([,,col],j)=>b.v[j]==null||!isOn(j)?'':`<circle cx="${bx}" cy="${Y(b.v[j])}" r="3.5" fill="${col}"/>`).join('');
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b>`+SER.map(([,nm,col],j)=>isOn(j)?`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`:'').join('')+`<br><span style="color:var(--mut)">Tıklayın: üstte göster</span>`;
+    tip.innerHTML=`<b>${lbl(b.d)}</b>`+SER.map(([,nm,col],j)=>isOn(j)?`<br><span style="color:${col}">■</span> ${nm}: <b>${pc(b.v[j])}</b>`:'').join('')+`<br><span style="color:var(--mut)">Tıklayın: üstte göster</span>`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');dots.innerHTML=''});
   hov.addEventListener('click',e=>{const b=v[near(e)];if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}draw();strip()});
@@ -412,29 +426,44 @@ function draw(){const v=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
-  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y==='all')d.setTime(gmin());else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
   if(y!=='all'&&y!=='ytd'&&y!=='d')d.setUTCDate(d.getUTCDate()+1); // dönem başı dahil: 1W = son 7 takvim günü; açılış stoku başlangıçtan önceki son gözlem (BPM6, 13.12.2026)
-  const f=Math.max(d.getTime(),MIN);selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);render()}
+  const f=Math.max(d.getTime(),gmin());selOff=true;sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
-function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed','false');selOff=true;sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};ensure(range.from);render()}
 $('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
-for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;SER=GROUPS[grp].ser;vis=null;for(const x of document.querySelectorAll('#grp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
+let az='azami';
+function setGroup(g){grp=g;SER=GROUPS[g].ser;vis=null;const top=g.startsWith('azami')?'azami':g;if(top==='azami')az=g;
+  for(const x of document.querySelectorAll('#grp button'))x.setAttribute('aria-pressed',String(x.dataset.g===top));
+  $('az').hidden=top!=='azami';for(const x of document.querySelectorAll('#az button'))x.setAttribute('aria-pressed',String(x.dataset.a===g));
+  $('from').min=$('to').min=iso(gmin());tip.style.display='none';selOff=true;sel=null;
+  if(preset)setPreset(preset);else{ensure(range.from??gmin());render()}}
+for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>setGroup(b.dataset.g==='azami'?az:b.dataset.g));
+for(const b of document.querySelectorAll('#az button'))b.addEventListener('click',()=>setGroup(b.dataset.a));
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
-// Haftalık seriler 2002'den; EVDS ~1000 gözlem sınırı için iki parça (2002–2015, 2016–bugün).
-const SERVER='TCMB MCP',TOOL='get_series_data';const pending=new Set();let first=true;
+// Her düğmenin serileri ilk açıldığında istenir. EVDS ~1000 gözlem sınırı: haftalık iki parça (2002–2015, 2016–bugün),
+// aylık tek parça, günlük (reeskont/avans) 900 günlük parçalar; eski parçalar yalnızca o tarihler seçilince gelir.
+const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;const G={};
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
-function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null}
+function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,+(m[3]||1)):null}
 function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))x.forEach(y=>strs(y,o));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strs(y,o));return o}
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
-(async()=>{status('EVDS bağlantısı kuruluyor…');let mcp=null;try{mcp=await window.claude.use('mcp')}catch(e){}
+function show(g){if(g!==grp)return;const q=G[g];if(q.err)status('EVDS bağlantısında hata: '+q.err,true);
+  else status(q.pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))}
+function watch(g,s,e){const q=G[g];for(const [c] of GROUPS[g].ser){const tag=c+s;q.pending.add(tag);
+  mcp.watchTool(SERVER,TOOL,{series_code:c,start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
+    if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[c].set(d,v);q.pending.delete(tag)}
+    else if(ev.type==='error'){q.pending.delete(tag);q.err=String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor')}
+    else return;
+    show(g);if(q.pending.size)return;const f=q.first;q.first=false;if(g!==grp)return;if(f&&preset)setPreset(preset);else render()})}}
+ensure=from=>{if(!mcp)return;const g=grp,f=GROUPS[g].f,lo=gmin(),end=today.getTime();
+  if(!G[g]){G[g]={pending:new Set(),first:true,err:null,from:end+864e5};
+    if(!f){watch(g,lo,Date.UTC(2015,11,31));watch(g,Date.UTC(2016,0,1),end)}else if(f==='m')watch(g,lo,end)}
+  if(f==='d'){const q=G[g];while(q.from>from&&q.from>lo){const e=q.from-864e5,s=Math.max(lo,e-899*864e5);watch(g,s,e);q.from=s}}
+  show(g)};
+(async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){}
   if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
-  const CH=[[MIN,Date.UTC(2015,11,31)],[Date.UTC(2016,0,1),today.getTime()]];
-  for(const c in NS)for(const [s,e] of CH){const tag=c+s;pending.add(tag);
-    mcp.watchTool(SERVER,TOOL,{series_code:c,start_date:iso(s),end_date:iso(e),full_data:true},ev=>{
-      if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[c].set(d,v);pending.delete(tag);
-        status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
-        if(first&&!pending.size){first=false;setPreset(preset??'ytd')}else if(!first)render()}
-      else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}})();
+  setPreset(preset??'ytd')})();
 }
 </script>
 </body>

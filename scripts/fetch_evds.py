@@ -42,6 +42,9 @@ MEVDUAT = ["TP.HPBITABLO3.%d" % i for i in (1, 3, 6, 9, 12, 15, 18, 21, 24)] + [
 OUT_FAIZMEV = os.path.join(os.path.dirname(__file__), "..", "data", "faizmevduat.json")
 KREDI_FAIZ = ["TP.KTF10", "TP.KTF11", "TP.KTF12", "TP.KTF17"]  # ihtiyaç, taşıt, konut, ticari (TL, akım, %, haftalık)
 KREDI_FAIZ += ["TP.TRY.MT0%d" % i for i in range(1, 7)]  # TL mevduat akım faizi: 1 ay, 3 ay, 6 ay, 1 yıl, 1 yıl+, toplam
+# Azami faizler (aylık, fiilen uygulanan): TL mevduat tüm bankalar .S (bie_mt210as), kamu bankaları .K (bie_mt210ak), işletme kredisi (bie_kt210aisl)
+AZAMI_FAIZ = ["TP.TRY.MT0%d.%s" % (i, x) for x in "SK" for i in range(1, 6) if (i, x) != (1, "S")] + ["TP.IKF.7"]  # MT01.S sayfadan kaldırıldı (kullanıcı isteği 24.12.2026)
+REESKONT = ["TP.REESAVANS.RIO", "TP.REESAVANS.AFO"]  # reeskont iskonto oranı, avans faiz oranı (bie_reesavans, günlük, 1990'dan)
 OUT_KART = os.path.join(os.path.dirname(__file__), "..", "data", "kart.json")
 KART_IDS = [1] + list(range(2, 26)) + [49, 50]  # 1 toplam, 2–25 ve 49 sektörler, 50 internet (bilgi için)
 OUT_SWAPBIST = os.path.join(os.path.dirname(__file__), "..", "data", "swapbist.json")
@@ -341,8 +344,19 @@ def main():
         if not kf[code]:
             raise RuntimeError(f"kredi faizi {code} boş geldi")
         print(f"kredi faizi {code}: {len(kf[code])} hafta, son {max(kf[code])} = {kf[code][max(kf[code])]}")
+    for code in AZAMI_FAIZ:
+        kf[code] = series(code, dt.date(2000, 1, 1), today, chunk_years=15)
+        if not kf[code]:
+            print(f"UYARI azami faiz {code} boş geldi")
+    steps = {}  # günlük oranlar: yalnızca değiştiği günler + son gün
+    for code in REESKONT:
+        r = sorted(series(code, dt.date(1990, 1, 1), today).items())
+        if not r:
+            print(f"UYARI reeskont/avans {code} boş geldi")
+            continue
+        steps[code] = pairs({d: v for i, (d, v) in enumerate(r) if i in (0, len(r) - 1) or v != r[i - 1][1]})
     with open(OUT_FAIZMEV, "w", encoding="utf-8") as f:
-        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}}, f, separators=(",", ":"))
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in kf.items()}, "steps": steps}, f, separators=(",", ":"))
     # Banka ve kredi kartı: işlem adedi (KA) ve harcama tutarı (KT, bin TL), haftalık akım, Mart 2014'ten
     kart = {}
     for i in KART_IDS:
@@ -670,6 +684,21 @@ def main():
             json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in oe.items()}}, fo, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         print(f"UYARI ödeme endeksi verisi yazılamadı: {e}")
+
+    # Döviz depoları (depo/, 24.12.2026): swaptan depoya dönen işlemler (iş günü), TL depoları karşılığı döviz depo ihaleleri (01.2017–03.2019), döviz depo piyasası (günlükten aylık toplam, 1990–10.2018)
+    try:
+        dp = {k: series(c, dt.date(2021, 1, 1), today) for k, c in {"s": "TP.SWAPTEKTAR.SWAPKPDEPOSTOKUSDTUTAR", "f": "TP.SWAPTEKTAR.SWAPKPDEPOUSDTUTAR"}.items()}
+        dp.update({"i%d" % i: series("TP.FXSWAP0%d" % i, dt.date(2017, 1, 1), dt.date(2019, 3, 31)) for i in range(1, 6)})
+        for k, c in {"p": "TP.DF.DP.HACM", "n": "TP.DF.DP.ADED"}.items():
+            m = {}
+            for d, v in series(c, dt.date(1990, 11, 1), dt.date(2018, 10, 31)).items():
+                m[d.replace(day=1)] = m.get(d.replace(day=1), 0) + v
+            dp[k] = m
+        print("döviz depoları: " + ", ".join(f"{k} {len(v)} (son {max(v) if v else 'yok'})" for k, v in dp.items()))
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "depo.json"), "w", encoding="utf-8") as fo:
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in dp.items()}}, fo, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI döviz depoları verisi yazılamadı: {e}")
 
 if __name__ == "__main__":
     main()

@@ -52,6 +52,7 @@ PAGES = {
     "yurtdisi-borclanma": ("artifact_loader_yurtdisiborc.js", "https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG"),
     "odemeler-dengesi": ("artifact_loader_odemeler.js", "https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs"),
     "uzlasmali": ("artifact_loader_uzlasmali.js", "https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc"),
+    "depo": ("artifact_loader_depo.js", "https://claude.ai/artifact/WKWpAitaVs5ajYXVcVUFKK"),  # 24.12.2026
 }
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
 ck_src = open(os.path.join(ROOT, "assets", "chartkit.js"), encoding="utf-8").read()
