@@ -482,8 +482,8 @@ function draw(view){const svg=$('s1');const W=svg.clientWidth,H=svg.clientHeight
 function tile(id,v,pct){const el=$(id);el.className='big';el.textContent=pct?(v==null?'—':sgn(v)+'%'):(v==null?'—':pf.format(v))}
 // Seçili dönem değişimi (kullanıcı isteği 16.12.2026): bitiş ayı / başlangıçtan önceki ay (pano standardı: açılış = önceki dönemin kapanışı)
 function per(key){const m=data[key];const L=lastD();const E=Math.min(range.to??L,L),S=addM(range.from??addM(L,-35),-1);const x=m.get(E),o=m.get(S);return x!=null&&o?(x/o-1)*100:null}
-// Isı haritası (kullanıcı isteği 16.12.2026: "daha doğal renkler"): sıra yüzdeliğine göre yumuşak, toprak tonları — en düşük adaçayı yeşili, orta krem, en yüksek kil/kiremit
-const HC=[[168,201,150],[214,226,186],[244,236,214],[238,200,170],[221,150,120]];
+// Isı haritası (kullanıcı isteği 24.12.2026: kırmızı–yeşil arası tonlar): sıra yüzdeliğine göre — en düşük yeşil, orta açık krem, en yüksek kırmızı
+const HC=[[76,168,104],[168,214,158],[250,243,210],[243,172,150],[224,98,90]];
 function heat(v,mx){if(v==null)return '';const a=mx.a,n=a.length;let r=0;while(r<n&&a[r]<v)r++;let r2=r;while(r2<n&&a[r2]===v)r2++;
   const t=n>1?((r+r2-1)/2)/(n-1):.5;const x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;const c=HC[i].map((u,k)=>Math.round(u+(HC[i+1][k]-u)*f));
   return `background:rgb(${c});color:#1d1d1b`}
