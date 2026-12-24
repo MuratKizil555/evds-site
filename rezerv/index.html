@@ -68,8 +68,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .dk button{all:unset;cursor:pointer;font-weight:600}.dk button::before{content:"▸";display:inline-block;width:18px;color:var(--mut)}.dk button[aria-expanded=true]::before{content:"▾"}.dk button:focus-visible{outline:2px solid var(--red);outline-offset:2px}.dk button:hover{text-decoration:underline}
 .dk .g{color:var(--mut);font-weight:400}
 .split{font-size:15px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 18px}.split i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}.split b{font-weight:700}
-.h2{font-size:15px;font-weight:700;margin:22px 0 2px}.h2 span{font-weight:400;color:var(--mut)}
-#fig2{min-height:0;height:260px}.legend b{color:var(--ink);font-weight:700}
+.h2{font-size:15px;font-weight:700;margin:26px 0 6px}.h2 span{font-weight:400;color:var(--mut)}
+#fig2{min-height:0;height:330px}.legend b{color:var(--ink);font-weight:700}
 .pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
 @media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
@@ -124,12 +124,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="w">1W</button><button data-y="w2">2W</button><button data-y="m">1M</button><button data-y="m3">3M</button><button data-y="m6">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend" id="legend"><span><i style="background:var(--gold)"></i>Altın</span><span><i style="background:var(--fx)"></i>Döviz</span><span><i style="background:var(--red);height:3px;vertical-align:3px"></i>Toplam</span></div>
   <div class="chartwrap"><div>
-    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Seçili dönemde haftalık altın ve döviz rezervi yığılmış çubuk grafiği, toplam çizgisiyle"></svg><div class="tip" id="tip"></div></div>
-    <div class="h2">Brüt rezervdeki değişim <span>· dönem başından itibaren, milyar $</span></div>
-    <div class="legend" id="lg2"></div>
-    <div class="fig" id="fig2"><svg id="svg2" role="img" aria-label="Dönem başından itibaren brüt rezerv değişiminin fiyat etkisi ve miktar etkisi, birikimli"></svg><div class="tip" id="tip2"></div></div>
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Seçili dönemde haftalık altın ve döviz rezervi, yığılmış alan grafiği"></svg><div class="tip" id="tip"></div></div>
+    <div class="h2" id="h2"></div>
+    <div class="fig" id="fig2"><svg id="svg2" role="img" aria-label="Dönem başındaki brüt rezervden dönem sonundakine: fiyat etkisi, altın miktarı ve döviz adımları"></svg></div>
   </div><aside class="pie" id="pie" aria-live="polite"></aside></div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
@@ -221,64 +219,63 @@ function render(){
   $('rng').textContent=v.length?`${df.format(new Date(v[0].A.d+864e5))} – ${df.format(new Date(v[v.length-1].d))} · ${v.length} hafta · Kaynak: EVDS, TCMB, LBMA`:'Seçili aralıkta veri yok.';
 }
 
-const svg=$('svg'),tip=$('tip'),svg2=$('svg2'),tip2=$('tip2');let cur=[],sv=[];
+const svg=$('svg'),tip=$('tip'),svg2=$('svg2');let cur=[],sv=[];
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+// ── Üst grafik: altın + döviz yığılmış alan, adlar ve son değerler sağ uçta (kullanıcı isteği 24.12.2026 22:33 "grafikleri değiştir")
+let GX=null;
 function draw(view){
   const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd||!H)return;
-  const narrow=Wd<520,m={l:narrow?34:48,r:12,t:10,b:28},w=Wd-m.l-m.r,h=H-m.t-m.b;
-  if(!view.length){svg.innerHTML='';return}
-  const x0=view[0].d-3.5*864e5,x1=Math.max(view[view.length-1].d+3.5*864e5,x0+120*864e5),ymax=Math.max(...view.map(r=>r.g+r.f,r=>r.t))*1.08;
-  const X=d=>m.l+(d-x0)/(x1-x0||1)*w,Y=v=>m.t+h-v/ymax*h;
-  const area=(lo,hi)=>'M'+view.map(r=>X(r.d)+','+Y(hi(r))).join('L')+'L'+view.slice().reverse().map(r=>X(r.d)+','+Y(lo(r))).join('L')+'Z';
-  const step=niceStep(ymax/1000,narrow?4:6)*1000;let g='';
-  for(let v=0;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${Math.round(v/1000)}</text>`;
-  const spanY=(x1-x0)/(365*864e5);const ticks=[];const s=new Date(x0);
-  if(spanY>2){const k=Math.max(1,Math.ceil(spanY/(narrow?4:8)));for(let y=s.getUTCFullYear()+1;Date.UTC(y,0,1)<=x1;y++)if(y%k===0)ticks.push([Date.UTC(y,0,1),String(y)])}
-  else{const k=spanY>1?3:spanY>.5?2:1;let d=new Date(Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+1,1));while(d.getTime()<=x1){if(d.getUTCMonth()%k===0)ticks.push([d.getTime(),d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})]);d.setUTCMonth(d.getUTCMonth()+1)}}
+  const narrow=Wd<520,m={l:narrow?34:44,r:narrow?62:84,t:14,b:28},w=Wd-m.l-m.r,h=H-m.t-m.b;
+  if(!view.length){svg.innerHTML='';GX=null;return}
+  const x0=view[0].d,x1=Math.max(view[view.length-1].d,x0+864e5),ymax=Math.max(...view.map(r=>r.g+r.f))*1.06;
+  const X=d=>m.l+(d-x0)/(x1-x0)*w,Y=v=>m.t+h-v/ymax*h,pt=(r,v)=>X(r.d).toFixed(1)+','+Y(v).toFixed(1);
+  const area=(lo,hi)=>'M'+view.map(r=>pt(r,hi(r))).join('L')+'L'+view.slice().reverse().map(r=>pt(r,lo(r))).join('L')+'Z';
+  const step=niceStep(ymax/1000,narrow?4:5)*1000;let g='';
+  for(let v=0;v<=ymax;v+=step)g+=`<text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${Math.round(v/1000)}</text>`;
+  const days=(x1-x0)/864e5,ticks=[],s=new Date(x0),D=(t,o)=>new Date(t).toLocaleDateString('tr-TR',{...o,timeZone:'UTC'});
+  if(days>730){const k=Math.max(1,Math.ceil(days/365/(narrow?4:8)));for(let y=s.getUTCFullYear()+1;Date.UTC(y,0,1)<=x1;y++)if(y%k===0)ticks.push([Date.UTC(y,0,1),String(y)])}
+  else if(days>70){const k=days>365?3:days>182?2:1;for(let d=new Date(Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+1,1));d.getTime()<=x1;d.setUTCMonth(d.getUTCMonth()+1))if(d.getUTCMonth()%k===0)ticks.push([d.getTime(),D(d,{month:'short',year:'2-digit'})])}
+  else{const k=Math.max(1,Math.ceil(view.length/(narrow?4:8)));for(let i=view.length-1;i>=0;i-=k)ticks.push([view[i].d,D(view[i].d,{day:'numeric',month:'short'})])}
   for(const [t,l] of ticks)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${l}</text>`;
-  const bw=Math.min(16,Math.max(1,(w*7*864e5/(x1-x0))*0.72)),gc=css('--gold'),fc=css('--fx');let bars='';
-  for(const r of view){const bx=X(r.d)-bw/2;bars+=`<rect x="${bx}" y="${Y(r.g)}" width="${bw}" height="${Y(0)-Y(r.g)}" fill="${gc}"/><rect x="${bx}" y="${Y(r.g+r.f)}" width="${bw}" height="${Y(r.g)-Y(r.g+r.f)}" fill="${fc}"/>`}
-  const sr=selOff?null:view.find(r=>r.d===sel);if(sr)bars+=`<rect x="${X(sr.d)-bw/2-2}" y="${Y(sr.g+sr.f)-2}" width="${bw+4}" height="${Y(0)-Y(sr.g+sr.f)+2}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;
-  g+=bars;
-  g+=`<path d="${smooth(view.map(r=>[X(r.d),Y(r.g+r.f)]))}" fill="none" stroke="${css('--red')}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov" style="cursor:default"/>`;
-  svg.innerHTML=g;
-  GX={X,x0,x1,m,w,Wd,narrow,ticks};
-  bind(svg.querySelector('#hov'));
+  g+=`<path d="${area(()=>0,r=>r.g)}" fill="${css('--gold')}"/><path d="${area(r=>r.g,r=>r.g+r.f)}" fill="${css('--fx')}"/>`;
+  g+=`<path d="M${view.map(r=>pt(r,r.g)).join('L')}" fill="none" stroke="${css('--bg')}" stroke-width="2"/>`;
+  for(let v=step;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--bg')}" stroke-opacity=".28"/>`;
+  // Sağ uç etiketleri: ad + değer (mr $)
+  const E=view[view.length-1],tx=m.l+w+8,L=[['Toplam',E.g+E.f,Y(E.g+E.f)+4,css('--ink')],['Döviz',E.f,Y(E.g+E.f/2),css('--fx')],['Altın',E.g,Y(E.g/2),css('--gold')]];
+  for(let i=1;i<3;i++)L[i][2]=Math.max(L[i][2],L[i-1][2]+34);
+  for(const [n,v,y,c] of L)g+=`<rect x="${tx}" y="${y-9}" width="3" height="28" fill="${c}"/><text x="${tx+8}" y="${y}" font-size="12" fill="${css('--mut')}">${n}</text><text x="${tx+8}" y="${y+16}" font-size="${narrow?13:15}" font-weight="700" fill="${css('--ink')}">${mr(v)}</text>`;
+  const i=selOff?-1:view.findIndex(r=>r.d===sel);if(i>0){const a=X(view[i-1].d),b=X(view[i].d);g+=`<rect x="${a}" y="${m.t}" width="${Math.max(3,b-a)}" height="${h}" fill="${css('--bg')}" fill-opacity=".3" stroke="${css('--ink')}" stroke-width="1.5"/>`}
+  g+=`<line id="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
+  svg.innerHTML=g;GX={X,x0,x1,m,w,Wd};bind(svg.querySelector('#hov'));
 }
-let GX=null;
 const near=e=>{const r=svg.getBoundingClientRect(),p=(e.touches?e.touches[0].clientX:e.clientX)-r.left,t=GX.x0+(p-GX.m.l)/GX.w*(GX.x1-GX.x0);let b=sv[0];for(const q of sv)if(Math.abs(q.d-t)<Math.abs(b.d-t))b=q;return b};
-function place(tp,bx,html,W){tp.innerHTML=html;tp.style.display='block';const tw=tp.offsetWidth;tp.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tp.style.top='12px'}
-// İki grafiğin imleci eşli: birinde gezinirken diğerinde de aynı hafta görünür
-function hover(b){const bx=GX.X(b.d),i=cur.indexOf(b);for(const h of [svg.querySelector('#hx'),svg2.querySelector('.hx')])if(h){h.setAttribute('x1',bx);h.setAttribute('x2',bx);h.setAttribute('visibility','visible')}
-  const T=b.g+b.f,D=df.format(new Date(b.d));
-  place(tip,bx,`<b>${D}</b><br>Toplam: <b>${mr(T)}</b> mr $<br>Altın: ${mr(b.g)} (%${pf.format(b.g/T*100)})<br>Döviz: ${mr(b.f)} (%${pf.format(b.f/T*100)})`,GX.Wd);
-  if(i<0){tip2.style.display='none';return}const c=CU[i],un=Math.abs(c.un)>5?`<br>Ayrılamayan: ${SG(c.un)}`:'';
-  place(tip2,bx,`<b>${df.format(new Date(cur[0].A.d+864e5))} – ${D}</b><br>Fiyat etkisi: ${SG(c.pe)}<br>Miktar etkisi: ${SG(c.q)}${un}<br>Toplam: <b>${SG(c.pe+c.q+c.un)}</b> mr $`,GX.Wd)}
-function leave(){tip.style.display=tip2.style.display='none';for(const h of [svg.querySelector('#hx'),svg2.querySelector('.hx')])if(h)h.setAttribute('visibility','hidden')}
+function hover(b){const bx=GX.X(b.d),h=svg.querySelector('#hx'),T=b.g+b.f;h.setAttribute('x1',bx);h.setAttribute('x2',bx);h.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>Toplam: <b>${mr(T)}</b> mr $<br>Altın: ${mr(b.g)} (%${pf.format(b.g/T*100)})<br>Döviz: ${mr(b.f)} (%${pf.format(b.f/T*100)})`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>GX.Wd?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'}
+function leave(){tip.style.display='none';const h=svg.querySelector('#hx');if(h)h.setAttribute('visibility','hidden')}
 function bind(h){h.addEventListener('mousemove',e=>hover(near(e)));h.addEventListener('touchmove',e=>hover(near(e)),{passive:true});h.addEventListener('mouseleave',leave);
   h.addEventListener('click',e=>{const b=near(e);if(!cur.includes(b))return;if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}draw(sv);draw2();renderTable();hover(b)})}
-// ── Alttaki grafik: dönem başından itibaren birikimli fiyat ve miktar etkisi (iki renkli yığılmış çubuk + toplam çizgisi)
-let CU=[];
+// ── Alt grafik: köprü. Başlangıç rezervi → fiyat etkisi → altın miktarı → döviz → son rezerv; seçili dönem ya da tıklanan hafta
+//   Adımlar görünsün diye eksen sıfırdan başlamaz: uç sütunlar aşağı doğru solar, sayı ekseni yok, her değer yazılı.
 function draw2(){
-  let pe=0,q=0,un=0;CU=cur.map(r=>({d:r.d,pe:pe+=r.pe,q:q+=r.q,un:un+=r.un}));const hu=CU.some(c=>Math.abs(c.un)>5);
-  $('lg2').innerHTML=cur.length?`<span><i style="background:var(--pe)"></i>Fiyat etkisi <b>${SG(pe)}</b></span><span><i style="background:var(--qe)"></i>Miktar etkisi <b>${SG(q)}</b></span>${hu?`<span><i style="background:var(--un)"></i>Altında ayrılamayan <b>${SG(un)}</b></span>`:''}<span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>Toplam <b>${SG(pe+q+un)}</b></span>`:'';
-  const H=svg2.clientHeight;if(!GX||!H||!cur.length){svg2.innerHTML='';return}const {X,x0,x1,m,w,narrow,ticks}=GX,h=H-m.t-m.b;
-  const P=c=>[[c.pe,'--pe'],[c.q,'--qe'],[c.un,'--un']],up=c=>P(c).reduce((s,x)=>s+Math.max(0,x[0]),0),dn=c=>P(c).reduce((s,x)=>s+Math.min(0,x[0]),0);
-  let hi=Math.max(500,...CU.map(up)),lo=Math.min(0,...CU.map(dn));const sp=hi-lo;hi+=sp*.08;if(lo<0)lo-=sp*.08;const Y=v=>m.t+(hi-v)/(hi-lo)*h;
-  const st=niceStep((hi-lo)/1000,narrow?4:5)*1000,dc=st<1000?1:0,nx=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:dc,maximumFractionDigits:dc});let g='';
-  for(let v=Math.ceil(lo/st)*st||0;v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${nx.format(Math.abs(v)<1?0:v/1000).replace('-','−')}</text>`;
-  for(const [t,l] of ticks)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${l}</text>`;
-  const bw=Math.min(16,Math.max(1,(w*7*864e5/(x1-x0))*.72)),gap=bw>6?1:0;
-  for(const c of CU){let u=0,d=0;for(const [v,k] of P(c)){if(!v)continue;const y0=v>0?u:d,y1=y0+v;if(v>0)u=y1;else d=y1;const a=Y(Math.max(y0,y1)),b=Y(Math.min(y0,y1));g+=`<rect x="${X(c.d)-bw/2}" y="${a}" width="${bw}" height="${Math.max(.5,b-a-(y0?gap:0))}" fill="${css(k)}"${y0&&v<0&&gap?` transform="translate(0,${gap})"`:''}/>`}}
-  g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
-  const pts=[[X(cur[0].A.d),Y(0)],...CU.map(c=>[X(c.d),Y(c.pe+c.q+c.un)])],pa='M'+pts.map(z=>z.join(',')).join('L');
-  g+=`<path d="${pa}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round"/><path d="${pa}" fill="none" stroke="${css('--ink')}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  if(CU.length<=60)for(const z of pts.slice(1))g+=`<circle cx="${z[0]}" cy="${z[1]}" r="2.6" fill="${css('--ink')}" stroke="${css('--bg')}"/>`;
-  const sc=selOff?null:CU.find(c=>c.d===sel);if(sc)g+=`<rect x="${X(sc.d)-bw/2-2}" y="${Y(up(sc))-2}" width="${bw+4}" height="${Y(dn(sc))-Y(up(sc))+4}" fill="none" stroke="${css('--ink')}" stroke-width="2"/>`;
-  g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
-  svg2.innerHTML=g;bind(svg2.querySelector('.hov'));
-}
+  const one=!selOff&&sel!=null,v=one?cur.filter(r=>r.d===sel):cur,Wd=svg2.clientWidth,H=svg2.clientHeight;if(!Wd||!H)return;if(!v.length){svg2.innerHTML='';$('h2').textContent='';return}
+  const A=v[0].A,B=v[v.length-1],q=v.filter(r=>r.pb),pe=SM(v,r=>r.pe),gq=SM(v,r=>r.gq),fx=SM(v,r=>r.df),un=SM(v,r=>r.un),ton=SM(q,r=>r.ton),T0=A.g+A.f,T1_=B.t,D=d=>df.format(new Date(d)),nr=Wd<520;
+  $('h2').innerHTML=`Brüt rezerv değişimi: ${mr(T0)} → ${mr(T1_)} milyar $ <span>· ${one?'seçili hafta':v.length+' hafta'}</span>`;
+  const st=[{n:'Başlangıç',s:D(A.d),e:T0}];
+  if(q.length){st.push({n:'Fiyat etkisi',s:nr?'altın fiyatı':`ons ${n0f.format(q[0].pa)} → ${n0f.format(q[q.length-1].pb)} $`,v:pe,c:'--pe'},{n:nr?'Altın':'Altın miktarı',s:T1(ton)+' ton',v:gq,c:'--qe',k:1})}
+  st.push({n:'Döviz',s:nr?'parite dahil':'parite etkisi dahil',v:fx,c:'--qe',k:1});if(Math.abs(un)>5)st.push({n:nr?'Ayrılmayan':'Ayrılamayan altın',s:nr?'altın':'2013 öncesi',v:un,c:'--un'});
+  st.push({n:'Son',s:D(B.d),e:T1_});
+  let y=T0;for(const x of st){if(x.v!=null){x.a=y;y+=x.v;x.b=y}else x.a=x.b=x.e}
+  const m={t:26,b:78},h=H-m.t-m.b,al=st.flatMap(x=>[x.a,x.b]);let hi=Math.max(...al),lo=Math.min(...al);const sp=Math.max(hi-lo,300);lo-=sp*.28;hi+=sp*.02;
+  const Y=z=>m.t+(hi-z)/(hi-lo)*h,cw=Wd/st.length,bw=Math.min(cw*.62,96),X=i=>cw*i+(cw-bw)/2,ink=css('--ink'),mut=css('--mut');
+  let g=`<defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink}" stop-opacity=".62"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></linearGradient></defs>`;
+  st.forEach((x,i)=>{const cx=X(i)+bw/2;
+    if(i<st.length-1)g+=`<line x1="${X(i)}" x2="${X(i+1)+bw}" y1="${Y(x.b)}" y2="${Y(x.b)}" stroke="${mut}" stroke-dasharray="3 3"/>`;
+    if(x.v==null){g+=`<rect x="${X(i)}" y="${Y(x.e)}" width="${bw}" height="${m.t+h-Y(x.e)}" fill="url(#fd)"/><rect x="${X(i)}" y="${Y(x.e)-1.5}" width="${bw}" height="3" fill="${ink}"/><text x="${cx}" y="${Y(x.e)-9}" text-anchor="middle" font-size="${nr?14:18}" font-weight="800" fill="${ink}">${mr(x.e)}</text>`}
+    else{const t=Y(Math.max(x.a,x.b)),hh=Math.max(2,Math.abs(Y(x.a)-Y(x.b)));g+=`<rect x="${X(i)}" y="${t}" width="${bw}" height="${hh}" rx="2" fill="${css(x.c)}"/><text x="${cx}" y="${x.v<0?t+hh+18:t-8}" text-anchor="middle" font-size="${nr?14:18}" font-weight="800" fill="${css(x.v<0?'--red':'--up')}">${SG(x.v)}</text>`}
+    const by=m.t+h+18;g+=`<text x="${cx}" y="${by}" text-anchor="middle" font-size="${nr?11.5:13}" font-weight="700" fill="${ink}">${x.n}</text><text x="${cx}" y="${by+16}" text-anchor="middle" font-size="${nr?10:12}" fill="${mut}">${x.s}</text>`});
+  g+=`<line x1="0" x2="${Wd}" y1="${m.t+h}" y2="${m.t+h}" stroke="${css('--line')}"/>`;
+  const ks=st.map((x,i)=>x.k?i:-1).filter(i=>i>=0);if(ks.length>1){const a=X(ks[0]),b=X(ks[ks.length-1])+bw,yy=m.t+h+44;g+=`<path d="M${a},${yy}v6H${b}v-6" fill="none" stroke="${css('--qe')}" stroke-width="1.5"/><text x="${(a+b)/2}" y="${yy+23}" text-anchor="middle" font-size="${nr?12:13}" font-weight="700" fill="${ink}">Miktar etkisi ${SG(gq+fx)}</text>`}
+  svg2.innerHTML=g}
 // ── Sağ tablo: tek tablo; Altın ve Döviz satırına tıklanınca ayrıntısı açılır
 const OK_='evds.brut.acik';let OPEN=new Set();try{OPEN=new Set(JSON.parse(localStorage.getItem(OK_)||'[]'))}catch(e){}
 function renderTable(){
@@ -302,10 +299,6 @@ function goldRows(v,x,gq){const s=k=>SM(x,r=>r.x[k]*r.x.k),t=k=>SM(x,r=>r.x[k]);
   const rest=gq-L.reduce((a,b)=>a+b[1],0);if(Math.abs(rest)>5)L.push(['Ayrıntısı olmayan haftalar (2021 öncesi)',rest]);return drows(L)}
 function fxRows(v,x,fx){const s=k=>SM(x,r=>r.x[k]),L=[['Alım (+) / satış (−) · tahmini',s('fa')],['TL karşılığı döviz swapları',s('tl')],['Altın swapı karşılığı döviz',s('yd')],['Döviz mevduatı, parite ve diğer',s('ot')]];
   const rest=fx-L.reduce((a,b)=>a+b[1],0);if(Math.abs(rest)>5)L.push(['Ayrıntısı olmayan haftalar (2021 öncesi)',rest]);return drows(L)}
-function smooth(p){if(p.length<3)return 'M'+p.map(q=>q.join(',')).join('L');const n=p.length,dx=[],m=[],t=[];
-  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/(dx[i]||1)}
-  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
-  let d='M'+p[0][0]+','+p[0][1];for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${p[i][0]+h},${p[i][1]+t[i]*h} ${p[i+1][0]-h},${p[i+1][1]-t[i+1]*h} ${p[i+1][0]},${p[i+1][1]}`}return d}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 const ro=new ResizeObserver(()=>{draw(sv);draw2()});ro.observe(svg);
 
