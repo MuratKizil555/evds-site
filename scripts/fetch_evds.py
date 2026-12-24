@@ -662,5 +662,14 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"UYARI kredi verisi yazılamadı: {e}")
 
+    # Kartlı ödeme endeksi (odeme-endeksi/, 24.12.2026): BKM Kartmetre, aylık, Nisan 2015 = 100; D1/D2 genel nominal/reel, D3/D4 hanehalkı nominal/reel
+    try:
+        oe = {c: series(c, dt.date(2015, 4, 1), today, chunk_years=15) for c in ("TP.KARTMETRE.D1", "TP.KARTMETRE.D2", "TP.KARTMETRE.D3", "TP.KARTMETRE.D4")}
+        print(f"ödeme endeksi: {len(oe['TP.KARTMETRE.D1'])} ay, son {max(oe['TP.KARTMETRE.D1'])}")
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "odemeendeksi.json"), "w", encoding="utf-8") as fo:
+            json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in oe.items()}}, fo, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI ödeme endeksi verisi yazılamadı: {e}")
+
 if __name__ == "__main__":
     main()

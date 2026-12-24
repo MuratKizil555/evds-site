@@ -46,6 +46,7 @@ PAGES = {
     "mevduat": ("artifact_loader_mevduat.js", "https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG"),
     "faiz-mevduat": ("artifact_loader_faizmevduat.js", "https://claude.ai/artifact/Uz8Y1zmfFacb3VbBM57Na1"),
     "kart": ("artifact_loader_kart.js", "https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u"),
+    "odeme-endeksi": ("artifact_loader_odemeendeksi.js", "https://claude.ai/artifact/Vvt9zcM129pM1mQRjYKRSN"),  # 24.12.2026
     "doviz": ("artifact_loader_doviz.js", "https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8"),
     "odemeler-ayrintili": ("artifact_loader_odemelerayr.js", "https://claude.ai/artifact/DijELU2x6RZKAnfunUQzeJ"),
     "yurtdisi-borclanma": ("artifact_loader_yurtdisiborc.js", "https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG"),

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ödeme endeksi · EVDS Pano</title>
+<meta name="claude:search" content="BKM Kartlı Ödeme Endeksi (Kartmetre). Türkiye'de kartla yapılan ödemelerin nominal ve reel (TÜFE'den arındırılmış) yıllık değişimi ve endeks düzeyi, genel ve hanehalkı ayrımıyla aylık çizgi grafikler ve tarih seçimi. Kaynak TCMB EVDS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bar:light-dark(#e4c27a,#a07f2e);--rate:light-dark(#0b6b6b,#45c9bd);--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.nav{background:var(--ink);color:var(--bg);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav .brand{font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;margin:0 0 4px}
+.nav .tag{font-size:12px;opacity:.7;margin:0 0 22px}
+.nav a{display:block;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;min-height:44px;opacity:.85}
+.nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.nav a[aria-current=page]{opacity:1;background:var(--bg);color:var(--ink)}
+.nav .soon{display:block;padding:10px 12px;font-size:14px;opacity:.45}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.nav{position:static;height:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px}.nav .tag,.nav .soon{display:none}.nav .brand{margin:0 12px 0 0;font-size:18px}}
+.band{max-width:1240px}
+
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;font-stretch:112%;text-wrap:balance}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:22px}
+.big{font-size:clamp(44px,7vw,76px);font-weight:800;font-stretch:112%;line-height:1}
+.big small{font-size:.38em;font-weight:500;color:var(--mut);margin-left:6px}
+.date{font-size:14px;color:var(--mut);margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.chip{padding:10px 10px 4px 0}
+.chip b{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.chip .v{font-size:20px;font-weight:700;white-space:nowrap}
+.chip .p{font-size:13px;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--red)}.fl{color:var(--mut)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding-top:6px;padding-bottom:6px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mode{display:flex;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chartwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.pie{border-top:5px solid var(--gold);padding-top:10px;font-size:14px}
+.pie h3{font-size:17px;margin:0 0 2px;font-weight:700}.pie .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.pie svg{display:block;width:120px;height:120px;flex:none}
+.pierow{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.side{border-left:2px solid var(--ink);padding-left:14px;flex:1}
+.side table{font-size:13px}.side td{border:0;padding:4px 0 4px 8px}.side td:first-child{padding-left:0;white-space:normal}
+.side .g{color:var(--mut);font-weight:400}.side tr.sum td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+@media(max-width:420px){.pierow{flex-direction:column;align-items:flex-start}}
+.pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
+@media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:700}
+.rng{font-size:14px;color:var(--mut);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border-top:5px solid var(--c);padding-top:12px}
+.card h2{font-size:20px;margin:0;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 span{font-size:14px;font-weight:500;color:var(--mut)}
+.card .val{font-size:34px;font-weight:800;font-stretch:112%;margin:4px 0 2px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.share{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 12px}.share>div{height:100%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut);border-top:2px solid var(--ink);padding-top:14px}
+.note p{margin:0 0 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:14px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.math{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.status{font-size:13px;color:var(--mut)}
+.status.err{color:var(--red)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.share>div{transition:width .4s}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-top:22px}
+.tile>b{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.ch{font-size:18px;font-weight:700;margin:0 0 4px}
+.pie td,.pie th{white-space:nowrap}
+.lk .chartwrap{grid-template-columns:minmax(0,1fr)}
+.lk .pie{max-width:none}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:8px}
+.cards2>div{border-top:2px solid var(--ink);padding-top:10px}.cards2 b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cards2 .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.1}.cards2 .c{font-size:14px;margin-top:2px}
+.pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
+.hov{cursor:default}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.tiles .big{font-size:clamp(26px,3vw,42px);white-space:nowrap}.tiles .big small{font-size:.36em}
+input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:13px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
+.math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+:root{--nm:light-dark(#1f6fb2,#4a9be0);--re:light-dark(#d2601a,#e07a35)}
+.mode.two{margin-top:8px}.mode.two button{border-color:var(--line);font-weight:500}.mode.two button[aria-pressed=true]{border-color:var(--ink)}
+.tiles .big{font-size:clamp(28px,3.6vw,40px)}
+.chartwrap{grid-template-columns:minmax(0,1fr) 320px}.pie{border-top-color:var(--ink)}
+.pie td{padding:8px 0 8px 8px}.pie td:first-child,.pie th:first-child{padding-left:0}.pie tr.on td:first-child{font-weight:700}
+[hidden]{display:none!important}
+.sm{font-size:14px;font-weight:700;margin:14px 0 2px}
+@media(max-width:980px){.chartwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
+<header class="band">
+  <h1>Kartlı ödeme endeksi</h1>
+  <p class="sub" id="sub"></p>
+  <div class="mode" id="grp" role="group" aria-label="Kapsam"><button data-g="g" aria-pressed="true">Genel</button><button data-g="h" aria-pressed="false">Hanehalkı</button></div>
+  <div class="mode two" id="vw" role="group" aria-label="Gösterim"><button data-v="y" aria-pressed="true">Yıllık değişim</button><button data-v="e" aria-pressed="false">Endeks</button></div>
+  <div class="tiles">
+    <div class="tile"><b>Reel yıllık değişim</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b>Nominal yıllık değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+    <div class="tile"><b>Reel endeks (Nisan 2015 = 100)</b><div class="big" id="k3">—</div><div class="date" id="d3"></div></div>
+  </div>
+</header>
+<section class="band" style="padding-top:8px">
+  <div class="ctrl">
+    <label>Başlangıç<input type="month" id="from" min="2015-04"></label>
+    <label>Bitiş<input type="month" id="to" min="2015-04"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="chartwrap"><div>
+    <div class="legend" id="lg"><span><i style="background:var(--nm);height:3px;vertical-align:3px"></i>Nominal</span><span><i style="background:var(--re);height:3px;vertical-align:3px"></i>Reel (enflasyondan arındırılmış)</span><span><i style="background:var(--mut);opacity:.25"></i>Enflasyon etkisi</span></div>
+    <div class="sm" id="t1" hidden>Reel endeks (enflasyondan arındırılmış)</div>
+    <div class="fig" id="f1" style="min-height:400px"><svg id="s1" role="img" aria-label="Kartlı ödeme endeksi grafiği"></svg><div class="tip" id="p1"></div></div>
+    <div id="w2" hidden><div class="sm">Nominal endeks</div><div class="fig" id="f2" style="min-height:260px"><svg id="s2" role="img" aria-label="Nominal kartlı ödeme endeksi grafiği"></svg><div class="tip" id="p2"></div></div></div>
+  </div><aside class="pie" id="pie" aria-live="polite"></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
+</section>
+</div></div>
+<script>
+{
+  // Sitenin sol menüsü. Yeni bölüm eklemek için SECTIONS listesine bir satır ekle.
+  const SECTIONS = [
+    { id: 'giris', title: 'Giriş', href: 'https://claude.ai/artifact/Q4myM4fWU7im5goMLkQpXt' },
+    { id: 'rezerv', title: 'Rezerv', href: 'https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5', also: ['kaynak'] },
+    { id: 'doviz-tahmin', title: 'Döviz alım-satım tahmini', href: 'https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP', sub: true },
+    { id: 'swap', title: 'Swap', href: 'https://claude.ai/artifact/QAB9sc1EuL6LyJSzPJeb7g' },
+    { id: 'swap-doviz', title: 'Döviz', href: 'https://claude.ai/artifact/MAsiqX2QsF42RwrCpAatcv', sub: true },
+    { id: 'swap-altin', title: 'Altın', href: 'https://claude.ai/artifact/JJ7o2ZSnnv6u6vf1m3PE5L', sub: true },
+    { id: 'swap-bist', title: 'BIST Swap Piyasası', href: 'https://claude.ai/artifact/MQ3tBnXDdCKRH8P4Zk45SZ', sub: true },
+    { id: 'likidite', title: 'Likidite', href: 'https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6', also: ['net-fonlama', 'likidite-kopru'] },
+    { id: 'serbest-mevduat', title: 'Serbest mevduat', href: 'https://claude.ai/artifact/Xv15uzhXrg3ju1sMHHeGiK', sub: true },
+    { id: 'sfi', title: 'SFİ', href: 'https://claude.ai/artifact/W2hXg74tFFkvVWP8bkGt3B', sub: true },
+    { id: 'bist-repo', title: 'BIST Repo', href: 'https://claude.ai/artifact/6dHfN53KirkpnbXdRacsz2', sub: true },
+    { id: 'cek', title: 'Çek', href: 'https://claude.ai/artifact/LGLoTiPtShNDNXLzqTAq2y' },
+    { id: 'altin', title: 'Altın', href: 'https://claude.ai/artifact/QZK3PkxNXgnW3XNqkqoKqS' },
+    { id: 'kur', title: 'Kur', href: 'https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq' },
+    { id: 'mevduat', title: 'Mevduat', href: 'https://claude.ai/artifact/CaTVdpZBiw7Ls2o459fDJG' },
+    { id: 'yurtici-mevduat', title: 'Yurt içi yerleşik mevduat', href: 'https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S', sub: true },
+    { id: 'faiz-mevduat', title: 'Faiz', href: 'https://claude.ai/artifact/Uz8Y1zmfFacb3VbBM57Na1' },
+    { id: 'kredi', title: 'Kredi', href: 'https://claude.ai/artifact/8FcNJ46JBTEPUfW9jQwRTf' },
+    { id: 'kart', title: 'Kart İstatistikleri', href: 'https://claude.ai/artifact/StCogxfoc6E1FEPQUNDf1u' },
+    { id: 'odeme-endeksi', title: 'Ödeme endeksi', href: 'https://claude.ai/artifact/Vvt9zcM129pM1mQRjYKRSN', sub: true },
+    { id: 'doviz', title: 'Döviz İşlemleri', href: 'https://claude.ai/artifact/KE2ywtEPHEM1aAQMTc3pp8' },
+    { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: 'https://claude.ai/artifact/2W52R9eoDm6TSbG56YKtWc', sub: true },
+    { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: 'https://claude.ai/artifact/NVkFwwEvRC5WBKLtsjAQXs' },
+    { id: 'odemeler-ayrintili', title: 'Ayrıntılı Sunum', href: 'https://claude.ai/artifact/DijELU2x6RZKAnfunUQzeJ', sub: true },
+    { id: 'yurtdisi-borclanma', title: 'Yurtdışı Borçlanma', href: 'https://claude.ai/artifact/3itC9hs2VqbSeF3QyNheQG', sub: true },
+    { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: 'https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L' },
+    { id: 'dibs', title: 'DİBS', href: 'https://claude.ai/artifact/J1SNYK6LhWcz97pv71mnbF', sub: true },
+    { id: 'tcmb-menkul', title: 'TCMB', href: 'https://claude.ai/artifact/AFXJz2P7yDaaUrRTDhGPmg', sub: true },
+    { id: 'kamu', title: 'Kamu', href: 'https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ' },
+    { id: 'kamu-mevduat', title: 'Mevduat', href: 'https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB', sub: true },
+    { id: 'enerji', title: 'Enerji', href: 'https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7' },
+    { id: 'konut', title: 'Konut', href: 'https://claude.ai/artifact/2CZ1TqCDpouSYbiM2SoNCK' },
+    { id: 'konut-fiyat', title: 'Fiyat endeksi', href: 'https://claude.ai/artifact/SdsaFawzk55DTuWMaKsrEW', sub: true },
+    { id: 'hmb', title: 'HMB', href: 'https://claude.ai/artifact/Mo6jazbAh1JkmGxXZ3edGk' },
+    { id: 'para', title: 'Para', href: 'https://claude.ai/artifact/UNor6s3kvhHtnWdBFoa2sL' },
+    { id: 'tarim', title: 'Tarım', href: 'https://claude.ai/artifact/ResfqLn1oTrRPkDKLiLY2Q' },
+    { id: 'traktor', title: 'Traktör', href: 'https://claude.ai/artifact/K4QzFhchhT5YuvGVokoht9', sub: true },
+    { id: 'hanehalki', title: 'Hanehalkı', href: 'https://claude.ai/artifact/9n7cydJrHKs1XiMVhKEHdt' },
+    { id: 'fon', title: 'Fon', href: 'https://claude.ai/artifact/WtkmAcxhPJhWwJrVf8rc34' },
+  ];
+  const SOON = ['Fiyatlar', 'Parasal', 'Dış istatistikler'];
+  const here = location.pathname.split('/').filter(Boolean);
+  const nav = document.getElementById('nav');
+  if (nav) {
+    const brand = document.createElement('p'); brand.className = 'brand'; brand.textContent = 'EVDS Pano';
+    const tag = document.createElement('p'); tag.className = 'tag'; tag.textContent = 'TCMB istatistikleri, her gün güncel';
+    nav.append(brand, tag);
+    for (const s of SECTIONS) {
+      const a = document.createElement('a'); a.href = s.href; a.textContent = s.sub ? '· ' + s.title : s.title;
+      if (s.sub) { a.style.paddingLeft = '26px'; a.style.fontSize = '14px'; a.style.minHeight = '36px'; a.style.paddingTop = '7px'; a.style.paddingBottom = '7px'; }
+      if (s.id === 'odeme-endeksi' || (s.also || []).includes('odeme-endeksi')) a.setAttribute('aria-current', 'page');
+      nav.append(a);
+    }
+    for (const t of SOON) { const sp = document.createElement('span'); sp.className = 'soon'; sp.textContent = t + ' · yakında'; nav.append(sp); }
+  }
+}
+
+// Grafik bilgi kutusu grafiği kapatmasın (kullanıcı isteği 11.12.2026: "eskisi gibi yapıp grafikte çubuk olmayan yerde göster"):
+// sayfalar kutuyu (.fig>.tip) yine kendileri doldurur ve konumlar; bu kod konumu, grafikteki çubuk, çizgi, nokta ve
+// yazılara çarpmayan, imlece en yakın boş alana taşır. Boşluk yoksa en az örten yeri seçer.
+(function () {
+  const CELL = 6, PAD = 4;
+  function build(fig) {
+    const W = fig.clientWidth, H = fig.clientHeight, cw = Math.max(1, Math.ceil(W / CELL)), ch = Math.max(1, Math.ceil(H / CELL));
+    const g = new Uint8Array(cw * ch), fr = fig.getBoundingClientRect();
+    const mark = (x0, y0, x1, y1) => {
+      const a = Math.max(0, Math.floor((x0 - PAD) / CELL)), b = Math.max(0, Math.floor((y0 - PAD) / CELL));
+      const c = Math.min(cw - 1, Math.floor((x1 + PAD) / CELL)), d = Math.min(ch - 1, Math.floor((y1 + PAD) / CELL));
+      for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) g[y * cw + x] = 1;
+    };
+    for (const svg of fig.querySelectorAll('svg')) {
+      if (svg.closest('.tip')) continue;
+      const ctm = svg.getScreenCTM(); if (!ctm) continue;
+      const P = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(ctm); return [q.x - fr.left, q.y - fr.top]; };
+      for (const el of svg.querySelectorAll('rect,circle,ellipse,text,path,polyline,polygon,line')) {
+        if (el.id === 'hov' || el.closest('.ckx') || el.closest('defs')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+        const tag = el.tagName.toLowerCase(), fill = cs.fill || '';
+        if (tag === 'line' && (el.id === 'hx' || el.classList.contains('hx') || parseFloat(cs.strokeWidth) < 1.4 || (cs.strokeDasharray && cs.strokeDasharray !== 'none'))) continue;
+        const noFill = fill === 'none' || fill === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(fill) || +cs.fillOpacity === 0;
+        if (tag === 'rect' && noFill) continue;
+        if (tag === 'line') { const [x0, y0] = P(+el.getAttribute('x1') || 0, +el.getAttribute('y1') || 0), [x1, y1] = P(+el.getAttribute('x2') || 0, +el.getAttribute('y2') || 0); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+        let b; try { b = el.getBBox(); } catch (e) { continue; }
+        if ((tag === 'path' || tag === 'polyline' || tag === 'polygon') && (b.width > 30 || b.height > 30)) {
+          if (!noFill && +cs.fillOpacity >= 0.5) { const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height); mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)); continue; }
+          const L = el.getTotalLength ? el.getTotalLength() : 0, n = Math.min(800, Math.ceil(L / 3));
+          for (let k = 0; k <= n; k++) { const q = el.getPointAtLength(L * k / n), [x, y] = P(q.x, q.y); mark(x - 1, y - 1, x + 1, y + 1); }
+          continue;
+        }
+        const [x0, y0] = P(b.x, b.y), [x1, y1] = P(b.x + b.width, b.y + b.height);
+        if (tag === 'rect' && Math.abs(x1 - x0) > W * 0.9 && Math.abs(y1 - y0) > H * 0.5) continue;
+        mark(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1));
+      }
+    }
+    const S = new Uint32Array((cw + 1) * (ch + 1));
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) S[(y + 1) * (cw + 1) + x + 1] = g[y * cw + x] + S[y * (cw + 1) + x + 1] + S[(y + 1) * (cw + 1) + x] - S[y * (cw + 1) + x];
+    return { S, cw, ch, W, H };
+  }
+  function place(tip) {
+    const fig = tip.parentElement; if (!fig || tip.style.display === 'none' || !tip.style.display) return;
+    if (!fig._occ || fig._occ.W !== fig.clientWidth || fig._occ.H !== fig.clientHeight) fig._occ = build(fig);
+    const { S, cw, ch, W, H } = fig._occ, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (!w || !h) return;
+    const tw = Math.ceil(w / CELL), th = Math.ceil(h / CELL);
+    const mx = fig._mx != null ? fig._mx : (parseFloat(tip.style.left) || 0) + w / 2, my = fig._my != null ? fig._my : (parseFloat(tip.style.top) || 0) + h / 2;
+    let best = null, bs = Infinity;
+    for (let cy = 0; cy + th <= ch; cy++) for (let cx = 0; cx + tw <= cw; cx++) {
+      const x = cx * CELL, y = cy * CELL; if (x + w > W || y + h > H) continue;
+      const o = S[(cy + th) * (cw + 1) + cx + tw] - S[cy * (cw + 1) + cx + tw] - S[(cy + th) * (cw + 1) + cx] + S[cy * (cw + 1) + cx];
+      const covers = mx >= x - 6 && mx <= x + w + 6 && my >= y - 6 && my <= y + h + 6;
+      const dx = Math.max(x - mx, 0, mx - (x + w)), dy = Math.max(y - my, 0, my - (y + h));
+      const sc = o * 1e7 + (covers ? 5e6 : 0) + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    // grafikte boş yer yoksa kutu grafiğin hemen üstüne (lejant satırının üzerine) çıkar; çubukların üstüne binmez
+    if (bs >= 1e7) for (let x = 0; x + w <= W; x += CELL) {
+      const y = -h - 6, dx = Math.max(x - mx, 0, mx - (x + w)), dy = my - y, sc = 2e6 + dx * dx + dy * dy;
+      if (sc < bs) { bs = sc; best = [x, y]; }
+    }
+    if (!best) return;
+    const L = best[0] + 'px', T = best[1] + 'px';
+    tip._pl = L + ',' + T;
+    if (tip.style.left !== L) tip.style.left = L;
+    if (tip.style.top !== T) tip.style.top = T;
+  }
+  function hook(tip) {
+    if (tip._hooked) return; tip._hooked = true;
+    const fig = tip.parentElement;
+    fig.addEventListener('mousemove', e => { const r = fig.getBoundingClientRect(); fig._mx = e.clientX - r.left; fig._my = e.clientY - r.top; }, true);
+    fig.addEventListener('mouseleave', () => { fig._mx = fig._my = null; });
+    new MutationObserver(ms => {
+      for (const m of ms) { const t = m.target; if (t.nodeType === 1 && (t.closest && (t.closest('.ckx') || t.closest('.tip')))) continue; if (t === tip || (t.tagName && t.tagName.toLowerCase() === 'line')) continue; fig._occ = null; break; }
+    }).observe(fig, { childList: true, subtree: true, attributes: true, attributeFilter: ['d', 'height', 'width', 'x', 'y', 'visibility'] });
+    let busy = false;
+    new MutationObserver(() => {
+      if (busy) return;
+      if (tip._pl === tip.style.left + ',' + tip.style.top && tip.style.display !== 'none') return;
+      busy = true; try { place(tip); } finally { busy = false; }
+    }).observe(tip, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
+  }
+  const scan = () => document.querySelectorAll('.fig>.tip').forEach(hook);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  new MutationObserver(scan).observe(document.documentElement, { childList: true });
+})();
+
+// Haftalık dönem standardı (kullanıcı onayı 20.12.2026, tüm pano): hafta = Cumartesi–Cuma; günlerinin çoğu (en az 4 günü)
+// seçili dönemde olan hafta sayılır. Dönen aralık [ilk haftanın Cumartesi'si, son haftanın Cuma'sı]; hiçbir hafta girmiyorsa aralık aynen döner.
+window.wkSnap = function (from, to) {
+  const D = 864e5, fri = t => t + ((5 - new Date(t).getUTCDay() + 7) % 7) * D;
+  let a = fri(from); if (Math.min(a, to) - from < 3 * D) a += 7 * D;
+  let b = fri(to); if (to - Math.max(b - 6 * D, from) < 3 * D) b -= 7 * D;
+  return a > b ? [from, to] : [a - 6 * D, b];
+};
+
+</script>
+<script>
+// EVDS Pano ortak grafik davranışları (kullanıcı isteği 04.12.2026, TradingView gibi):
+//  • kesikli dikey + yatay imleç, sol eksende imlecin hizasındaki değer etiketi
+//  • fare tekerleği: imlecin altındaki tarih sabit kalacak şekilde yakınlaştır / uzaklaştır
+//  • basılı tutup sürükleme: aralığı yatayda kaydır (sürüklemeden tıklama sayfanın kendi tıklamasıdır)
+// Sayfaların ortak yapısına dayanır: #from/#to tarih kutuları (change → onInput), grafikteki görünmez
+// üst katman (rect #hov / .hov) ve sayfanın kendi dikey imleç çizgisi (line #hx / .hx). Kendi imleci olan
+// sayfalar (#ch) hariç tutulur.
+(function(){
+  const st=document.createElement('style');
+  st.textContent='svg line#hx,svg line.hx{stroke:var(--mut);stroke-width:1px;stroke-dasharray:3 3}svg rect#hov,svg rect.hov{cursor:crosshair!important}';
+  document.head.appendChild(st);
+  const NS='http://www.w3.org/2000/svg',DAY=864e5;
+  const isOv=el=>el&&el.tagName==='rect'&&(el.id==='hov'||el.classList.contains('hov'))&&!el.ownerSVGElement.querySelector('#ch');
+  const num=s=>{s=String(s).replace(/\s/g,'').replace(/−/g,'-').replace(/[^0-9,.\-]/g,'');if(!/\d/.test(s))return NaN;return parseFloat(s.replace(/\./g,'').replace(',','.'))};
+  const geo=ov=>({x:+ov.getAttribute('x'),y:+ov.getAttribute('y'),w:+ov.getAttribute('width'),h:+ov.getAttribute('height')});
+  // Sol eksen ölçeği: eksen etiketlerinden (text-anchor=end, çizim alanının solunda) doğrusal ölçek çıkarılır
+  function scale(svg,g){const t=[];for(const e of svg.querySelectorAll('text[text-anchor="end"]')){const x=+e.getAttribute('x');if(!(x<=g.x))continue;const v=num(e.textContent),y=+e.getAttribute('y');if(isFinite(v)&&isFinite(y))t.push([y-4,v,e.textContent])}
+    if(t.length<2)return null;t.sort((a,b)=>a[0]-b[0]);const a=t[0],b=t[t.length-1];if(a[0]===b[0]||a[1]===b[1])return null;
+    const dec=Math.max(...t.map(q=>{const m=/,(\d+)/.exec(q[2]);return m?m[1].length:0}));return {f:py=>a[1]+(py-a[0])*(b[1]-a[1])/(b[0]-a[0]),dec:Math.min(dec+1,3),pct:/%/.test(a[2])}}
+  function cross(svg){let c=svg.querySelector('g.ckx');if(c)return c;c=document.createElementNS(NS,'g');c.setAttribute('class','ckx');c.setAttribute('pointer-events','none');
+    c.innerHTML='<line class="cky" stroke-width="1" stroke-dasharray="3 3"/><rect class="ckb" x="0" height="16" rx="2"/><text class="ckt" text-anchor="end" font-size="11"></text>';svg.appendChild(c);return c}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function move(ov,e){const svg=ov.ownerSVGElement,g=geo(ov),r=svg.getBoundingClientRect(),py=e.clientY-r.top;const c=cross(svg);
+    if(py<g.y||py>g.y+g.h){c.setAttribute('visibility','hidden');return}c.setAttribute('visibility','visible');
+    const l=c.querySelector('.cky'),b=c.querySelector('.ckb'),t=c.querySelector('.ckt');l.setAttribute('x1',g.x);l.setAttribute('x2',g.x+g.w);l.setAttribute('y1',py);l.setAttribute('y2',py);l.setAttribute('stroke',css('--mut'));
+    const s=scale(svg,g);if(!s||g.x<20){b.setAttribute('visibility','hidden');t.textContent='';return}
+    /* açıkça 'visible' yazılmaz: grubun 'hidden'ını ezer, kutu imleç çıkınca ekranda kalır */b.removeAttribute('visibility');b.setAttribute('width',g.x-2);b.setAttribute('y',py-8);b.setAttribute('fill',css('--ink'));
+    t.setAttribute('x',g.x-6);t.setAttribute('y',py+4);t.setAttribute('fill',css('--bg'));t.textContent=s.f(py).toLocaleString('tr-TR',{minimumFractionDigits:s.dec,maximumFractionDigits:s.dec})+(s.pct?'%':'')}
+  function hide(svg){const c=svg&&svg.querySelector('g.ckx');if(c)c.setAttribute('visibility','hidden')}
+  // Tarih kutuları: date (YYYY-MM-DD) ya da month (YYYY-MM)
+  const F=()=>document.getElementById('from'),T=()=>document.getElementById('to');
+  const rd=(el,end)=>{const v=el.value;if(!v)return NaN;if(el.type==='month'){const [y,m]=v.split('-').map(Number);return end?Date.UTC(y,m,1)-DAY:Date.UTC(y,m-1,1)}return Date.parse(v+'T00:00:00Z')};
+  const wr=(el,t)=>{const d=new Date(t).toISOString();el.value=el.type==='month'?d.slice(0,7):d.slice(0,10)};
+  function cur(){const f=F(),t=T();if(!f||!t)return null;const a=rd(f),b=rd(t,true);if(isNaN(a)||isNaN(b))return null;
+    const lo=f.min?rd({value:f.min,type:f.type}):-Infinity;const now=new Date();const hi=Math.max(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),b);
+    return {a,b,lo,hi,month:f.type==='month'}}
+  function apply(a,b,R){const span=b-a;if(a<R.lo){a=R.lo;b=Math.min(a+span,R.hi)}if(b>R.hi){b=R.hi;a=Math.max(b-span,R.lo)}
+    const f=F(),t=T();const fa=f.value,tb=t.value;wr(f,a);wr(t,b);if(f.value!==fa||t.value!==tb)f.dispatchEvent(new Event('change'))}
+  const frac=(ov,cx)=>{const g=geo(ov),r=ov.ownerSVGElement.getBoundingClientRect();return Math.min(1,Math.max(0,(cx-r.left-g.x)/g.w))};
+  let raf=0;
+  document.addEventListener('wheel',e=>{const ov=e.target;if(!isOv(ov))return;const R=cur();if(!R)return;e.preventDefault();if(raf)return;
+    const k=e.deltaY>0?1.25:0.8,span=R.b-R.a,minS=R.month?150*DAY:20*DAY;let ns=Math.max(minS,span*k);ns=Math.min(ns,R.hi-R.lo);if(Math.abs(ns-span)<DAY)return;
+    const f=frac(ov,e.clientX),anc=R.a+f*span;raf=requestAnimationFrame(()=>{raf=0;apply(anc-f*ns,anc-f*ns+ns,R)})},{passive:false});
+  let drag=null,justDragged=false;
+  document.addEventListener('mousedown',e=>{if(e.button!==0||!isOv(e.target))return;const R=cur();if(!R)return;e.preventDefault();drag={x:e.clientX,R,w:geo(e.target).w,moved:false,svg:e.target.ownerSVGElement}});
+  window.addEventListener('mousemove',e=>{if(isOv(e.target))move(e.target,e);else if(!drag){const s=e.target&&e.target.closest&&e.target.closest('svg');if(!s||!s.querySelector('g.ckx'))document.querySelectorAll('g.ckx').forEach(c=>c.setAttribute('visibility','hidden'))}
+    if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved||raf)return;
+    const R=drag.R,sh=-dx/drag.w*(R.b-R.a);raf=requestAnimationFrame(()=>{raf=0;if(drag)apply(R.a+sh,R.b+sh,R)})});
+  window.addEventListener('mouseup',()=>{if(!drag)return;justDragged=drag.moved;drag=null;if(justDragged)setTimeout(()=>justDragged=false,0)});
+  document.addEventListener('click',e=>{if(justDragged&&isOv(e.target)){e.stopPropagation();e.preventDefault();justDragged=false}},true);
+  document.addEventListener('mouseout',e=>{if(isOv(e.target)&&!(e.relatedTarget&&isOv(e.relatedTarget)))hide(e.target.ownerSVGElement)});
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// BKM Kartlı Ödeme Endeksi (Kartmetre), EVDS bie_kartmetre, aylık, Nisan 2015 = 100 (kullanıcı isteği 24.12.2026)
+const SER={g:{n:'TP.KARTMETRE.D1',r:'TP.KARTMETRE.D2'},h:{n:'TP.KARTMETRE.D3',r:'TP.KARTMETRE.D4'}};
+const CODES=['TP.KARTMETRE.D1','TP.KARTMETRE.D2','TP.KARTMETRE.D3','TP.KARTMETRE.D4'];
+const data=Object.fromEntries(CODES.map(c=>[c,new Map()]));
+const MIN=Date.UTC(2015,3,1),YMIN=Date.UTC(2016,3,1);
+const SUB={g:'BKM · Türkiye\'deki tüm kartlarla yurt içi ve yurt dışında yapılan ödemeler · aylık',h:'BKM · Bireysel kartlarla yurt içinde yapılan ödemeler; bireysel emeklilik ve kamu/vergi hariç · aylık'};
+const NAME={g:'Genel',h:'Hanehalkı'};
+const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+const today=new Date();today.setUTCHours(0,0,0,0);
+let grp='g',vw='y',range={from:null,to:null},preset='3',usr=false,sel=null,cur=[];
+const iso=t=>new Date(t).toISOString().slice(0,10),ym=t=>iso(t).slice(0,7);
+const prev=d=>{const x=new Date(d);return Date.UTC(x.getUTCFullYear()-1,x.getUTCMonth(),1)};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pc=v=>v==null?'—':(v<0?'−':'+')+'%'+of.format(Math.abs(v)),cl=v=>v==null?'fl':v>0?'up':v<0?'dn':'fl';
+// Yıllık değişim % = (X_t / X_{t−12} − 1) × 100
+function yoy(c,d){const a=data[c].get(d),b=data[c].get(prev(d));return a!=null&&b?(a/b-1)*100:null}
+// Dönem değişimi % = (Σ dönem ayları / Σ bir yıl önceki aynı aylar − 1) × 100; karşılığı olmayan ay girmez
+function pch(c,ds){let a=0,b=0;for(const d of ds){const x=data[c].get(d),y=data[c].get(prev(d));if(x!=null&&y){a+=x;b+=y}}return b?(a/b-1)*100:null}
+function rows(){const s=SER[grp];return [...data[s.r].keys()].filter(d=>data[s.n].has(d)).sort((a,b)=>a-b).map(d=>({d,ni:data[s.n].get(d),ri:data[s.r].get(d),ny:yoy(s.n,d),ry:yoy(s.r,d)}))}
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function smooth(q){const n=q.length;if(n<2)return'';if(n===2)return `L${q[1]}`;const dx=[],s=[],m=[];for(let i=0;i<n-1;i++){dx[i]=q[i+1][0]-q[i][0];s[i]=(q[i+1][1]-q[i][1])/dx[i]}
+  m[0]=s[0];m[n-1]=s[n-2];for(let i=1;i<n-1;i++)m[i]=s[i-1]*s[i]<=0?0:2*s[i-1]*s[i]/(s[i-1]+s[i]);
+  let o='';for(let i=0;i<n-1;i++)o+=`C${(q[i][0]+dx[i]/3).toFixed(1)},${(q[i][1]+m[i]*dx[i]/3).toFixed(1)} ${(q[i+1][0]-dx[i]/3).toFixed(1)},${(q[i+1][1]-m[i+1]*dx[i]/3).toFixed(1)} ${q[i+1][0].toFixed(1)},${q[i+1][1].toFixed(1)}`;return o}
+function axisX(v,X,H,narrow){if(!v.length)return '';const yrs=(v[v.length-1].d-v[0].d)/(365*864e5);let g='',last=null,lastX=-1e9;const gap=narrow?48:64;
+  const key=yrs>2?(d=>d.getUTCFullYear()):(d=>d.getUTCFullYear()*12+d.getUTCMonth()),lab=yrs>2?(d=>String(d.getUTCFullYear())):(d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}));
+  const T=[];for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){T.push([X(r.d),lab(d)]);last=k}}if(T.length>1&&T[1][0]-T[0][0]<gap)T.shift();
+  for(const [x,s] of T)if(x-lastX>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${s}</text>`;lastX=x}return g}
+const PE={};
+// L: çizgiler [{k: alan, c: renk, t: ad}]; pct: yüzde ekseni; fill: ilk iki çizgi arası dolgu
+function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));PE[id]=null;if(!v.length){svg.innerHTML='';return}
+  const narrow=W<560,m={l:narrow?46:56,r:narrow?58:96,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=Math.max(v.length,12),ix=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((ix.get(d)??0)+.5)/n*w;
+  const vals=v.flatMap(r=>L.map(l=>r[l.k]));let lo=Math.min(...vals),hi=Math.max(...vals);if(pct){lo=Math.min(0,lo);hi=Math.max(0,hi)}const sp=(hi-lo)||Math.abs(hi)||1;hi+=sp*.07;if(!pct||lo<0)lo-=sp*.07;
+  const Y=x=>m.t+(hi-x)/(hi-lo)*h,st=niceStep(hi-lo,narrow?4:6);let g='';
+  for(let x=Math.ceil(lo/st)*st;x<=hi;x+=st)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x*100)/100||0).toLocaleString('tr-TR')}${pct?'%':''}</text>`;
+  g+=axisX(v,X,H,narrow);const P=L.map(l=>v.map(r=>[X(r.d),Y(r[l.k])])),path=q=>q.length<2?'':`M${q[0]}${smooth(q)}`;
+  if(fill&&v.length>1){const b=smooth(P[1].map(q=>[-q[0],q[1]]).reverse()).replace(/(-?[\d.]+),(-?[\d.]+)/g,(_,a,c)=>(-a)+','+c);g+=`<path d="${path(P[0])}L${P[1][v.length-1]}${b}Z" fill="${css('--mut')}" fill-opacity=".14"/>`}
+  if(pct)g+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+  L.forEach((l,i)=>{const c=css(l.c);g+=`<path d="${path(P[i])}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;if(v.length<=40)for(const q of P[i])g+=`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`});
+  // Çizgi uçlarında son değer; iki etiket üst üste binmesin
+  const e=L.map((l,i)=>({y:P[i][v.length-1][1],c:css(l.c),t:l.t,x:v[v.length-1][l.k]})).sort((a,b)=>a.y-b.y);if(e.length>1&&e[1].y-e[0].y<30){const q=(e[0].y+e[1].y)/2;e[0].y=q-15;e[1].y=q+15}
+  const ex=X(v[v.length-1].d)+9;for(const q of e)g+=`<text x="${ex}" y="${q.y-1}" font-size="${narrow?12:14}" font-weight="700" fill="${css('--ink')}">${pct?pc(q.x):of.format(q.x)}</text>${q.t?`<text x="${ex}" y="${q.y+12}" font-size="11" fill="${css('--mut')}">${q.t}</text>`:''}`;
+  if(sel!=null&&ix.has(sel)){const x=X(sel);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5"/>`;L.forEach(l=>{g+=`<circle cx="${x}" cy="${Y(v[ix.get(sel)][l.k])}" r="5.5" fill="${css(l.c)}" stroke="${css('--bg')}" stroke-width="2"/>`})}
+  g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
+  svg.innerHTML=g;const tip=$(tid),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
+  const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
+  const show=d=>{const i=ix.get(d);if(i==null)return;const r=v[i],x=X(d);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${mf.format(new Date(d))}</b>`+L.map(l=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${l.c});margin-right:5px"></i>${l.n}: <b>${pct?pc(r[l.k]):of.format(r[l.k])}</b>`).join('');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+12+tw>W?Math.max(x-tw-12,0):x+12)+'px';tip.style.top='12px'};
+  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};PE[id]={show,hide};const other=()=>PE[id==='s1'?'s2':'s1'];
+  hov.addEventListener('mousemove',e=>{const d=near(e).d;show(d);if(vw==='e')other()?.show(d)});hov.addEventListener('mouseleave',()=>{hide();other()?.hide()});
+  hov.addEventListener('click',e=>{const d=near(e).d;sel=sel===d?null:d;render()})}
+function drawAll(){if(vw==='y')draw('s1','p1',cur,[{k:'ny',c:'--nm',t:'nominal',n:'Nominal'},{k:'ry',c:'--re',t:'reel',n:'Reel'}],true,true);
+  else{draw('s1','p1',cur,[{k:'ri',c:'--re',n:'Reel endeks'}],false);draw('s2','p2',cur,[{k:'ni',c:'--nm',n:'Nominal endeks'}],false)}}
+function render(){const all=rows();if(!all.length)return;const E=all[all.length-1],from=range.from??MIN,to=range.to??E.d;
+  cur=all.filter(r=>r.d>=from&&r.d<=to&&(vw==='e'||r.ny!=null));if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;
+  $('sub').textContent=SUB[grp];$('w2').hidden=vw!=='e';$('t1').hidden=vw!=='e';$('lg').hidden=vw==='e';$('f1').style.minHeight=vw==='e'?'300px':'400px';drawAll();
+  if(!cur.length){$('rng').textContent='Seçili aralıkta veri yok.';$('pie').innerHTML='';return}
+  // Kutular: seçim yoksa son ay; ay tıklandıysa o ay; tarih seçildiyse seçili aylar, geçen yılın aynı aylarına göre
+  const s=SER[grp],B=sel!=null?cur.find(r=>r.d===sel):usr?cur[cur.length-1]:E,yv=cur.filter(r=>r.ny!=null),ds=sel!=null||!usr||!yv.length?[B.d]:yv.map(r=>r.d);
+  const lbl=ds.length>1?mf.format(new Date(ds[0]))+' – '+mf.format(new Date(ds[ds.length-1])):mf.format(new Date(ds[0]));
+  const r=pch(s.r,ds),n=pch(s.n,ds);$('k1').textContent=pc(r);$('k1').className='big '+cl(r);$('k2').textContent=pc(n);$('k2').className='big '+cl(n);$('k3').textContent=of.format(B.ri);
+  $('d1').textContent=$('d2').textContent=lbl;$('d3').textContent=mf.format(new Date(B.d));
+  $('pie').innerHTML=`<h3>${ds.length>1?'Seçili dönem':'Aylık karşılaştırma'}</h3><div class="dt">${lbl} · geçen yılın aynı ${ds.length>1?'dönemine':'ayına'} göre</div>
+  <table><tr><th></th><th>Nominal</th><th>Reel</th></tr>${['g','h'].map(k=>{const a=pch(SER[k].n,ds),b=pch(SER[k].r,ds);return `<tr class="${k===grp?'on':''}"><td>${NAME[k]}</td><td class="${cl(a)}">${pc(a)}</td><td class="${cl(b)}">${pc(b)}</td></tr>`}).join('')}</table>
+  <h3 style="margin-top:18px">Endeks</h3><div class="dt">${mf.format(new Date(B.d))} · Nisan 2015 = 100</div>
+  <table><tr><th></th><th>Nominal</th><th>Reel</th></tr>${['g','h'].map(k=>{const a=data[SER[k].n].get(B.d),b=data[SER[k].r].get(B.d);return `<tr class="${k===grp?'on':''}"><td>${NAME[k]}</td><td>${a==null?'—':of.format(a)}</td><td>${b==null?'—':of.format(b)}</td></tr>`}).join('')}</table>`;
+  $('rng').textContent=mf.format(new Date(cur[0].d))+' – '+mf.format(new Date(cur[cur.length-1].d))+' · Kaynak: EVDS (BKM)'}
+const ro=new ResizeObserver(()=>drawAll());ro.observe($('s1'));ro.observe($('s2'));
+const press=(q,f)=>{for(const b of document.querySelectorAll(q))b.setAttribute('aria-pressed',String(f(b)))};
+for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;press('#grp button',x=>x===b);render()});
+for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;press('#vw button',x=>x===b);render()});
+function setPreset(y){preset=y;sel=null;press('#presets button',b=>b.dataset.y===y);const all=rows(),end=all.length?all[all.length-1].d:today.getTime(),d=new Date(end);
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setUTCMonth(0);else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else if(y==='6m')d.setUTCMonth(d.getUTCMonth()-5);else{d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCMonth(d.getUTCMonth()+1)}
+  const f=Math.max(d.getTime(),MIN);range={from:f,to:end};$('from').value=ym(f);$('to').value=ym(end);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
+function onInput(){const P=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v);return m&&+m[1]>=2000?Date.UTC(+m[1],+m[2]-1,1):NaN},f=P($('from').value),t=P($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;sel=null;press('#presets button',()=>false);range={from:Math.min(f,t),to:Math.max(f,t)};render()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+// Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
+// BKM Kartlı Ödeme Endeksi: 4 aylık seri tek istekte (Nisan 2015'ten).
+// Geçici hatada istek kendiliğinden bir kez yinelenir; yine olmazsa "Tekrar dene" düğmesi çıkar, gelen veriyle sayfa çizilir.
+const SERVER='TCMB MCP',TOOL='get_series_data';let first=true;
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+function pdate(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return Date.UTC(+m[1],+m[2]-1,+m[3]);m=/^(\d{4})-(\d{1,2})$/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,1):null}
+function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))x.forEach(y=>strs(y,o));else if(x&&typeof x==='object')Object.values(x).forEach(y=>strs(y,o));return o}
+// Tablo başlığındaki seri adına göre okur (TP_KKHARTUT_KT1 → TP.KKHARTUT.KT1); boş hücre atlanır. Dönüş: okunan değer sayısı
+function load(p){let H=null,n=0;for(const s of strs(p))for(const line of s.split('\n')){if(line.trim()[0]!=='|')continue;const c=line.trim().split('|').slice(1,-1).map(z=>z.trim());
+    if(c[0]==='Tarih'){H=c.map(z=>z.replace(/_/g,'.'));continue}const d=pdate(c[0]);if(d==null||!H)continue;
+    for(let i=1;i<c.length;i++){const v=parseFloat(c[i]);if(data[H[i]]&&c[i]!==''&&isFinite(v)){data[H[i]].set(d,v);n++}}}return n}
+const GRP=[CODES];
+const REQ=GRP.map(g=>({q:g.join('-'),ok:false,busy:false,tried:false,err:null,off:null}));
+const WHY={needs_reauth:'TCMB bağlantınızın oturumu dolmuş; Claude ayarlarındaki Bağlantılar bölümünden yeniden bağlanın.',server_not_connected:'TCMB bağlantısı hesabınızda bulunamadı; Claude ayarlarındaki Bağlantılar bölümünden ekleyin.',selection_required:'Aynı adla birden fazla TCMB bağlantısı var; kullanılacak olanı seçin.',not_in_manifest:'Bu sayfanın TCMB bağlantısını kullanmasına izin verilmemiş.',approval_required:'TCMB bağlantısını kullanmak için onayınız gerekiyor.',blocked_by_policy:'TCMB bağlantısı kuruluş ayarlarınızca engellenmiş.',server_unavailable:'EVDS şu an yanıt vermiyor.',tool_error:'EVDS isteğe hata döndürdü.',bos:'EVDS boş yanıt döndürdü.'};
+const DENY=['needs_reauth','server_not_connected','selection_required','not_in_manifest','approval_required','blocked_by_policy'];
+let mcp=null;
+function done(){if(REQ.some(r=>r.busy)){status('EVDS\'ten yükleniyor… '+REQ.filter(r=>r.ok).length+'/'+REQ.length);return}
+  if(REQ[0].ok){if(first){first=false;setPreset(preset??'3')}else render()}
+  const bad=REQ.filter(r=>r.err);
+  if(!bad.length){status('Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));return}
+  const all=bad.every(r=>!r.ok)&&bad.length===REQ.length;
+  status((WHY[bad[0].err]||'EVDS bağlantısında hata ('+bad[0].err+').')+(all?' ':' Verinin bir kısmı eksik ya da eski. '),true);
+  const b=document.createElement('button');b.type='button';b.textContent='Tekrar dene';b.style.cssText='font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:4px;padding:2px 10px;margin-left:6px;cursor:pointer';
+  b.onclick=()=>{for(const r of bad){r.tried=false;ask(r)}};$('status').append(b)}
+function fail(r,code,again,ms){if(again&&!r.tried){r.tried=true;setTimeout(()=>ask(r),(ms||1500)+Math.random()*1500);return}
+  r.busy=false;r.err=code;if(DENY.includes(code))r.ok=false;done()}
+function ask(r){if(r.off)r.off();r.off=null;r.busy=true;r.err=null;done();
+  r.off=mcp.watchTool(SERVER,TOOL,{series_code:r.q,start_date:iso(MIN),end_date:iso(today),full_data:true},ev=>{
+    if(ev.type==='data'){if(load(ev.result&&ev.result.payload)){r.ok=true;r.busy=false;r.err=null;done()}else fail(r,'bos',true)}
+    else if(ev.type==='error'){const e=ev.error||{};fail(r,e.code||'bilinmiyor',e.retryable===true,e.retryAfterMs)}})}
+(async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){}
+  if(!mcp){status('Bu sayfa verileri sizin TCMB EVDS bağlantınızla çeker. Bağlantı bu görünümde kullanılamıyor.',true);return}
+  for(const r of REQ)r.busy=true;for(const r of REQ)ask(r)})();
+}
+</script>
+</body>
+</html>

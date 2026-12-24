@@ -20,6 +20,7 @@
     { id: 'faiz-mevduat', title: 'Faiz', href: '../faiz-mevduat/' },
     { id: 'kredi', title: 'Kredi', href: '../kredi/' },
     { id: 'kart', title: 'Kart İstatistikleri', href: '../kart/' },
+    { id: 'odeme-endeksi', title: 'Ödeme endeksi', href: '../odeme-endeksi/', sub: true },
     { id: 'doviz', title: 'Döviz İşlemleri', href: '../doviz/' },
     { id: 'uzlasmali', title: 'Uzlaşmalı Vadeli Döviz', href: '../uzlasmali/', sub: true },
     { id: 'odemeler-dengesi', title: 'Ödemeler Dengesi', href: '../odemeler-dengesi/' },
