@@ -222,6 +222,8 @@ def main():
         kay[k] = series(code, KAYNAK_START, today)
     for k, code in SWAP.items():
         kay[k] = series(code, SWAP_START, today)
+    # Net uluslararası rezervler, TCMB tanımı (bie_abstc2, haftalık Cuma, bin TL)
+    kay["N06"] = series("TP.AB.N06", KAYNAK_START, today, chunk_years=15)
     # Yabancı MB swapları için Uluslararası Rezervler ve Döviz Likiditesi tablosu (aylık, milyon $)
     # rk = 2.2.1 kısa pozisyonlar (negatif); swAm = yurt içi alım yönlü swap stoku, ay sonu (her ayın son iş günü)
     kay["rk"] = series("TP.DOVVARNC.K15", SWAP_START, today, chunk_years=40)

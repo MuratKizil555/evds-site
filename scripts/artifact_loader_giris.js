@@ -1,4 +1,4 @@
-// Claude artifact sürümünün veri yükleyicisi (Giriş): 24 seri frekansına göre 3 istekte canlı gelir (iş günü, hafta, ay).
+// Claude artifact sürümünün veri yükleyicisi (Giriş): 25 seri frekansına göre 3 istekte canlı gelir (iş günü, hafta, ay).
 // LBMA altın fiyatı, TCMB haftalık rezerv tablosu ve HMB verisi build_artifact.py tarafından gömülür, artifact güncellenene kadar donar.
 // Geçici hatada istek bir kez kendiliğinden yinelenir; olmazsa nedeni ve "Tekrar dene" düğmesi çıkar, gelen veriyle sayfa çizilir.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;
@@ -10,7 +10,7 @@ function load(p){let H=null,n=0;for(const s of strs(p))for(const line of s.split
     if(c[0]==='Tarih'){H=c.map(z=>KEY[z.replace(/\\/g,'').replace(/_/g,'.')]);continue}const d=pdate(c[0]);if(d==null||!H)continue;
     for(let i=1;i<c.length;i++){const v=parseFloat(c[i]);if(H[i]&&c[i]!==''&&isFinite(v)){data[H[i]].set(d,v);n++}}}return n}
 const back=(y,m)=>{const d=new Date(today);return iso(Date.UTC(d.getUTCFullYear()-y,d.getUTCMonth()-m,1))};
-const REQ=[[['A02','A10','usd','swA','swS','px','N','R'],back(0,7)],[['wa','wz','wb','wt','tot','m7','m8','yp','yd','mf','kf','kt'],back(1,1)],[['rk','cpi','ca','ks'],back(3,2)]].map(([g,s])=>({q:g.map(k=>NS[k]).join('-'),s,ok:false,busy:false,tried:false,err:null,off:null}));
+const REQ=[[['A02','A10','usd','swA','swS','px','N','R'],back(1,1)],[['N06','wa','wz','wb','wt','tot','m7','m8','yp','yd','mf','kf','kt'],back(1,1)],[['rk','cpi','ca','ks'],back(3,2)]].map(([g,s])=>({q:g.map(k=>NS[k]).join('-'),s,ok:false,busy:false,tried:false,err:null,off:null}));
 const WHY={needs_reauth:'TCMB bağlantınızın oturumu dolmuş; Claude ayarlarındaki Bağlantılar bölümünden yeniden bağlanın.',server_not_connected:'TCMB bağlantısı hesabınızda bulunamadı; Claude ayarlarındaki Bağlantılar bölümünden ekleyin.',selection_required:'Aynı adla birden fazla TCMB bağlantısı var; kullanılacak olanı seçin.',not_in_manifest:'Bu sayfanın TCMB bağlantısını kullanmasına izin verilmemiş.',approval_required:'TCMB bağlantısını kullanmak için onayınız gerekiyor.',blocked_by_policy:'TCMB bağlantısı kuruluş ayarlarınızca engellenmiş.',server_unavailable:'EVDS şu an yanıt vermiyor.',tool_error:'EVDS isteğe hata döndürdü.',bos:'EVDS boş yanıt döndürdü.'};
 function done(){if(!REQ.some(r=>r.busy))render();
   if(REQ.some(r=>r.busy)){status('EVDS\'ten yükleniyor… '+REQ.filter(r=>r.ok).length+'/'+REQ.length);return}

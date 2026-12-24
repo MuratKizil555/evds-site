@@ -12,11 +12,11 @@ import urllib.request
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "data")
 # giriş anahtarı: (dosya, serinin dosyadaki adı, kaç günlük geçmiş)
-D, W, M = 230, 400, 1160
+D, W, M = 400, 400, 1160
 SRC = {
     "A02": ("kaynak", "A02", D), "A10": ("kaynak", "A10", D), "usd": ("kur", "usd", D), "swA": ("kaynak", "swA", D),
     "swS": ("kaynak", "swS", D), "rk": ("kaynak", "rk", M), "px": ("swapaltin", "px", D), "N": ("likidite", "N", D), "R": ("likidite", "R", D),
-    "wa": ("swapaltin", "wa", W), "wz": ("swapaltin", "wz", W), "wb": ("swapaltin", "wb", W), "wt": ("swapaltin", "wt", W),
+    "N06": ("kaynak", "N06", W), "wa": ("swapaltin", "wa", W), "wz": ("swapaltin", "wz", W), "wb": ("swapaltin", "wb", W), "wt": ("swapaltin", "wt", W),
     "tot": ("rezerv", "tot", W), "m7": ("menkul", "TP.MKNETHAR.M7", W), "m8": ("menkul", "TP.MKNETHAR.M8", W),
     # toplam = gerçek + tüzel kişiler (4.2 = 4.3 + 4.8, 5.1 = 5.2 + 5.7; denklik fetch_evds.py'de her çekimde kontrol edilir)
     "yp": ("yurticimevduat", ("TP.HPBITABLO4.3", "TP.HPBITABLO4.8"), W), "yd": ("yurticimevduat", ("TP.HPBITABLO5.2", "TP.HPBITABLO5.7"), W),

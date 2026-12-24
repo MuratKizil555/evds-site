@@ -55,12 +55,13 @@ a.r:hover .n small{display:inline-block;width:100%}
 <p class="sub" id="sub"></p>
 <section class="grp" hidden aria-labelledby="h-g"><div class="hd"><h2 id="h-g">Her iş günü</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 60 iş günü</span><span class="hdt">Veri tarihi</span></div>
 <a class="r" id="r-usd" hidden href="https://claude.ai/artifact/1fnytfkzMBygSbW9XF5Teq"><span class="n">USD/TRY<small>TCMB döviz alış</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
-<a class="r" id="r-nrx" hidden href="https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h"><span class="n">Net rezerv, swap hariç<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
+<a class="r" id="r-nrx" hidden href="https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h"><span class="n">Net döviz pozisyonu, swap hariç<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-fx" hidden href="https://claude.ai/artifact/9WZfBXjQfK6Q2qiZMEXVEP"><span class="n">TCMB döviz alım-satımı<small>günlük tahmin, milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-nf" hidden href="https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"><span class="n">Net fonlama<small>TCMB’nin bankalara verdiği net TL, milyar TL</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-ao" hidden href="https://claude.ai/artifact/JMkyzuvXxi3eBdbDdC3nE6"><span class="n">Fonlama maliyeti<small>TCMB ağırlıklı ortalama, %</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 </section>
 <section class="grp" hidden aria-labelledby="h-h"><div class="hd"><h2 id="h-h">Her hafta</h2><span class="hv">Son değer</span><span class="hc">Değişim</span><span class="hs">Son 1 yıl</span><span class="hdt">Veri tarihi</span></div>
+<a class="r" id="r-nrw" hidden href="https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h"><span class="n">Net rezerv, swap hariç<small>TCMB tanımı, milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-br" hidden href="https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5"><span class="n">Brüt rezerv<small>milyar $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-yb" hidden href="https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L"><span class="n">Yabancıların net alımı<small>hisse senedi + DİBS, milyon $</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
 <a class="r" id="r-yp" hidden href="https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"><span class="n">Yurt içi yerleşiklerin döviz mevduatı<small>milyar $, değişim parite etkisi hariç</small></span><span class="v" data-f="v">—</span><span class="c" data-f="c"></span><svg data-f="s" aria-hidden="true"></svg><span class="d" data-f="d"></span></a>
@@ -264,12 +265,13 @@ function lbmaPx(arr){
 {
 const $=id=>document.getElementById(id);
 // Formüller ilgili sayfalardakilerin aynısıdır (kullanıcı onaylı):
-//  Net rezerv, swap hariç = (A02 − A10) / (USD/TL × 1000) − (alım − satım yönlü swap stoku) − YMB        → kaynak/index.html
+//  Net rezerv, swap hariç (TCMB tanımı, haftalık) = TP.AB.N06 / (USD/TL × 1000) − (alım − satım yönlü swap stoku) − YMB → kaynak/index.html
+//  Net döviz pozisyonu, swap hariç = (A02 − A10) / (USD/TL × 1000) − (alım − satım yönlü swap stoku) − YMB        → kaynak/index.html
 //  Tahmini döviz alım(+)/satım(−) = Δ[(A02 − A10)/(USD/TL × 1000) − net swap] − Q × 32.150,75 × ΔP(LBMA AM) / 10^6 → doviz-tahmin/index.html
 //  Yıllık enflasyon = (TÜFE_t / TÜFE_{t−12} − 1) × 100
 const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',px:'TP.ALTINPIYASA.KAP03',N:'TP.APIFON3',R:'TP.APIFON4',
   wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',tot:'TP.AB.TOPLAM',m7:'TP.MKNETHAR.M7',m8:'TP.MKNETHAR.M8',yp:'TP.HPBITABLO4.2',yd:'TP.HPBITABLO5.1',mf:'TP.TRY.MT02',kf:'TP.KTF10',kt:'TP.KKHARTUT.KT1',
-  rk:'TP.DOVVARNC.K15',cpi:'TP.TUKFIY2025.GENEL',ca:'TP.HARICCARIACIK.K1',ks:'TP.AKONUTSAT1.KMA'};
+  N06:'TP.AB.N06',rk:'TP.DOVVARNC.K15',cpi:'TP.TUKFIY2025.GENEL',ca:'TP.HARICCARIACIK.K1',ks:'TP.AKONUTSAT1.KMA'};
 const data={};for(const k in NS)data[k]=new Map();data.nd=new Map();
 const D=864e5,OZ=32150.75,URW=new Map();
 const nf=k=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:k,maximumFractionDigits:k});
@@ -289,13 +291,14 @@ function ymb(d,sa){let r=null;const add=(t,k)=>{if(t>d||(r&&t<=r.t))return;const
   for(const [m,k] of data.rk)add(mEnd(m),k);for(const [t,k] of URW)add(t,k);return r?r.v:null}
 function base(){const us=S('usd'),sa=S('swA'),ss=S('swS'),o=[];for(const [d,a] of S('A02')){const l=data.A10.get(d),u=at(us,d),A=at(sa,d),B=at(ss,d);if(l==null||!u||!A||!B)continue;o.push({d,nr:(a-l)/(u[1]*1000),sw:A[1]-B[1]})}return {o,sa}}
 function netx(){const {o,sa}=base();return o.map(r=>{const y=ymb(r.d,sa);return y==null?null:[r.d,(r.nr-r.sw-y)/1000]}).filter(Boolean)}
+function netw(){const {o,sa}=base(),us=S('usd'),ds=o.map(r=>[r.d,r.sw]);return S('N06').map(([d,v])=>{const u=at(us,d),w=at(ds,d);if(!u||!w||d-w[0]>6*D)return null;const y=ymb(d,sa);return y==null?null:[d,(v/(u[1]*1000)-w[1]-y)/1000]}).filter(Boolean)}
 function fxest(){const {o}=base(),px=lbmaPx(S('px')),wa=S('wa'),out=[];for(let i=1;i<o.length;i++){const r=o[i],q=o[i-1],w=at(wa,r.d-1),p=at(px,r.d),p0=at(px,q.d);if(!w||!p||!p0)continue;
     const g=k=>data[k].get(w[0])||0,Q=(w[1]-g('wz')-g('wb')-g('wt'))/1e6;out.push([r.d,((r.nr-r.sw)-(q.nr-q.sw)-Q*OZ*(p[1]-p0[1])/1e6)/1000])}return out}
 function yoy(k){const o=[];for(const [d,v] of S(k)){const x=new Date(d),p=data[k].get(Date.UTC(x.getUTCFullYear()-1,x.getUTCMonth(),1));if(p)o.push([d,(v/p-1)*100])}return o}
 const yab=()=>S('m7').filter(([d])=>data.m8.has(d)).map(([d,v])=>[d,v+data.m8.get(d)]);
 // t: 'l' düzey (değişim fark), 'p' düzey (değişim %), 'o' oran (değişim puan), 'f' akım (yanında önceki dönem); k: ondalık; g: d/w/m
 const IT={usd:{s:()=>S('usd'),t:'p',k:4,g:'d'},nrx:{s:netx,t:'l',k:2,g:'d'},fx:{s:fxest,t:'f',k:2,g:'d'},nf:{s:()=>scale('N',1e-3),t:'l',k:1,g:'d'},ao:{s:()=>S('R'),t:'o',k:2,g:'d'},
-  br:{s:()=>scale('tot',1e-3),t:'l',k:1,g:'w'},yb:{s:yab,t:'f',k:0,g:'w'},yp:{s:()=>scale('yp',1e-3),t:'l',k:1,ck:2,g:'w',ch:d=>{const v=data.yd.get(d);return v==null?null:v/1000}},mf:{s:()=>S('mf'),t:'o',k:2,g:'w'},kf:{s:()=>S('kf'),t:'o',k:2,g:'w'},kh:{s:()=>scale('kt',1e-6),t:'p',k:1,g:'w'},
+  nrw:{s:netw,t:'l',k:2,g:'w'},br:{s:()=>scale('tot',1e-3),t:'l',k:1,g:'w'},yb:{s:yab,t:'f',k:0,g:'w'},yp:{s:()=>scale('yp',1e-3),t:'l',k:1,ck:2,g:'w',ch:d=>{const v=data.yd.get(d);return v==null?null:v/1000}},mf:{s:()=>S('mf'),t:'o',k:2,g:'w'},kf:{s:()=>S('kf'),t:'o',k:2,g:'w'},kh:{s:()=>scale('kt',1e-6),t:'p',k:1,g:'w'},
   en:{s:()=>yoy('cpi'),t:'o',k:2,g:'m'},ca:{s:()=>scale('ca',1e-3),t:'f',k:2,g:'m'},ks:{s:()=>S('ks'),t:'p',k:0,g:'m'},hz:{s:()=>scale('nd',1e-3),t:'f',k:1,g:'m'}};
 const LEN={d:60,w:52,m:24};
 function spark(v,flow){const W=170,H=34,p=3,y=v.map(x=>x[1]);let a=Math.min(...y),b=Math.max(...y);if(flow){a=Math.min(a,0);b=Math.max(b,0)}if(a===b){a-=1;b+=1}
@@ -303,7 +306,7 @@ function spark(v,flow){const W=170,H=34,p=3,y=v.map(x=>x[1]);let a=Math.min(...y
   if(flow){const w=Math.max(1,(W-2*p)/v.length*.7);return v.map((x,i)=>{const c=p+(i+.5)/v.length*(W-2*p),y0=Y(Math.max(0,x[1])),y1=Y(Math.min(0,x[1]));return `<rect x="${(c-w/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(.8,y1-y0).toFixed(1)}" fill="var(${x[1]>=0?'--up':'--red'})" opacity="${i===v.length-1?1:.5}"/>`}).join('')}
   return `<path d="M${v.map((x,i)=>X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${X(v.length-1)}" cy="${Y(y[y.length-1])}" r="2.8" fill="var(--ink)"/>`}
 // Verinin geldiği gün (01–22.12.2026 veri çekim kayıtlarıyla doğrulandı):
-//  bilanço kalemleri (net rezerv, döviz tahmini) veri gününden sonraki iş günü 14:30; net fonlama ve fonlama maliyeti aynı gün;
+//  bilanço kalemleri (net döviz pozisyonu, döviz tahmini) veri gününden sonraki iş günü 14:30; net fonlama ve fonlama maliyeti aynı gün;
 //  haftalıkların hepsi Cuma'dan sonraki Perşembe (tatilse sonraki iş günü); aylıklar veri akışının ilk gördüğü gün (GEL, build_giris.py).
 //  GEL'den daha yeni bir ay geldiyse (artifact) bu tarayıcıda ilk görüldüğü gün. USD/TRY her iş günü yenilendiğinden son günü belirlemez, ona eşlik eder.
 let GEL={};const SK='evds.giris.gorulen';let seen={};try{seen=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
@@ -329,7 +332,7 @@ function render(){const B=bdays(),V={},A={};
     q('d').innerHTML=c.g==='m'?dfm.format(new Date(L[0])):`${dfd.format(new Date(L[0]))}<small>${n<=0?'bugün':n===1?'dün':n+' gün önce'}</small>`}
   for(const g of document.querySelectorAll('.grp'))g.hidden=!g.querySelector('.r:not([hidden])');
   $('sub').textContent=T?dfl.format(new Date(T))+' günü güncellenen veriler':''}
-// Claude artifact sürümünün veri yükleyicisi (Giriş): 24 seri frekansına göre 3 istekte canlı gelir (iş günü, hafta, ay).
+// Claude artifact sürümünün veri yükleyicisi (Giriş): 25 seri frekansına göre 3 istekte canlı gelir (iş günü, hafta, ay).
 // LBMA altın fiyatı, TCMB haftalık rezerv tablosu ve HMB verisi build_artifact.py tarafından gömülür, artifact güncellenene kadar donar.
 // Geçici hatada istek bir kez kendiliğinden yinelenir; olmazsa nedeni ve "Tekrar dene" düğmesi çıkar, gelen veriyle sayfa çizilir.
 const SERVER='TCMB MCP',TOOL='get_series_data';let mcp=null;
@@ -341,7 +344,7 @@ function load(p){let H=null,n=0;for(const s of strs(p))for(const line of s.split
     if(c[0]==='Tarih'){H=c.map(z=>KEY[z.replace(/\\/g,'').replace(/_/g,'.')]);continue}const d=pdate(c[0]);if(d==null||!H)continue;
     for(let i=1;i<c.length;i++){const v=parseFloat(c[i]);if(H[i]&&c[i]!==''&&isFinite(v)){data[H[i]].set(d,v);n++}}}return n}
 const back=(y,m)=>{const d=new Date(today);return iso(Date.UTC(d.getUTCFullYear()-y,d.getUTCMonth()-m,1))};
-const REQ=[[['A02','A10','usd','swA','swS','px','N','R'],back(0,7)],[['wa','wz','wb','wt','tot','m7','m8','yp','yd','mf','kf','kt'],back(1,1)],[['rk','cpi','ca','ks'],back(3,2)]].map(([g,s])=>({q:g.map(k=>NS[k]).join('-'),s,ok:false,busy:false,tried:false,err:null,off:null}));
+const REQ=[[['A02','A10','usd','swA','swS','px','N','R'],back(1,1)],[['N06','wa','wz','wb','wt','tot','m7','m8','yp','yd','mf','kf','kt'],back(1,1)],[['rk','cpi','ca','ks'],back(3,2)]].map(([g,s])=>({q:g.map(k=>NS[k]).join('-'),s,ok:false,busy:false,tried:false,err:null,off:null}));
 const WHY={needs_reauth:'TCMB bağlantınızın oturumu dolmuş; Claude ayarlarındaki Bağlantılar bölümünden yeniden bağlanın.',server_not_connected:'TCMB bağlantısı hesabınızda bulunamadı; Claude ayarlarındaki Bağlantılar bölümünden ekleyin.',selection_required:'Aynı adla birden fazla TCMB bağlantısı var; kullanılacak olanı seçin.',not_in_manifest:'Bu sayfanın TCMB bağlantısını kullanmasına izin verilmemiş.',approval_required:'TCMB bağlantısını kullanmak için onayınız gerekiyor.',blocked_by_policy:'TCMB bağlantısı kuruluş ayarlarınızca engellenmiş.',server_unavailable:'EVDS şu an yanıt vermiyor.',tool_error:'EVDS isteğe hata döndürdü.',bos:'EVDS boş yanıt döndürdü.'};
 function done(){if(!REQ.some(r=>r.busy))render();
   if(REQ.some(r=>r.busy)){status('EVDS\'ten yükleniyor… '+REQ.filter(r=>r.ok).length+'/'+REQ.length);return}
