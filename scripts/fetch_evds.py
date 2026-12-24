@@ -407,11 +407,19 @@ def main():
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in nf.items()}}, f, separators=(",", ":"))
 
     # Sistemin fonlama ihtiyacı (sfi/, kullanıcı onayı 13.12.2026): SFİ = net API fonlaması + (alım yönlü − satım yönlü swap stoku) × USD/TL
+    # Gün başı likidite (24.12.2026): g gün başı toplam likidite, b gün başı bankalar serbest mevduatı (milyon TL, iş günü); hata yayını durdurmaz
+    gb = {}
+    for k, c in {"g": "TP.PPIGBTL", "b": "TP.PPIBSM"}.items():
+        try:
+            gb[k] = pairs(series(c, SWAP_START, today))
+            print(f"gün başı likidite {k}: {len(gb[k])} gün, son {gb[k][-1] if gb[k] else '-'}")
+        except Exception as e:
+            print(f"UYARI gün başı likidite {k}: {e}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "sfi.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z",
                    "series": {"n": pairs({d: v for d, v in nf["n"].items() if d >= SWAP_START}),
                               "swA": pairs(kay["swA"]), "swS": pairs(kay["swS"]),
-                              "usd": pairs({d: v for d, v in kay["usd"].items() if d >= SWAP_START})}}, f, separators=(",", ":"))
+                              "usd": pairs({d: v for d, v in kay["usd"].items() if d >= SWAP_START}), **gb}}, f, separators=(",", ":"))
 
     # Serbest mevduat (serbest-mevduat/, kullanıcı isteği 14.12.2026): analitik bilanço P.2Ab Bankalar Mevduatı = P.2Aba Zorunlu karşılıklar bloke + P.2Abb Serbest mevduat (bin TL, iş günü)
     sm = {k: series(c, dt.date(2011, 1, 1), today) for k, c in {"t": "TP.AB.A18", "z": "TP.AB.A19", "s": "TP.AB.A20"}.items()}

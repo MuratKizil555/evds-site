@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SFİ · EVDS Pano</title>
+<meta name="claude:search" content="Sistemin fonlama ihtiyacı (SFİ) ve gün başı toplam likidite. TCMB EVDS verisiyle günlük çubuk grafikler, tarih seçimi ve gün başı likiditenin net fonlama, Hazine mevduatı, emisyon, zorunlu karşılık ve swaplarla ilişkisini gösteren tablo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -106,15 +107,19 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
 :root{--kd:light-dark(#8a4b2b,#d9905f);--olive:light-dark(#5f6f1f,#a9c14e)}
 .tiles .big{font-size:clamp(36px,5.6vw,60px)}
+.rel{margin-top:28px;border-top:2px solid var(--ink);padding-top:12px}.rel h2{font-size:20px;margin:0 0 2px;font-weight:700}.rel .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.rel table{max-width:900px}.rel td:first-child{white-space:normal}.rel a{color:inherit;text-underline-offset:3px}.rel small{display:block;color:var(--mut);font-size:13px}.rel tr.sum td{border-top:2px solid var(--ink);font-weight:700}.rel h3{font-size:16px;margin:22px 0 2px;font-weight:700}
+@media(max-width:600px){.rel table{font-size:13px}.rel th,.rel td{padding:7px 4px}}
 :root{--f1:light-dark(#2b6a9e,#6aa8d8);--sw:light-dark(#e39a3b,#f0b462)}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
 <header class="band">
-  <h1>Sistemin fonlama ihtiyacı (SFİ)</h1>
+  <h1 id="ttl">Sistemin fonlama ihtiyacı (SFİ)</h1>
+  <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-m="s" aria-pressed="true">SFİ</button><button data-m="g" aria-pressed="false">Gün başı likidite</button></div>
   <div class="tiles">
-    <div class="tile"><b>Sistemin fonlama ihtiyacı (milyar TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t1">Sistemin fonlama ihtiyacı (milyar TL)</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
     <div class="tile"><b>Önceki iş gününe göre değişim</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
   </div>
 </header>
@@ -126,9 +131,10 @@ th{font-weight:500;color:var(--mut);font-size:13px}
       <button data-y="d1">1D</button><button data-y="w">1W</button><button data-y="w2">2W</button><button data-y="m">1M</button><button data-y="m3">3M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--f1)"></i>Net API fonlaması</span><span><i style="background:var(--sw)"></i>Swaplarla verilen net TL</span></div>
-  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Sistemin fonlama ihtiyacı bileşenleri grafiği"></svg><div class="tip" id="tip"></div></div><div style="font-size:14px;font-weight:700;margin:14px 0 2px">Sistemin fonlama ihtiyacı (SFİ) · milyar TL</div><div class="fig" id="fig2" style="min-height:280px"><svg id="svg2" role="img" aria-label="SFİ çizgi grafiği"></svg><div class="tip" id="tip2"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ink)"><h3>SFİ</h3><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="legend"><span><i style="background:var(--f1)"></i><span id="lg1">Net API fonlaması</span></span><span><i style="background:var(--sw)"></i><span id="lg2">Swaplarla verilen net TL</span></span></div>
+  <div class="chartwrap"><div><div class="fig" id="fig" style="min-height:380px"><svg id="svg" role="img" aria-label="Sistemin fonlama ihtiyacı bileşenleri grafiği"></svg><div class="tip" id="tip"></div></div><div style="font-size:14px;font-weight:700;margin:14px 0 2px" id="t2">Sistemin fonlama ihtiyacı (SFİ) · milyar TL</div><div class="fig" id="fig2" style="min-height:280px"><svg id="svg2" role="img" aria-label="SFİ çizgi grafiği"></svg><div class="tip" id="tip2"></div></div></div><aside class="pie" id="pie" aria-live="polite" style="border-top-color:var(--ink)"><h3>SFİ</h3><div class="dt">Veri yükleniyor…</div></aside></div>
   <div class="rng" id="rng"></div>
+  <div id="rel" class="rel" hidden></div>
   <p class="status" id="status"></p>
 </section>
 </div></div>
@@ -140,8 +146,11 @@ const $=id=>document.getElementById(id);
 // Sistemin fonlama ihtiyacı (kullanıcı onayı 13.12.2026):
 // SFİ = Net API fonlaması (TP.APIFON3, milyon TL) + (Alım yönlü swap stoku − Satım yönlü swap stoku) × USD/TL
 // swap stokları TP.SWAPTEKTAR.TOTALSTOKALIMYONLU / TOTALSTOKSATIMYONLU (milyon $), kur TP.DK.USD.A.YTL (aynı gün, yoksa önceki son iş günü)
-const NS={n:'TP.APIFON3',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',usd:'TP.DK.USD.A.YTL'};
-const data={n:new Map(),swA:new Map(),swS:new Map(),usd:new Map()};
+const NS={n:'TP.APIFON3',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',usd:'TP.DK.USD.A.YTL',
+// Gün başı likidite (kullanıcı isteği 24.12.2026): g gün başı toplam likidite, b gün başı bankalar serbest mevduatı (milyon TL);
+// km kamu TL mevduatı, e emisyon, z zorunlu karşılıklar bloke, s serbest mevduat (analitik bilanço, bin TL); r BIST gecelik repo faizi (%)
+  g:'TP.PPIGBTL',b:'TP.PPIBSM',km:'TP.AB.A25',e:'TP.AB.A17',z:'TP.AB.A19',s:'TP.AB.A20',r:'TP.AOFOBAP'};
+const data=Object.fromEntries(Object.keys(NS).map(k=>[k,new Map()]));let mode='s';
 const MIN=Date.UTC(2021,0,4);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
@@ -155,7 +164,15 @@ function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 const srt=m=>[...m.entries()].sort((a,b)=>a[0]-b[0]);
 // milyon TL: n = net API; a = alım yönlü × kur; s = satım yönlü × kur; w = a − s; v = n + w
-function rows(){const out=[];const A=srt(data.swA),S=srt(data.swS),U=srt(data.usd);let ia=0,is=0,iu=0,sa=null,ss=null,k=null,p=null;
+// Gün başı likidite satırları (milyon TL). n = gün başı serbest mevduat; w = vadesi gelen TCMB işlemleri ve günün akımları (g − b); v = g
+// op = TCMB'nin gün içinde yaptığı net işlem = ertesi iş günü başı serbest mevduat − g (sınama: 12.2017–05.2018, tüm fonlama gecelikken op − net fonlama ≈ −3,8 mr TL)
+// ns = vadesi gelmemiş net fonlama = net fonlama − op
+function rowsG(){const G=srt(data.g).filter(([d])=>d>=MIN&&d<=today.getTime()+864e5&&data.b.has(d)),A=srt(data.swA),S=srt(data.swS),U=srt(data.usd);const at=(arr,t)=>{let lo=0,hi=arr.length-1,a=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=t){a=arr[m][1];lo=m+1}else hi=m-1}return a};
+  return G.map(([d,g],i)=>{const b=data.b.get(d),x=G[i+1],nb=x?data.b.get(x[0]):null,op=nb==null?null:nb-g,nf=data.n.get(d)??null,q=k=>data[k].has(d)?data[k].get(d)/1000:null;
+    const km=q('km'),e=q('e'),z=q('z'),s=q('s'),sa=at(A,d),ss=at(S,d),k=at(U,d),ok=op!=null&&nf!=null&&km!=null&&e!=null&&z!=null&&sa!=null&&ss!=null&&k!=null;
+    return {d,n:b,w:g-b,v:g,nb,op,nf,km,e,z,s,sw:ok?sa-ss:null,k,r:data.r.get(d)??null,ns:ok?nf-op:null,swT:sa!=null&&ss!=null&&k!=null?(sa-ss)*k:null,sfi:nf!=null&&sa!=null&&ss!=null&&k!=null?nf+(sa-ss)*k:null,ok,dv:i?g-G[i-1][1]:null}})}
+function rows(){return mode==='g'?rowsG():rowsS()}
+function rowsS(){const out=[];const A=srt(data.swA),S=srt(data.swS),U=srt(data.usd);let ia=0,is=0,iu=0,sa=null,ss=null,k=null,p=null;
   for(const [d,n] of srt(data.n)){if(d<MIN||d>today.getTime())continue;
     while(ia<A.length&&A[ia][0]<=d){sa=A[ia][1];ia++}while(is<S.length&&S[is][0]<=d){ss=S[is][1];is++}while(iu<U.length&&U[iu][0]<=d){k=U[iu][1];iu++}
     if(sa==null||ss==null||k==null)continue;const a=sa*k,s=ss*k,w=a-s,v=n+w;out.push({d,n,a,s,w,v,k,sa,ss,dv:p==null?null:v-p});p=v}return out}
@@ -164,7 +181,7 @@ function render(){const all=rows();
   const L=all[all.length-1],P=all[all.length-2];$('k1').textContent=lv(L.v);$('d1').textContent='Son veri: '+df.format(new Date(L.d));
   $('k2').textContent=sv(L.dv);$('k2').className='big '+(L.dv>0?'up':L.dv<0?'dn':'');$('d2').textContent=P?df.format(new Date(P.d))+' → '+df.format(new Date(L.d)):'';
   const from=range.from??MIN,to=range.to??L.d;const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
-  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();
+  const view=all.filter(r=>r.d>=(a0?a0.d:from)&&r.d<=to);rA=view[0];rB=view[view.length-1];draw(view);renderPanel();renderRel();
   $('rng').textContent=view.length?`${df.format(new Date(rA.d))} – ${df.format(new Date(rB.d))} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
 function smooth(P){const n=P.length;if(n<2)return '';if(n===2)return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
   const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];dy[i]=P[i+1][1]-P[i][1];m[i]=dy[i]/dx[i]}
@@ -193,7 +210,7 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');P1=d=>{if(d==null){hx.setAttribute('visibility','hidden');return}const bx=X(d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible')};draw2(v,X,n,m);
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');P2(b.d);
-    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>SFİ: <b>${lv(b.v)}</b> mr TL<br><i style="display:inline-block;width:9px;height:9px;background:var(--f1);margin-right:5px"></i>Net API fonlaması: ${lv(b.n)}<br><i style="display:inline-block;width:9px;height:9px;background:var(--sw);margin-right:5px"></i>Swaplarla net TL: ${lv(b.w)}`;
+    tip.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${mode==='g'?'Gün başı likidite':'SFİ'}: <b>${lv(b.v)}</b> mr TL<br><i style="display:inline-block;width:9px;height:9px;background:var(--f1);margin-right:5px"></i>${mode==='g'?'Serbest mevduat':'Net API fonlaması'}: ${lv(b.n)}<br><i style="display:inline-block;width:9px;height:9px;background:var(--sw);margin-right:5px"></i>${mode==='g'?'Vadesi gelenler ve akımlar':'Swaplarla net TL'}: ${lv(b.w)}`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden');P2(null)});
   hov.addEventListener('click',e=>{const b=near(e);pick(b.d)})}
@@ -201,7 +218,7 @@ let P1=()=>{},P2=()=>{};
 function pick(d){if(sel===d&&!selOff){selOff=true;sel=null}else{sel=d;selOff=false}renderPanel();draw(cur)}
 // SFİ: sıfıra göre simetrik eksen, pozitif alan yeşil, negatif alan kırmızı (kullanıcı isteği 13.12.2026)
 const svg2=$('svg2'),tip2=$('tip2');
-function draw2(v,X,n,m){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H||!v.length){svg2.innerHTML='';return}
+function draw2(v0,X,n,m){const v=mode==='g'?v0.filter(r=>r.sfi!=null).map(r=>({d:r.d,v:r.sfi,nf:r.nf,swT:r.swT})):v0;const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H||!v.length){svg2.innerHTML='';return}
   const h=H-10-28,t=10;let M=Math.max(...v.map(r=>Math.abs(r.v)))||1000;const st=niceStep(M/1000,3)*1000;M=Math.ceil(M*1.05/st)*st;
   const Y=x=>t+(M-x)/(2*M)*h,y0=Y(0);let g='';
   for(let x=-M;x<=M+1e-6;x+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(x)}" y2="${Y(x)}" stroke="${css('--line')}"/><text x="${m.l-6}" y="${Y(x)+4}" text-anchor="end" font-size="12" fill="${css('--mut')}">${(Math.round(x/1000)||0).toLocaleString('tr-TR')}</text>`;
@@ -219,7 +236,7 @@ function draw2(v,X,n,m){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H||
   const show=d=>{if(d==null){hx.setAttribute('visibility','hidden');hd.setAttribute('visibility','hidden');return}const r=v.find(q=>q.d===d);if(!r)return;const bx=X(d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');hd.setAttribute('cx',bx);hd.setAttribute('cy',Y(r.v));hd.setAttribute('fill',r.v>=0?up:rd);hd.setAttribute('visibility','visible')};P2=show;
   const near=e=>{const rc=svg2.getBoundingClientRect();const p=e.clientX-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);show(b.d);P1(b.d);
-    tip2.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>SFİ: <b class="${b.v>=0?'up':'dn'}">${lv(b.v)}</b> mr TL`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'});
+    tip2.innerHTML=`<b>${df.format(new Date(b.d))}</b><br>${mode==='g'?'TCMB net fonlaması':'SFİ'}: <b class="${b.v>=0?'up':'dn'}">${lv(b.v)}</b> mr TL${mode==='g'?`<br>Net API fonlaması: ${sv(b.nf)}<br>Swaplarla net TL: ${sv(b.swT)}`:''}`;tip2.style.display='block';const tw=tip2.offsetWidth;tip2.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip2.style.top='8px'});
   hov.addEventListener('mouseleave',()=>{tip2.style.display='none';show(null);P1(null)});
   hov.addEventListener('click',e=>pick(near(e).d))}
 function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;
@@ -227,6 +244,14 @@ function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,
   else{A=rA;B=rB;title='Seçili dönem'}
   if(!B){el.innerHTML=`<h3>${title}</h3><div class="dt">Veri yok.</div>`;return}
   const one=!A||A.d===B.d;const ch=(x,y)=>one?'':`<td class="${cl(y-x)}">${sv(y-x)}</td>`;
+  if(mode==='g'){const c=(f,g)=>one?'':(f==null||g==null?'<td>—</td>':ch(f,g)),kk=x=>`<i class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(${x})"></i>`;
+    el.innerHTML=`<h3>${title}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
+  <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td>${one?'':'<td class="g">Değişim</td>'}</tr>
+  <tr><td>${kk('--f1')}Gün başı serbest mevduat</td><td>${lv(B.n)}</td>${c(A?.n,B.n)}</tr>
+  <tr><td>${kk('--sw')}Vadesi gelen TCMB işlemleri ve günün akımları</td><td>${sv(B.w)}</td>${c(A?.w,B.w)}</tr>
+  <tr class="sum"><td>Gün başı toplam likidite</td><td>${lv(B.v)}</td>${c(A?.v,B.v)}</tr>
+  <tr><td>TCMB'nin gün içi net işlemi</td><td>${sv(B.op)}</td>${c(A?.op,B.op)}</tr>
+  <tr class="sum"><td>Ertesi iş günü başı serbest mevduat</td><td>${lv(B.nb)}</td>${c(A?.nb,B.nb)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL${B.op==null?' · ertesi iş günü verisi henüz yok':''}</div></div>`;return}
   const row=(t,f,neg)=>`<tr><td>${t}</td><td>${neg?'−':''}${mr(Math.abs(f(B)))}</td>${one?'':`<td class="${cl((neg?-1:1)*(f(B)-f(A)))}">${sv((neg?-1:1)*(f(B)-f(A)))}</td>`}</tr>`;
   el.innerHTML=`<h3>${title}</h3><div class="dt">${one?df.format(new Date(B.d)):df.format(new Date(A.d))+' → '+df.format(new Date(B.d))}</div>
   <div class="side" style="margin:8px 0 10px"><table><tr><td></td><td class="g">${df.format(new Date(B.d))}</td>${one?'':'<td class="g">Değişim</td>'}</tr>
@@ -235,6 +260,37 @@ function renderPanel(){const el=$('pie'),all=rows();if(!all.length)return;let A,
   <tr><td style="padding-left:16px" class="g">Alım yönlü swap (+)</td><td class="g">${mr(B.a)}</td>${one?'':`<td class="g">${sv(B.a-A.a)}</td>`}</tr>
   <tr><td style="padding-left:16px" class="g">Satım yönlü swap (−)</td><td class="g">−${mr(B.s)}</td>${one?'':`<td class="g">${sv(-(B.s-A.s))}</td>`}</tr>
   <tr class="sum"><td>SFİ</td><td>${lv(B.v)}</td>${ch(A?A.v:0,B.v)}</tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar TL</div></div>`}
+// Gün başı likidite değişiminin Likidite başlığındaki bileşenlere ayrılması:
+// Δ gün başı likidite = −Δ kamu TL mevduatı − Δ emisyon − Δ zorunlu karşılık + Σ Δ(alım − satım yönlü swap) × USD/TL + Δ vadesi gelmemiş net fonlama + kalan (döviz alım/satımı ve diğer)
+function corr(x,y){const n=x.length,a=x.reduce((s,v)=>s+v,0)/n,b=y.reduce((s,v)=>s+v,0)/n;let p=0,q=0,w=0;for(let i=0;i<n;i++){p+=(x[i]-a)*(y[i]-b);q+=(x[i]-a)**2;w+=(y[i]-b)**2}return q&&w?p/Math.sqrt(q*w):null}
+function renderRel(){const el=$('rel');el.hidden=mode!=='g';if(mode!=='g'||!rA)return;
+  const all=rows(),v=all.filter(r=>r.ok&&r.d>=rA.d&&r.d<=rB.d);let A=v[0],B=v[v.length-1];
+  if(v.length===1){const i=all.indexOf(B);A=all.slice(0,i).reverse().find(r=>r.ok)}
+  else if(!v.length){B=[...all].reverse().find(r=>r.ok&&r.d<=rB.d);A=B&&all.slice(0,all.indexOf(B)).reverse().find(r=>r.ok)}
+  if(!A||!B){el.innerHTML='<h2>Likidite bileşenleriyle ilişkisi</h2><div class="dt">Bu dönem için bileşen verisi yok.</div>';return}
+  const w=all.filter(r=>r.ok&&r.d>=A.d&&r.d<=B.d);let sw=0;for(let i=1;i<w.length;i++)sw+=(w[i].sw-w[i-1].sw)*w[i].k;
+  const L=[['Hazine\'nin TCMB\'deki TL mevduatı','Artarsa likidite azalır','<a href="../likidite-kopru/">Likidite içeriği</a>',B.km-A.km,A.km-B.km],
+    ['Emisyon','Artarsa likidite azalır','<a href="../likidite-kopru/">Likidite içeriği</a>',B.e-A.e,A.e-B.e],
+    ['Zorunlu karşılıklar (bloke)','Artarsa likidite azalır','<a href="../serbest-mevduat/">Serbest mevduat</a>',B.z-A.z,A.z-B.z],
+    ['TCMB swaplarıyla verilen net TL','Artarsa likidite artar','<a href="../likidite-kopru/">Likidite içeriği</a>',sw,sw],
+    ['Vadesi gelmemiş net API fonlaması','Artarsa likidite artar','<a href="../net-fonlama/">Net fonlama kırılımı</a>',B.ns-A.ns,B.ns-A.ns]];
+  const T=B.v-A.v,rest=T-L.reduce((s,x)=>s+x[4],0),D=x=>df.format(new Date(x));
+  L.push(['Döviz alım/satımı ve diğer','Hesaptan kalan tutar','<a href="../likidite-kopru/">Likidite içeriği</a>',null,rest]);
+  const cr=(k,sc)=>{const z=w.filter(r=>r[k]!=null);if(z.length<20)return null;return corr(z.map(r=>r.v),z.map(r=>r[k]))};
+  const rf=x=>x==null?'—':(x<0?'−':'+')+Math.abs(x).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pc=x=>x==null?'—':'%'+x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const M=[['TCMB net fonlaması, swaplar dahil (SFİ)',lv(A.sfi),lv(B.sfi),cr('sfi')],['<a href="../likidite/">Net API fonlaması (swap hariç)</a>',lv(A.nf),lv(B.nf),cr('nf')],['<a href="../serbest-mevduat/">Serbest mevduat (gün sonu)</a>',lv(A.s),lv(B.s),cr('s')],['<a href="../bist-repo/">BIST gecelik repo faizi</a>',pc(A.r),pc(B.r),cr('r')]];
+  el.innerHTML=`<h2>Likidite bileşenleriyle ilişkisi</h2><div class="dt">${D(A.d)} → ${D(B.d)} · milyar TL · bileşenlerin yayımlandığı son gün</div>
+  <table><tr><th>Bileşen</th><th>Değişim</th><th>Gün başı likiditeye etkisi</th></tr>${L.map(x=>`<tr><td>${x[0]}<small>${x[1]} · ${x[2]}</small></td><td>${x[3]==null?'—':sv(x[3])}</td><td class="${cl(x[4])}">${sv(x[4])}</td></tr>`).join('')}
+  <tr class="sum"><td>Gün başı likiditedeki değişim</td><td></td><td class="${cl(T)}">${sv(T)}</td></tr></table>
+  <h3>Birlikte hareket</h3><div class="dt">Korelasyon −1 ile +1 arasındadır; eksi değer ters yönü gösterir. En az 20 iş günü gerekir.</div>
+  <table><tr><th>Gösterge</th><th>${D(A.d)}</th><th>${D(B.d)}</th><th>Korelasyon</th></tr>${M.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${rf(x[3])}</td></tr>`).join('')}</table>`}
+const TX={s:['Sistemin fonlama ihtiyacı (SFİ)','Sistemin fonlama ihtiyacı (milyar TL)','Net API fonlaması','Swaplarla verilen net TL','Sistemin fonlama ihtiyacı (SFİ) · milyar TL'],
+  g:['Gün başı toplam likidite','Gün başı toplam likidite (milyar TL)','Gün başı serbest mevduat','Vadesi gelen TCMB işlemleri ve günün akımları','TCMB net fonlaması, swaplar dahil (SFİ) · milyar TL']};
+function setMode(m){mode=m;for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',String(b.dataset.m===m));
+  ['ttl','t1','lg1','lg2','t2'].forEach((id,i)=>$(id).textContent=TX[m][i]);svg.setAttribute('aria-label',TX[m][0]+' bileşenleri grafiği');svg2.setAttribute('aria-label',TX[m][4]);$('rel').hidden=m!=='g';
+  tip.style.display=tip2.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()}
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>setMode(b.dataset.m));
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);ro.observe(svg2);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
@@ -252,7 +308,9 @@ function ensure(){}
   try{
     const r=await fetch('../data/sfi.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
-    for(const k in NS)for(const [d,v] of (j.series[k]||[]))data[k].set(P(d),v);
+    const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),[pa,br]=await Promise.all([J('../data/para.json'),J('../data/bistrepo.json')]);
+    const S={...j.series,km:pa?.series.km,e:pa?.series.e,z:pa?.series.z,s:pa?.series.s,r:br?.series.r};
+    for(const k in NS)for(const [d,v] of (S[k]||[]))data[k].set(P(d),v);
     status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
     setPreset('ytd');
   }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
