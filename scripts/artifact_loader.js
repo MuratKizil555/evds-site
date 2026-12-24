@@ -5,7 +5,7 @@ function status(t,err){const s=$('status');s.textContent=t;s.className='status'+
 // Haftalık gözlemler en yakın Cuma'ya oturtulur (kullanıcı 11.12.2026: başlangıç 28.08 seçilince sağ kutuda 22.08 görünüyordu)
 function snapFri(d){const w=new Date(d).getUTCDay();let k=5-w;if(k>3)k-=7;if(k<-3)k+=7;return d+k*864e5}
 function pdD(s){let m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return Date.UTC(+m[1],+m[2]-1,+m[3]);m=/^(\d{4})-(\d{1,2})$/.exec(s);return m?Date.UTC(+m[1],+m[2]-1,1):null}
-const WK=['wa','wz','wb','wt','yb'],MK_=['ma','mz','mb','mt','yba'],MR=['k10','k40','k44'],CODE={...S,...DS,px:'TP.ALTINPIYASA.KAP03'};
+const WK=['wa','wz','wb','wt','yb','ns'],MK_=['ma','mz','mb','mt','yba','nsa'],MR=['k10','k40','k44'],CODE={...S,...DS,px:'TP.ALTINPIYASA.KAP03'};
 const KEY=new Map(Object.entries(CODE).map(([k,c])=>[c.replace(/\./g,'_'),k])),dest=k=>k==='px'?px:S[k]?data[k]:det[k],snap=new Set([...Object.keys(S),...WK]);
 // Tablo başlığındaki seri adına göre okur; boş hücre atlanır. Dönüş: okunan değer sayısı
 function load(p){let H=null,n=0;for(const s of strings(p))for(const line of s.split('\n')){if(line.trim()[0]!=='|')continue;const c=line.trim().split('|').slice(1,-1).map(z=>z.trim());

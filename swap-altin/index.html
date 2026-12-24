@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Altın swapları · EVDS Pano</title>
+<title>TCMB altını · EVDS Pano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sakin, kesin; bir gazetenin ekonomi grafik masası (pano ile aynı dil)
-   IDEA: tek bakışta altının sahibi ve yeri; bütün kalemler tıklamadan görünür (kullanıcı isteği 24.12.2026)
-   LAYOUT: tarih çubuğu, altın şeridi, seyir + hesap özeti, bankalarla swap + dönüş takvimi, yıl–ay tablosu, saklama yeri */
+   IDEA: altın rezervinin hesabı; üstte dört sayı, altında her bölümde bir tablo ve bir grafik (kullanıcı isteği 24.12.2026)
+   LAYOUT: dört sayı, bölüm düğmeleri, tarih, tablo + grafik */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a)}
 /* Sıcak tonlar TCMB ve Hazine'nin altını (sarı: net altın stoku, turuncu: swapla bankalarda, bordo: swapla yurt dışında), mavi tonlar bankaların altını (kullanıcı isteği 23.12.2026) */
 :root{--go:light-dark(#e3a81f,#d39c1a);--gi:light-dark(#c9501a,#d6451c);--ab:light-dark(#8a2347,#a03a68);--sw:light-dark(#8a2347,#e08ab0);--bk:light-dark(#1f5fa8,#2a5fb8);--gl:light-dark(#5aa6e6,#4f9fe6);--bi:light-dark(#5b5a55,#64635d);--bo:light-dark(#c9c6ba,#a9a698);--kk:light-dark(#111,#e8e6dc)}
@@ -30,44 +30,44 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:
 h2{font-size:21px;line-height:1.25;font-weight:800;font-stretch:110%;margin:0}
 .up{color:var(--up)}.dn{color:var(--red)}.fl{color:var(--mut)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.cx{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap}.bar{margin-top:18px}.cx+.hs{margin-top:6px}
-.bt,.dts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dts{font-size:13px;color:var(--mut)}
-.bt button{font:500 14px Archivo,system-ui,sans-serif;min-height:40px;padding:0 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.bt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bt.k button{font-weight:600;border-color:var(--ink)}.bt.s{gap:4px}.bt.s button{font-size:13px;min-height:34px;padding:0 9px}
-input[type=date]{font:14px Archivo,system-ui,sans-serif;width:128px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
-.sc{padding-top:26px;margin-top:26px;border-top:2px solid var(--ink)}.bar+.sc{margin-top:18px}
-.hs{font-size:13.5px;line-height:1.45;color:var(--mut);margin:3px 0 10px}.hs:empty{display:none}.hs b{color:var(--ink)}
+
+.kt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:20px 0 0;padding:16px 0 0;border-top:2px solid var(--ink)}.kt p{margin:0}.kt .l{font-weight:700;font-size:15px}.kt .n{font-size:clamp(32px,4.6vw,42px);line-height:1.12;font-weight:800;font-stretch:108%}.kt .n small{font-size:15px;font-weight:500;margin-left:6px;color:var(--mut)}.kt .d{font-size:14px;font-weight:600}.kt .d span{margin-left:6px;white-space:nowrap}.kt .a{font-size:13px;line-height:1.4;color:var(--mut);margin-top:3px}
+.gen .kt{grid-template-columns:repeat(4,minmax(0,1fr))}#kd{margin:10px 0 0}
+.tb{display:flex;flex-wrap:wrap;gap:2px;margin:24px 0 0;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px;width:fit-content;max-width:100%}.tb button{font:500 15px Archivo,system-ui,sans-serif;min-height:42px;padding:0 15px;border:0;border-radius:6px;background:none;color:var(--mut);cursor:pointer}.tb button:hover{color:var(--ink)}.tb button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.cx{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}.sp{justify-content:space-between;margin-top:18px}
+.bt,.dts{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:13px;color:var(--mut)}
+.bt button{font:500 14px Archivo,system-ui,sans-serif;min-height:38px;padding:0 9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.bt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=date]{font:13px Archivo,system-ui,sans-serif;width:118px;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:38px}
+#per{font-size:14px;color:var(--mut);margin:0}#per b{color:var(--ink)}#per button{font:500 13px Archivo,system-ui,sans-serif;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:4px 10px;margin-left:8px;cursor:pointer;min-height:32px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 44px;margin-top:14px;align-items:start}.gen .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2>div>*+*{margin-top:26px}#c2>.lk+table{margin-top:26px}[data-v=a] #c2,[data-v=s] #c2{order:-1}.gen[data-v=a] #c2,.gen[data-v=s] #c2{order:0}
+.hs{font-size:13.5px;line-height:1.5;color:var(--mut);margin:16px 0 0}.hs:empty{display:none}.hs b{color:var(--ink)}.hs b.up{color:var(--up)}.hs b.dn{color:var(--red)}
 svg{display:block;width:100%;overflow:visible}.main svg text{font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.fig{position:relative}
-.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;display:none;z-index:2}.tip td{padding:1px 0;border:0;font-size:12.5px}.tip td+td{padding-left:14px;font-weight:700}.tip .t2{display:flex;gap:18px;align-items:flex-start}.tip .t2 table{width:auto}@media(max-width:560px){.tip .t2{flex-direction:column;gap:4px}.tip .t2 table{width:100%}}
-i{font-style:normal}.tip i,.lk i,#ml i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mut);font-size:13px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px}.two.b{grid-template-columns:minmax(0,1fr) minmax(0,.86fr)}.dar .two,.dar .two.b{grid-template-columns:minmax(0,1fr);gap:30px}
-.oz{font-size:15px}.oz td{padding:8px 0;vertical-align:baseline;white-space:normal}.oz small{display:block;font-size:12px;font-weight:400;color:var(--mut)}.oz td+td{font-weight:700;white-space:nowrap;padding-left:12px}
-.oz .hd td{font-size:12.5px;font-weight:400;color:var(--mut);padding:8px 0 4px}.oz .ba td{border-bottom:2px solid var(--ink);font-size:13px;color:var(--mut)}.oz .ba b{display:block;font-size:15px;color:var(--ink)}.oz .ba td+td{font-size:27px;font-weight:800;color:var(--ink)}.oz .to td{font-weight:700;border-bottom:2px solid var(--ink)}
-.oz .al td{font-size:13px;color:var(--mut);padding:6px 0;font-weight:400}.oz .al td+td{font-weight:500}.oz .al span{display:inline-block;min-width:52px;margin-left:8px;font-weight:700}
-#ml td{font-size:14px;padding:7px 0}#ml td+td{font-weight:700;padding-left:12px}#ml .sb td{padding:4px 0;font-size:13px}#ml .sb td:first-child{padding-left:16px;color:var(--mut);white-space:normal}
-.tl{font-size:13.5px;margin-top:8px}.tl td,.tl th{padding:5px 0}.tl td:first-child{white-space:normal}.pv{font-size:13.5px;line-height:1.5;margin:10px 0 0}.pv:empty{display:none}
-.scroll{overflow-x:auto}.yy td,.yy th{padding:7px 8px;font-size:13.5px}.yy th{white-space:normal;vertical-align:bottom;font-size:13px;line-height:1.25}.yy .y td{font-weight:800;background:var(--soft)}.yy td:nth-last-child(-n+2){font-weight:700}.yy .mo td:first-child{padding-left:32px}.yy button{font:800 13.5px Archivo,system-ui,sans-serif;background:none;border:0;color:inherit;cursor:pointer;padding:6px 4px;margin:-6px 0}.yy button i{display:inline-block;width:16px;color:var(--mut)}
-@media(max-width:560px){.yy td,.yy th{padding:7px 3px;font-size:12px}.yy th{font-size:11px}.yy td:first-child{white-space:normal;min-width:70px}.yy .mo td:first-child{padding-left:8px}.yy button{font-size:12.5px;padding:6px 0}.yy button i{width:11px}}
-.lk{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin:0 0 10px}.lk b{color:var(--ink)}.lk b.up{color:var(--up)}.lk b.dn{color:var(--red)}.lk:empty{display:none}
-.src,.status{font-size:13px;color:var(--mut);margin:10px 0 0}.status.err{color:var(--red)}
+.fig{position:relative}.lk{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin:0 0 8px}.lk:empty{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;display:none;z-index:2}.tip td{padding:1px 0;border:0;font-size:12.5px}.tip td+td{padding-left:14px;font-weight:700}
+i{font-style:normal}.tip i,.lk i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:8px 0 8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:baseline}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}th{font-weight:500;color:var(--mut);font-size:12.5px;line-height:1.3;white-space:normal;vertical-align:bottom;border-bottom:2px solid var(--ink)}th:first-child{color:var(--ink);font-weight:800;font-size:16px;font-stretch:108%}
+th small{display:block;font-size:12.5px;font-weight:400;font-stretch:100%;color:var(--mut)}td small{display:block;font-size:12.5px;line-height:1.35;color:var(--mut);font-weight:400;white-space:normal}td.up,td.dn{font-weight:600}
+.ba td{font-weight:800;font-size:16px}.ba td small{font-weight:400}.to td{font-weight:800}.to+tr.ba td{border-top:2px solid var(--ink)}#t1 .to:has(+.to) td,#t1 tr:has(+.to):not(.to) td{border-bottom-color:var(--ink)}
+.br{width:27%;position:relative}td.br span{position:absolute;top:11px;height:12px;border-radius:1px}
+.h td{font-weight:800}.s td{font-size:13.5px;padding-top:5px;padding-bottom:5px}.s td:first-child{padding-left:16px;color:var(--mut)}
+.gr td{font-weight:700;font-size:13px;color:var(--mut);padding-top:16px}
+.scroll{overflow-x:auto;max-height:640px;overflow-y:auto;border-bottom:1px solid var(--line)}#dk{font-size:13.5px}#dk td,#dk th{padding:6px 7px}#dk th{font-size:12px;border-bottom:1px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:1}#dk th:first-child{font-size:13px}#dk td:first-child{white-space:nowrap;position:sticky;left:0;background:var(--bg)}#dk .g th{position:static;border:0;text-align:center;color:var(--ink);font-weight:700}#dk thead tr:last-child th:first-child{left:0;z-index:2}
+.src{font-size:13px;color:var(--mut);margin:26px 0 0}.status{font-size:12.5px;color:var(--mut);margin:4px 0 0}.status.err{color:var(--red)}[hidden]{display:none!important}
+@media(max-width:560px){table{font-size:13.5px}th,td{padding-left:8px}.br{width:17%}#presets{width:100%}.tb button{padding:0 11px;font-size:14px}.kt .n{font-size:30px}}
 </style>
 </head>
 <body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main"><div class="band" id="page">
-<h1>TCMB altın alım-satımı ve swapları</h1>
-<div class="cx bar"><div class="cx"><div class="bt" id="presets" role="group" aria-label="Hazır aralıklar"><button type="button" data-y="w" aria-pressed="false">1W</button><button type="button" data-y="w2" aria-pressed="false">2W</button><button type="button" data-y="m" aria-pressed="false">1M</button><button type="button" data-y="q" aria-pressed="false">3M</button><button type="button" data-y="h" aria-pressed="false">6M</button><button type="button" data-y="ytd" aria-pressed="true">YTD</button><button type="button" data-y="1" aria-pressed="false">1Y</button><button type="button" data-y="3" aria-pressed="false">3Y</button><button type="button" data-y="all" aria-pressed="false">Tümü</button></div>
-<div class="dts"><input type="date" id="from" min="2021-01-08" aria-label="Başlangıç">–<input type="date" id="to" min="2021-01-08" aria-label="Bitiş"></div></div>
-<div class="bt k" id="unit" role="group" aria-label="Birim"><button type="button" data-v="t" aria-pressed="true">Ton</button><button type="button" data-v="u" aria-pressed="false">Milyar $</button></div></div>
-<section class="sc"><h2>Altının sahibi ve yeri</h2><p class="hs" id="mh"></p><svg id="m" role="img" aria-label="TCMB'deki altının sahibi ve yeri"></svg><table id="ml"></table><p class="hs" id="mr" style="margin-top:12px"></p></section>
-<section class="sc"><div class="two"><div><div class="cx"><h2>Net altın stoku ve swaptaki altın</h2><div class="bt k s" id="freq" role="group" aria-label="Sıklık"><button type="button" data-v="w" aria-pressed="true">Haftalık</button><button type="button" data-v="m" aria-pressed="false">Aylık</button></div></div><p class="hs" id="sh"></p><div class="lk" id="sl"></div><div class="fig"><svg id="s" role="img" aria-label="Net altın stoku, TCMB ve Hazine altını ve alım-satım grafiği"></svg><div class="tip" id="stp"></div></div><p class="hs" id="sn" style="margin-top:8px"></p></div>
-<div><h2>Hesap özeti</h2><p class="hs" id="oh"></p><table class="oz" id="oz" aria-live="polite"></table></div></div></section>
-<section class="sc"><div class="two b"><div><div class="cx"><h2>Bankalarla swap, gün gün</h2><div class="bt s" id="dr" role="group" aria-label="Günlük bölümün aralığı"><button type="button" data-v="d" aria-pressed="false">1D</button><button type="button" data-v="w" aria-pressed="false">1W</button><button type="button" data-v="m" aria-pressed="false">1M</button><button type="button" data-v="q" aria-pressed="true">3M</button><button type="button" data-v="ytd" aria-pressed="false">YTD</button><button type="button" data-v="1" aria-pressed="false">1Y</button><button type="button" data-v="all" aria-pressed="false">Tümü</button></div></div><p class="hs" id="gh"></p><div class="lk" id="gl"></div><div class="fig"><svg id="g" role="img" aria-label="Bankalarla altın swapı, günlük"></svg><div class="tip" id="gtp"></div></div><p class="pv" id="gt"></p><p class="pv" id="pv"></p></div>
-<div><h2>Swaptaki altının dönüş takvimi</h2><p class="hs" id="th"></p><svg id="t" role="img" aria-label="Swaptaki altının dönüş takvimi"></svg><table class="tl"><thead><tr><th>Bankalardan dönüş günü (vade 1 hafta)</th><th id="tu">ton</th><th>mr TL</th></tr></thead><tbody id="tl"></tbody></table></div></div></section>
-<section class="sc"><h2>Yıl yıl, ay ay</h2><p class="hs" id="yh"></p><div class="scroll"><table class="yy" id="yt"></table></div><p class="hs" style="margin-top:10px">Temmuz 2024'e kadar bankalardan swapla gelen altın da net altın stokunun içinde; 2021 – 2023 sonlarında net altın stoku TCMB ve Hazine altınından yüksek.</p></section>
-<section class="sc"><h2>TCMB altınının saklandığı yer</h2><p class="hs" id="ys"></p><div class="lk"><span><i style="background:var(--bi)"></i>Borsa İstanbul</span><span><i style="background:var(--bo)"></i>İngiltere Merkez Bankası</span><span><i style="background:var(--kk)"></i>TCMB kasası</span></div><svg id="y" role="img" aria-label="TCMB altınının saklandığı yer, yıl sonları"></svg></section>
-<p class="src" style="margin-top:26px">Kaynak: EVDS, TCMB, LBMA</p><p class="status" id="status"></p>
+<h1>TCMB altını</h1>
+<div class="kt" id="kt" aria-live="polite"></div><p class="hs" id="kd"></p>
+<div class="tb" id="tabs" role="tablist" aria-label="Bölümler"><button type="button" role="tab" data-v="o" aria-selected="true">Özet</button><button type="button" role="tab" data-v="a" aria-selected="false">Alım-satım</button><button type="button" role="tab" data-v="s" aria-selected="false">Swap</button><button type="button" role="tab" data-v="y" aria-selected="false">Sahibi ve yeri</button><button type="button" role="tab" data-v="v" aria-selected="false">Bütün veriler</button></div>
+<div class="cx" id="dt"><div class="bt" id="presets" role="group" aria-label="Tarih aralığı"><button type="button" data-y="w" aria-pressed="false">1W</button><button type="button" data-y="w2" aria-pressed="false">2W</button><button type="button" data-y="m" aria-pressed="false">1M</button><button type="button" data-y="q" aria-pressed="false">3M</button><button type="button" data-y="h" aria-pressed="false">6M</button><button type="button" data-y="ytd" aria-pressed="true">YTD</button><button type="button" data-y="1" aria-pressed="false">1Y</button><button type="button" data-y="3" aria-pressed="false">3Y</button><button type="button" data-y="all" aria-pressed="false">Tümü</button></div><div class="dts"><input type="date" id="from" aria-label="Başlangıç"> – <input type="date" id="to" aria-label="Bitiş"></div></div>
+<div class="cx sp"><p id="per"></p><div class="bt" id="freq" role="group" aria-label="Sıklık"></div></div>
+<div class="g2" data-in="oasy"><div id="c1"><table id="t1" aria-live="polite"></table><table id="t2" data-in="asy"></table></div><div id="c2"><div class="fig" style="margin-top:0"><svg id="s" role="img" aria-label="Seçili bölümün grafiği"></svg><div class="tip" id="tp"></div></div><div class="lk" id="lg" data-in="sy" style="margin-top:8px"></div></div></div>
+<div class="g2" data-in="s" style="margin-top:30px"><div><table id="t3"></table></div><div><table id="t4"></table></div></div>
+<div data-in="v" style="margin-top:14px"><div class="scroll"><table id="dk"></table></div><table id="rk" style="margin-top:34px"></table></div>
+<p class="hs" id="nt"></p>
+<p class="src">Kaynak: EVDS, TCMB, LBMA</p><p class="status" id="status"></p>
 </div></div></div>
 <script src="../assets/nav.js"></script>
 <script src="../assets/chartkit.js"></script>
@@ -77,10 +77,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 const $=id=>document.getElementById(id);
 // Seriler: TCMB taraflı altın swap stokları (bie_swaptektarf, iş günü, milyon $), BİST ons fiyatı (LBMA AM'ye lbmaPx ile çevrilir), haftalık vaziyet altın kalemleri (safi gram), Uluslararası Rezervler tablosu II.3.e/f (aylık)
 // f5, f13, f15, f17: aynı swapların günlük yeni işlem tutarları (mn $); stok ile birlikte vadesi dolan tutarı verir
-const NS={f5:'TP.SWAPTEKTAR.SWAPAUSDTUTAR',f13:'TP.SWAPTEKTAR.SWAPXALIMUSDTUTAR',f15:'TP.SWAPTEKTAR.SWAPXSATIMUSDTUTAR',f17:'TP.SWAPTEKTAR.SWAPDUSDTUTAR',g6:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',k40:'TP.DOVVARNC.K40',k44:'TP.DOVVARNC.K44',ma:'TP.BL0021.A',mz:'TP.BL0891.A',mb:'TP.BL137.A',mt:'TP.BL128.A',k10:'TP.REZVARPD.K10',c1:'TP.AB.C1',c2:'TP.AB.C2',hz:'TP.BL0823',yb:'TP.BL142',hz0:'TP.BL1111',yba:'TP.BL142.A',mk1:'TP.HPBITABLO4.7',mk2:'TP.HPBITABLO4.12',mk3:'TP.HPBITABLO4.20'};
+const NS={f5:'TP.SWAPTEKTAR.SWAPAUSDTUTAR',f13:'TP.SWAPTEKTAR.SWAPXALIMUSDTUTAR',f15:'TP.SWAPTEKTAR.SWAPXSATIMUSDTUTAR',f17:'TP.SWAPTEKTAR.SWAPDUSDTUTAR',g6:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR',px:'TP.ALTINPIYASA.KAP03',wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',k40:'TP.DOVVARNC.K40',k44:'TP.DOVVARNC.K44',ma:'TP.BL0021.A',mz:'TP.BL0891.A',mb:'TP.BL137.A',mt:'TP.BL128.A',k10:'TP.REZVARPD.K10',c1:'TP.AB.C1',c2:'TP.AB.C2',hz:'TP.BL0823',yb:'TP.BL142',hz0:'TP.BL1111',yba:'TP.BL142.A',ns:'TP.BL0451',nsa:'TP.BL0451.A',mk1:'TP.HPBITABLO4.7',mk2:'TP.HPBITABLO4.12',mk3:'TP.HPBITABLO4.20'};
 // Geçici hafta için (20.12.2026): Döviz alım-satım tahmini formülünün girdileri — analitik bilanço dış varlıklar/döviz yükümlülükleri (bin TL), kur, TCMB swap stokları (mn $)
 const NX={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU'};
-const MON=new Set(['k40','k44','ma','mz','mb','mt','k10']);
+const MON=new Set(['k40','k44','ma','mz','mb','mt','k10','nsa']);
 // TCMB haftalık Uluslararası Rezervler ve Döviz Likiditesi tablosu (EVDS'te yok): II.3.f; w = Cuma, m = ay sonu
 const UR={w:new Map(),m:new Map()};function loadUR(j){if(!j)return;for(const [d,o] of Object.entries(j.w||{}))UR.w.set(Date.parse(d+'T00:00:00Z'),o);for(const [d,o] of Object.entries(j.m||{}))UR.m.set(Date.parse(d+'T00:00:00Z'),o)}
 // değerleme farkı payı: TCMB swap alacağını piyasa fiyatıyla, EVDS swap stokunu işlem tutarıyla izlediği için küçük farklar sıfır sayılır
@@ -92,20 +92,16 @@ const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'nu
 const DAY=864e5,me=ms=>{const t=new Date(ms);return Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)},ms0=ms=>{const t=new Date(ms);return Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),1)};
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let freq='w',unit='t',range={from:null,to:null},preset='ytd',cur=[],sel=null,tab='w',CACHE={};
+let freq='w',range={from:null,to:null},preset='ytd',cur=[],sel=null,tab='w',CACHE={};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const sgn=v=>v>0?'+':v<0?'−':'';const cls=x=>{const v=zr(x);return v>0?'up':v<0?'dn':'fl'};
-// Birim: ton ya da milyar $ (ton × o günün/haftanın LBMA AM fiyatı ÷ 31,1035 ÷ 1000)
-const U=()=>unit==='t'?'ton':'mr $';const NF=()=>unit==='t'?nf1:nf2;
-const V=(ton,px)=>ton==null?null:unit==='t'?ton:ton*px/OZ/1000;
-const zr=v=>v!=null&&Math.abs(v)<(unit==='t'?.05:.005)?0:v;const F=v=>v==null?'—':NF().format(v).replace('-','−');const FS=x=>{const v=zr(x);return v==null?'—':sgn(v)+NF().format(Math.abs(v))};
+const sgn=v=>v>0?'+':v<0?'−':'';
 function niceStep(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 /*ALTIN-START: bu blok scripts/build_altin.py ile assets/altin.js'e kopyalanır (Brüt rezerv sayfası da kullanır)*/
 const S=k=>CACHE['s_'+k]||(CACHE['s_'+k]=[...data[k].entries()].sort((a,b)=>a[0]-b[0]));const PS=()=>CACHE.ps||(CACHE.ps=lbmaPx(S('px')));
 const at=(arr,d)=>{let lo=0,hi=arr.length-1,v=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=d){v=arr[m][1];lo=m+1}else hi=m-1}return v};
 // TCMB'ye ait altın E = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat + yurt dışı bankaların altın hesabı) + swapla verilen altın (bankalar + yurt dışı) − swapla bankalardan gelen altın (g6 + g14 + g18; Temmuz 2024'te bitti)
 //   Akımlar (ton; + TCMB'ye altın girdi, − çıktı):  alım/satım = ΔE ; bankalarla swap = −Δdom ; yurt dışı swap = −Δab ; bankalara ait = Δbank
-//   Denklik: ΔA11 = alım/satım + bankalarla swap + yurt dışı swap + bankalara ait altın değişimi
+//   Denklik: ΔA11 = alım/satım + bankalarla swap + yurt dışı swap + bankalara ait altın değişimi + standart dışı altından çevrilen (−ΔA161)
 //   23.12.2026: g18 (döviz karşılığı altın swapı, net alım) da düşülüyor; önceden atlanıyordu ve Ağustos 2024 öncesinde E'yi 15–38 ton yüksek gösteriyordu.
 //   Sınama: E + swapla gelen = TCMB finansal tablosu (TCMB + Hazine), 2023 sonu 510,2 + 64,0 = 524,1 + 50,1. 30 t taşınmadan önce çeyrek sonlarında Dünya Altın Konseyi'nin Türkiye rakamlarıyla fark ≤ 1,3 ton (2021 Ç4 – 2024 Ç4), çoğunda 0,0.
 const gsum=(k,d)=>k.reduce((t,x)=>t+(at(S(x),d)||0),0),ALIM=['g6','g14','g18'];
@@ -114,12 +110,15 @@ const HZ=d=>{const x=at(S('hz'),d)??at(S('hz0'),d);return x==null?null:x/1e6};
 // Yurt dışı bankaların altın hesabı (P4.2, ton; TCMB ya da Hazine malı değil, 23.12.2026'da kullanıcı onayıyla "Bankalara ait"e taşındı). Nisan–Mayıs 2023'te geldi, haftası yayımlanmadı:
 //   Mart 2023'te kısa vadeli dış borç (TP.KVDB01, altınsız) P4 satırıyla birlikte arttı → altın yok; Haziran 2023'te TP.KVDB01 − TP.KALVADBG.K12 = 1.856 mn $ = 30 t × fiyat ve ödemeler dengesinde (ODEAYRSUNUM6.Q144) haziranda giriş yok → 31 Mayıs'ta oradaydı.
 const YB0=Date.UTC(2023,2,31),YB1=Date.UTC(2023,4,31),YB=d=>{const y=S('yb'),a=S('yba');if(!y.length&&!a.length)return null;if(d<=YB0)return 0;if(d<YB1)return null;const v=at(y,d)??at(a,d)??(y[0]||a[0])[1];return v/1e6};
+// Uluslararası standartta olmayan TCMB altını (A161, ton). Standarda çevrilince A11 artar; alım-satım sayılmaz (18.12.2026 haftası: 2,832 → 0,319 t, A11'e +2,514 t). 2013'ten beri ikinci hareket (ilki 13.12.2019).
+const NSD=(d,mon)=>{const x=mon&&data.nsa&&at(S('nsa'),d)||data.ns&&at(S('ns'),d);return x==null||x===undefined?null:x/1e6};
 // Ortak alanlar: bk = yurt içi bankalara ait altın; win = 30 tonun gelip gelmediği bilinmeyen tarih (30 t ayrılmaz, E boş kalır)
-function own0(r){const y=YB(r.d);r.win=r.d>YB0&&r.d<YB1;r.yb=y||0;r.bank=r.bk+r.yb;r.E0=r.ab==null?null:r.a-r.bk+r.dom+r.ab;r.E=r.E0==null||r.win?null:r.E0-r.yb;return r}
+function own0(r){const y=YB(r.d);r.win=r.d>YB0&&r.d<YB1;r.yb=y||0;r.bank=r.bk+r.yb;r.E0=r.ab==null?null:r.a-r.bk+r.dom+r.ab;r.E=r.E0==null||r.win?null:r.E0-r.yb;r.ns=NSD(r.d,r.mon);return r}
 // TCMB'nin altın fiyatı ($/ons): altın rezervinin değeri ÷ ons (haftalık)
 const tpx=d=>{const c=data.c1.get(d),a=data.wa.get(d);return c&&a?c/(a/1e6/OZ):null},LB0=Date.UTC(2025,0,1);
-// TCMB'ye ait altının saklandığı yer, yıl sonu, ton: TCMB finansal tabloları (Faaliyet Raporu 2022 ve 2024 Tablo 3.4.2.1.1, 31.12.2025 finansal tabloları dipnot II.1). Yılda bir elle eklenir: [Borsa İstanbul, İngiltere Merkez Bankası, TCMB kasası, Hazine altını (tamamı Borsa İstanbul)]
-const YER={2021:[348.73941,78.123482,34.015936,44.326615],2022:[368.428904,160.540787,34.015936,50.110333],2023:[381.966224,108.08406,34.015936,50.110333],2024:[363.099755,111.769886,34.015936,61.077506],2025:[382.926774,119.20098,34.015944,45.28046]};
+// Altın rezervinin sahibi ve saklandığı yer, yıl sonu, ton: TCMB finansal tabloları, Tablo 3.4.2.1.1 (Faaliyet Raporu 2022, 2024, 2025). Yılda bir elle eklenir.
+// [TCMB, Hazine, bankaların zorunlu karşılığı, bankaların mevduatı ve teminatı] × [Borsa İstanbul, İngiltere Merkez Bankası, TCMB kasası]; toplam = A11
+const YER2={2021:[[348.739410,78.123482,34.015936],[44.326615,0,0],[102.035961,38.950131,0],[11.535107,0,0]],2022:[[368.428904,160.540787,34.015936],[50.110333,0,0],[103.450212,54.016306,0],[16.251501,0,0]],2023:[[381.966224,108.084060,34.015936],[50.110333,0,0],[66.319900,42.531602,0],[43.347921,0,0]],2024:[[363.099755,111.769886,34.015936],[61.077506,0,0],[61.140166,61.902183,0],[73.711999,0,0]],2025:[[382.926774,119.200980,34.015944],[45.280460,0,0],[65.504558,85.499869,0],[78.990655,0,0]]};
 // Bankalardaki müşteri altını (kıymetli maden depo hesapları: gerçek kişi + tüzel kişi + yurt dışı yerleşik), mn $; Haziran 2024'ten
 const MK=d=>{const x=['mk1','mk2','mk3'].map(k=>at(S(k),d));return x.includes(null)?null:x[0]+x[1]+x[2]};
 // Aylık (ay sonu): aylık vaziyet + Uluslararası Rezervler tablosu (K44 = swapla verilen altının piyasa değeri, K40 = geri ödenecek döviz, K10 = altın rezervinin değeri → TCMB'nin altın fiyatı)
@@ -131,7 +130,7 @@ function monthly(){if(CACHE.m)return CACHE.m;const ps=PS(),out=[];let p=null;
     const q=d<LB0?S('wa').filter(x=>x[0]>=k&&x[0]<=d).map(x=>[x[0],tpx(x[0])]).filter(x=>x[1]):ps.filter(x=>x[0]>=k&&x[0]<=d),r=own0({d,s:k,px,fpx:q.length?q.reduce((t,x)=>t+x[1],0)/q.length:px,a,bk,dom,ab,k40:al>0?0:k40,mon:true});
     flow(r,p);out.push(r);p=r}
   return CACHE.m=out}
-function flow(r,p){r.prev=p;if(!p)return;r.fa=r.a-p.a;r.yu=r.win||!!p.win;const y=r.yu?0:r.yb-p.yb;r.fbank=r.bk-p.bk+y;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.ftr=r.E0!=null&&p.E0!=null?r.E0-p.E0-y:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom:null}
+function flow(r,p){r.prev=p;if(!p)return;r.fa=r.a-p.a;r.yu=r.win||!!p.win;const y=r.yu?0:r.yb-p.yb;r.fbank=r.bk-p.bk+y;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.fns=r.ns!=null&&p.ns!=null?p.ns-r.ns:0;r.ftr=r.E0!=null&&p.E0!=null?r.E0-p.E0-y-r.fns:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom-r.fns:null}
 const rowsM=()=>monthly().slice(1);
 function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0,MM=new Map(monthly().map(r=>[r.d,r]));
   // günlük swap akımının birikimli tonu (o günün $ değişimi ÷ o günün fiyatı): iki ay sonu tablosu arasında köprü için
@@ -193,181 +192,131 @@ function gross(r){if(r.o!=null)return r;const z=[0,0,0,0],y=[0,0,0,0];SIDE.forEa
 // Ton (kullanıcı onayı 24.12.2026): her swap işleminin tutarı kendi gününün altın fiyatıyla tona çevrilir; stok = açık işlemlerin tonları. Vadesi dolan altın bu yüzden verildiği tonla döner, dönemde fiyat farkı oluşmaz.
 //   Sınama: 12.12.2025'te 31,9 t = TCMB'nin açıkladığı 31,9 (o günün fiyatıyla 31,1); ay sonu tablolarıyla ortalama mutlak fark 0,35 t (o günün fiyatıyla 0,40). $ biriminde işlem tutarının kendisi kullanılır.
 const lotT=([q,x])=>{const c=at(PS(),q)??PS()[0]?.[1];return c?x/c*OZ:0},stT=(f,g,d)=>{const c=CACHE.st||(CACHE.st=new Map()),k=f+d;if(!c.has(k))c.set(k,acik(f,g,d).reduce((t,l)=>t+lotT(l),0));return c.get(k)},domT=d=>SIDE.reduce((t,[f,g],i)=>t+(i?-1:1)*stT(f,g,d),0);
-const DV=(t,m)=>unit==='t'?t:m/1000;
-const GQ=(r,i)=>{gross(r);return DV([r.o,r.i,r.ai,r.ao][i],r.m[i])};
 // Açık işlemler: stok, en son işlemlerden geriye doğru doldurulur → [işlem günü, mn $]
 function acik(f,g,d){let s=at(S(g),d)||0;const F=S(f),o=[];let lo=0,hi=F.length-1,j=-1;while(lo<=hi){const m=(lo+hi)>>1;if(F[m][0]<=d){j=m;lo=m+1}else hi=m-1}
   for(;j>=0&&s>.01;j--){const x=Math.min(s,F[j][1]);if(x>0)o.push([F[j][0],x]);s-=x}if(s>.01)o.push([o.length?o[o.length-1][0]:d,s]);return o}
 // Swapla piyasadan çekilen TL (mr TL; eksi: piyasaya verilen): açık TL karşılığı altın swapları, her işlem kendi gününün kuruyla
 function tlNet(d){const c=CACHE.tl||(CACHE.tl=new Map());if(c.has(d))return c.get(d);let t=0;for(const [f,g,s] of [['f15','g16',1],['f5','g6',-1],['f13','g14',-1]])for(const [q,x] of acik(f,g,d)){const k=at(S('usd'),q)??(S('usd')[0]||[])[1];if(k==null){c.set(d,null);return null}t+=s*x*k/1000}c.set(d,t);return t}
-// Günlükte dönem neti = açılış stoku − kapanış stoku
-function netD(v){if(!v.length)return null;const A=v[0].prev,B=v[v.length-1];return -DV(B.dom-A.dom,B.u-A.u)}
 // Aylık satırlar + içinde bulunulan ay, son haftalık veriye kadar (son Cuma − önceki ay sonu)
-function rowsMP(){if(CACHE.mp)return CACHE.mp;const R=[...rowsM()],lm=R[R.length-1],lw=[...rowsW()].reverse().find(r=>r.E!=null);if(lm&&lw&&lw.d>lm.d&&lm.E!=null){const r={...lw,s:lm.d+DAY,fpx:lw.px,part:true};flow(r,lm);R.push(r)}return CACHE.mp=R}
-const rows=()=>freq==='m'?rowsMP():rowsW();
-// $ karşılığı: akım o dönemin fiyatıyla (haftalıkta Cuma, aylıkta ayın günlük ortalaması), stok dönem sonu fiyatıyla
-const fp=r=>r.fpx??r.px;
-// Dönem toplamı: haftalık akımların toplamı; aradaki haftalarda yurt dışı swap bilinmiyorsa ama dönemin iki ucu biliniyorsa uçlar arası fark (ton; $ karşılığı dönem sonu fiyatıyla)
-// Dönem Nisan–Mayıs 2023'ün tamamını içeriyorsa yurt dışı bankalardan gelen 30 t alım-satımdan çıkarılıp bankalara ait altına yazılır (haftası bilinmediğinden tek haftaya yazılmaz)
-const full30=v=>v.length&&v[0].prev&&!v[0].prev.win&&!v[v.length-1].win&&v.some(r=>r.yu),yb30=v=>{if(!full30(v))return 0;const r=v.filter(x=>x.yu).pop();return V(r.yb-v[0].prev.yb,r.px)};
-const N30='Yurt dışı bankaların 30 ton altını Nisan–Mayıs 2023\'te geldi, haftası yayımlanmadı. ';
-function tot(v,k){let s=0,ok=true;for(const r of v){if(r[k]==null){ok=false;break}s+=V(r[k],fp(r))}if(ok)return s+(k==='ftr'?-yb30(v):k==='fbank'?yb30(v):0);
-  if(!v.length||(k!=='ftr'&&k!=='fab'))return null;const A=v[0].prev,B=v[v.length-1];if(!A||A.E==null||B.E==null)return null;return V(k==='ftr'?B.E-A.E:-(B.ab-A.ab),B.px)}
+function rowsMP(){if(CACHE.mp)return CACHE.mp;const R=[...rowsM()],lm=R[R.length-1],lw=[...rowsW()].reverse().find(r=>r.E!=null);if(lm&&lw&&lw.d>lm.d&&lm.E!=null){const r={...lw,s:lm.d+DAY,fpx:lw.px,part:true,fy:null};flow(r,lm);R.push(r)}return CACHE.mp=R}
+const full30=v=>v.length&&v[0].prev&&!v[0].prev.win&&!v[v.length-1].win&&v.some(r=>r.yu);
+const N30='Yurt dışı bankaların 30 ton altını Nisan–Mayıs 2023’te geldi, haftası yayımlanmadı. ';
 // ── Biçim yardımcıları
-const D=d=>df.format(new Date(d)),DM=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{timeZone:'UTC',...(o||{day:'numeric',month:'long'})});
-const n1=x=>nf1.format(x).replace('-','−'),n2=x=>nf2.format(x).replace('-','−'),n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),UL=()=>unit==='t'?'ton':'milyar $';
-const T=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||13}" font-weight="${o.w||400}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}"${o.h?' stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"':''}>${t}</text>`;
-// Yan yana parçalar: [yazı, boy, kalınlık, renk, soldan boşluk]; yazı tipi genişliğinden bağımsız dizilir
-const TS=(x,y,a)=>`<text x="${(+x).toFixed(1)}" y="${y}">${a.filter(Boolean).map(([t,s,w,c,dx])=>`<tspan font-size="${s}" font-weight="${w}" fill="${c||'var(--ink)'}"${dx?` dx="${dx}"`:''}>${t}</tspan>`).join('')}</text>`;
-const col=x=>x==null||!zr(x)?'var(--mut)':x>0?'var(--up)':'var(--red)',setH=(s,h)=>{s.style.height=Math.ceil(h)+'px'};
-const R0=(x,y,w,h,f,e='')=>`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(0,w).toFixed(2)}" height="${Math.max(0,h).toFixed(2)}" fill="${f}"${e}/>`;
-// Net altın stoku = fiziki altın (A11) − bankalara ait altın. TCMB ve Hazine altını (E) = net altın stoku + swapla bankalarda + swapla yurt dışında − bankalardan swapla gelen (Temmuz 2024'te bitti)
-const own=r=>r.a-r.bank,out=r=>Math.max(0,r.dom),inn=r=>Math.max(0,-r.dom);
-const bp=(r,z)=>(data[(r.mon?'m':'w')+z].get(r.mon?r.s:r.d)||0)/1e6;
-// İki tarih arasındaki fark; $'da altın fiyatındaki değişim de içindedir
-const dif=(A,B,f)=>{if(!A)return null;const x=f(A),y=f(B);return x==null||y==null?null:V(y,B.px)-V(x,A.px)};
+const D=d=>df.format(new Date(d)),DM=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{timeZone:'UTC',...(o||{day:'numeric',month:'long'})}),DS=d=>D(d).slice(0,5);
+const MI=s=>s.replace('-','−'),n1=x=>MI(nf1.format(x)),n2=x=>MI(nf2.format(x)),nf0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),n0=x=>MI(nf0.format(x));
+const z1=x=>x!=null&&Math.abs(x)<.05?0:x,z2=x=>x!=null&&Math.abs(x)<.005?0:x;
+// Ton: 1 ondalık; milyar $: 2 ondalık. S…: işaretli
+const T1=x=>x==null?'—':n1(z1(x)),D2=x=>x==null?'—':n2(z2(x)),ST=x=>{const v=z1(x);return v==null?'—':sgn(v)+nf1.format(Math.abs(v))},SD=x=>{const v=z2(x);return v==null?'—':sgn(v)+nf2.format(Math.abs(v))};
+const kc=(x,z)=>x==null||!(z||z1)(x)?'fl':x>0?'up':'dn',td=(t,c,k)=>`<td class="${c||''}"${k?` colspan="${k}"`:''}>${t}</td>`;
+const TX=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||12}" font-weight="${o.w||400}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}">${t}</text>`;
+const RC=(x,y,w,h,f,e='')=>`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(0,w).toFixed(2)}" height="${Math.max(0,h).toFixed(2)}" fill="${f}"${e}/>`;
 const addM=(d,n)=>{const t=new Date(d),l=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+n+1,0)).getUTCDate();return Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+n,Math.min(t.getUTCDate(),l))};
+// ── Hesap katmanı: her dönem için ton ve milyar $
+// P = TCMB'nin altın fiyatı ($/ons) = altın rezervinin değeri ÷ ons. Fiyat etkisi = önceki ton × ΔP; miktar etkisi = Δton × P (Brüt rezerv sayfasının onaylı yöntemi; hafta hafta).
+// Aylıkta zincir ay sonu + aradaki Cuma'lar üzerinden kurulur; bu yüzden aylar toplanınca dönem toplamını verir.
+const PR=r=>r.mon&&!r.part?r.px:tpx(r.d)??r.px,ITM=['ftr','fns','fdom','fab','fbank'],W$=(t,p)=>t*p/OZ/1000;
+function deger(r){if(r.fy!=null||!r.prev)return r;const A=r.prev,ch=[A];if(r.mon||r.part)for(const w of rowsW())if(w.d>A.d&&w.d<r.d)ch.push(w);ch.push(r);
+  r.fy=0;r.my=0;r.$={};for(const k of ITM)r.$[k]=0;
+  for(let i=1;i<ch.length;i++){const a=ch[i-1],b=ch[i],p=PR(b),g=ch.length===2?r:step(a,b);r.fy+=W$(a.a,p-PR(a));r.my+=W$(b.a-a.a,p);for(const k of ITM)r.$[k]=g[k]==null||r.$[k]==null?null:r.$[k]+W$(g[k],p)}
+  r.v=W$(r.a,PR(r));r.hz=HZ(r.d);r.fhz=r.hz==null||HZ(A.d)==null?null:r.hz-HZ(A.d);return r}
+function step(a,b){const x={...b};flow(x,a);return x}
+// Dönem toplamı. Dönem Nisan–Mayıs 2023'ün tamamını içeriyorsa yurt dışı bankalardan gelen 30 t alım-satımdan çıkarılıp bankaların altınına yazılır
+function topla(v){if(!v.length)return null;v.forEach(deger);const A=v[0].prev,B=v[v.length-1],t={},m={};for(const k of ITM){t[k]=v.reduce((s,r)=>s==null||r[k]==null?null:s+r[k],0);m[k]=v.reduce((s,r)=>s==null||r.$[k]==null?null:s+r.$[k],0)}
+  if(full30(v)){const r=v.filter(x=>x.yu).pop(),y=r.yb-A.yb,q=W$(y,PR(r));t.ftr-=y;t.fbank+=y;m.ftr-=q;m.fbank+=q}
+  return {A,B,t,m,fa:B.a-A.a,my:v.reduce((s,r)=>s+r.my,0),fy:v.reduce((s,r)=>s+r.fy,0),va:W$(A.a,PR(A)),vb:W$(B.a,PR(B)),hz:HZ(A.d)!=null&&HZ(B.d)!=null?HZ(B.d)-HZ(A.d):null,win:v.some(r=>r.yu)&&!full30(v)}}
+const net=r=>r.a-r.bank,bp=(r,z)=>(data[(r.mon&&!r.part?'m':'w')+z].get(r.mon&&!r.part?r.s:r.d)||0)/1e6;
 // Yurt dışı swapın dönüş aralığı: geri ödenecek tutar değişmedikçe her tablo vadeyi daraltır → en geç başlangıç = son tablo + dilimin alt sınırı, en erken bitiş = ilk tablo + dilimin üst sınırı
 function yurt(B){const Q=[...UR.w,...UR.m].filter(([d,u])=>d<=B.d&&u.e!=null).sort((a,b)=>b[0]-a[0]);if(!Q.length||!Q[0][1].e||!(B.ab>.05))return null;const BK=[['e1',0,1],['e2',1,3],['e3',3,12]],e=Q[0][1].e;let lo=B.d,hi=Infinity;
   for(const [d,u] of Q){if(u.e!==e)break;const k=BK.filter(z=>u[z[0]]);if(k.length!==1)break;lo=Math.max(lo,addM(d,k[0][1]));hi=Math.min(hi,addM(d,k[0][2]))}return {lo,hi:hi>=lo?hi:Infinity,$:Math.abs(e)/1000}}
-// Tarih ekseni: kısa aralıkta gün, sonra ay, uzadıkça seyrek ay ya da yalnızca yıl. sh: haftanın ait olduğu ay için kaydırma (gün)
-function ticks(ds,X,y,sh,mid){const n=ds.length,span=(ds[n-1]-ds[0])/DAY,o=[],a=mid?'middle':'start',c='var(--mut)';let lx=-1e9;
-  if(span<=62){ds.forEach((d,i)=>{const x=X(i);if(x-lx>=58){o.push(T(x,y,DM(d,{day:'numeric',month:'short'}),{s:12,c,a:i?'middle':'start'}));lx=x}});return o.join('')}
-  const ms=[];let p=null;ds.forEach((d,i)=>{const t=new Date(d-sh*DAY),m=t.getUTCFullYear()*12+t.getUTCMonth();if(m!==p){if(p!=null||i===0&&n>2&&new Date(ds[2]-sh*DAY).getUTCMonth()===m%12)ms.push([i,m]);p=m}});
-  if(ms.length>1&&ms[0][0]===0&&X(ms[1][0])-X(0)<36)ms.shift();const pm=(X(n-1)-X(0))/(span/30.44),st=[1,2,3,6,12,24].find(s=>s*pm>=(s>=12?40:32))||24;
-  for(const [i,m] of ms)if(st===24?m%12===0&&(m/12)%2===0:(m%12)%st===0&&(st<12||m%12===0))o.push(T(X(i),y,st>=12||m%12===0&&span>400?String(Math.floor(m/12)):DM(Date.UTC(Math.floor(m/12),m%12,1),{month:'short'}),{s:12,c,a}));
-  return o.join('')}
+// ── Grafik: alt alta paneller, ortak zaman ekseni. panel: {t: başlık, h: yükseklik, k: [[değer, renk, renk (eksi)], …] yığılmış çubuk, ln: çizgi mi, nf: yazım, tot: başlık yanındaki toplam, dim: soluk mu}
+function ticks(ds,X,y,sh){const n=ds.length,span=(ds[n-1]-ds[0])/DAY,o=[],c='var(--mut)';let lx=-1e9;
+  if(span<=62){ds.forEach((d,i)=>{const x=X(i);if(x-lx>=52){o.push(TX(x,y,DM(d,{day:'numeric',month:'short'}),{c,a:'middle'}));lx=x}});return o.join('')}
+  const ms=[];let p=null;ds.forEach((d,i)=>{const t=new Date(d-sh*DAY),m=t.getUTCFullYear()*12+t.getUTCMonth();if(m!==p){ms.push([i,m]);p=m}});if(ms.length>1&&X(ms[1][0])-X(0)<30)ms.shift();
+  const pm=(X(n-1)-X(0))/(span/30.44),st=[1,2,3,6,12,24].find(s=>s*pm>=(s>=12?40:31))||24;
+  for(const [i,m] of ms)if(st===24?m%12===0&&(m/12)%2===0:(m%12)%st===0&&(st<12||m%12===0))o.push(TX(X(i),y,st>=12||m%12===0&&span>400?String(Math.floor(m/12)):DM(Date.UTC(Math.floor(m/12),m%12,1),{month:'short'}),{c,a:'middle'}));return o.join('')}
+function chart(v,P,tipf){const s=$('s'),W=s.clientWidth,tip=$('tp');tip.style.display='none';if(!v.length||!W){s.innerHTML='';s.style.height='0px';return}
+  const Lf=44,Rr=4,n=v.length,bw=(W-Lf-Rr)/Math.max(n,4),x0=Lf+(W-Lf-Rr-bw*n)*(n<4?0:1),X=i=>x0+bw*(i+.5),w=Math.max(1,Math.min(46,bw*(n>90?.86:.72)));let y=0,o='',sb='';
+  for(const p of P){const q=v.map(r=>p.k.map(k=>k[0](r)));let hi=0,lo=0;if(p.ln){const f=q.flat().filter(x=>x!=null);hi=Math.max(...f);lo=Math.min(...f);const pd=(hi-lo)*.12||1;hi+=pd;lo-=pd}else{for(const a of q){hi=Math.max(hi,a.reduce((t,x)=>t+Math.max(0,x||0),0));lo=Math.min(lo,a.reduce((t,x)=>t+Math.min(0,x||0),0))}const r=(hi-lo)||1;if(hi>0)hi+=r*.1;if(lo<0)lo-=r*.1}if(hi===lo)hi=lo+1;
+    o+=TX(0,y+14,p.t,{s:14.5,w:700});const y0=y+30,Y=x=>y0+(hi-x)/(hi-lo)*p.h,st=niceStep(hi-lo,p.h>150?5:4),dg=st<1?(st<.1?2:1):0;
+    for(let x=Math.ceil(lo/st-1e-9)*st;x<=hi+1e-9;x+=st){const z=Math.abs(x)<1e-9;o+=`<line x1="${Lf}" x2="${W-Rr}" y1="${Y(x)}" y2="${Y(x)}" stroke="${z&&!p.ln?'var(--ink)':'var(--line)'}"/>`+TX(0,Y(x)+4,MI((z?0:x).toLocaleString('tr-TR',{maximumFractionDigits:dg})),{c:'var(--mut)'})}
+    if(p.ln){p.k.forEach((k,j)=>{let d='',on=false;q.forEach((a,i)=>{if(a[j]==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(a[j]).toFixed(1);on=true});o+=`<path d="${d}" fill="none" stroke="var(${k[1]})" stroke-width="2.5" stroke-linejoin="round"/>`;if(n===1&&q[0][j]!=null)o+=`<circle cx="${X(0)}" cy="${Y(q[0][j])}" r="4" fill="var(${k[1]})"/>`})}
+    else q.forEach((a,i)=>{let u=0,d=0;const op=(sel!=null&&v[i].d!==sel?.35:1)*(p.dim&&p.dim(v[i])?.5:1);a.forEach((x,j)=>{if(!x)return;const k=p.k[j],c=x<0&&k[2]?k[2]:k[1];if(x>0){o+=RC(X(i)-w/2,Y(u+x),w,Y(u)-Y(u+x),`var(${c})`,op<1?` opacity="${op}"`:'');u+=x}else{o+=RC(X(i)-w/2,Y(d),w,Y(d+x)-Y(d),`var(${c})`,op<1?` opacity="${op}"`:'');d+=x}});
+});
+    // Değer çubuğun ucunda: büyükten küçüğe, başka çubuğa ya da değere binmeden
+    if(p.lb&&!p.ln){const S=q.map(a=>[a.reduce((t,x)=>t+Math.max(0,x||0),0),a.reduce((t,x)=>t+Math.min(0,x||0),0),a.reduce((t,x)=>t+(x||0),0)]),LB=[],hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3],bx=S.map((z,i)=>[X(i)-w/2,Y(z[0]),X(i)+w/2,Y(z[1])]),mn=(hi-lo)*(bw>=33?0:.12);
+      (p.lb==='son'&&bw<33?[n-1]:S.map((z,i)=>i).sort((a,b)=>Math.abs(S[b][2])-Math.abs(S[a][2]))).forEach(i=>{const t=S[i][2];if(!(p.z||z1)(t)||Math.abs(t)<mn&&p.lb!=='son')return;const tx=p.nf(t),lw=tx.length*6.3,cx=Math.min(W-lw/2,Math.max(Lf+lw/2,X(i))),yy=t>0?Y(S[i][0])-5:Y(S[i][1])+13,b=[cx-lw/2-1,yy-10,cx+lw/2+1,yy+2];if(LB.some(l=>hit(l,b))||bx.some((k,j)=>j!==i&&hit(k,b)))return;LB.push(b);sb+=TX(cx,yy,tx,{s:11.5,w:600,a:'middle'})})}
+    y=y0+p.h+20}
+  const yb=y-14;o+=ticks(v.map(r=>r.d),X,y+2,freq==='w'?3:0)+sb+`<line id="hx" y1="24" y2="${yb}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/><rect id="hov" x="${x0}" y="24" width="${bw*n}" height="${yb-24}" fill="transparent"/>`;
+  s.style.height=y+8+'px';s.innerHTML=o;const hx=s.querySelector('#hx'),h=s.querySelector('#hov'),ix=e=>Math.max(0,Math.min(n-1,Math.floor((e.clientX-s.getBoundingClientRect().left-x0)/bw)));
+  h.addEventListener('mousemove',e=>{const i=ix(e),x=X(i);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');tip.innerHTML=`<b>${PN(v[i])}</b><table>`+tipf(v[i]).filter(Boolean).map(([l,t,c])=>`<tr><td>${c?`<i style="background:var(${c})"></i>`:''}${l}</td><td>${t}</td></tr>`).join('')+'</table>';tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+14+tw>W?Math.max(x-tw-14,0):x+14)+'px';tip.style.top='26px'});
+  h.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});h.addEventListener('click',e=>{const d=v[ix(e)].d;sel=sel===d?null:d;draw()})}
 // ── Dönem ve çizim
-let LAST=null,dp='q',dsel=null;const NM=()=>freq==='m'?['ay','Seçili ay','aylık','ay ay','son ay']:['hafta','Seçili hafta','haftalık','hafta hafta','son hafta'];
-const pn=r=>r.part?DM(r.d,{month:'long',year:'numeric'})+` (${D(r.d).slice(0,5)} itibarıyla)`:r.mon?mf.format(new Date(r.d)):D(r.s)+' – '+D(r.d);
-function render(){CACHE={};const all=rows();rowsW();const w=rowsW();if(!all.length||!w.length){cur=[];return}
-  // Şerit her zaman son resmî haftayı gösterir (kullanıcı isteği 20.12.2026); küçük rakamlar seçili dönemin başından beri değişim
-  LAST=w[w.length-1];const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;
+let LAST=null,view='o';const VF={o:['w','m'],a:['w','m'],s:['d','w','m'],y:[],v:['d','w','m','y']},FN={d:'Günlük',w:'Haftalık',m:'Aylık',y:'Yıllık'},ADJ={d:'gün',w:'hafta',m:'ay'};
+const PN=r=>r.yil?r.yil:r.part?DM(r.d,{month:'long',year:'numeric'})+` (${DS(r.d)} itibarıyla)`:r.mon?mf.format(new Date(r.d)):freq==='d'?D(r.d):D(r.s)+' – '+D(r.d);
+const rows=()=>freq==='d'?rowsD():freq==='w'?rowsW():rowsMP();
+function render(){CACHE={};const all=rows(),w=rowsW();if(!all.length||!w.length){cur=[];return}LAST=w[w.length-1];const L=all[all.length-1],from=range.from??MIN,to=range.to??L.d;
   // Dönem standardı (kullanıcı isteği 20.12.2026): hafta = Cumartesi–Cuma; günlerinin çoğu seçili dönemde olan hafta (en az 4 gün) ya da ay (en az yarısı) sayılır
-  cur=all.filter(r=>(Math.min(r.d,to)-Math.max(r.s,from))/DAY+1>=((r.d-r.s)/DAY+1)/2);if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;
-  draw();gSave()}
-function draw(){if(!LAST)return;const o=document.querySelector('.sc').clientWidth;if(!o)return;$('page').classList.toggle('dar',o<860);map();seyir();ozet();gunluk();takvim();tablo();yer()}
-// 1 · Altının sahibi ve yeri: tek şerit. Üst ayraç TCMB ve Hazine altını, alt ayraç TCMB'de duran fiziki altın; kesişimleri net altın stoku
-function map(){const s=$('m'),W=s.clientWidth,A=cur.length?cur[0].prev:null,B=LAST,dar=$('page').classList.contains('dar'),v=f=>V(f(B),B.px),d=f=>dif(A,B,f),b={o:v(out),ab:B.ab==null?0:v(r=>r.ab),net:v(own),bk:v(r=>r.bank)},t=b.o+b.ab+b.net+b.bk,W1='#1a1200',W2='#fff';
-  $('mh').textContent=`${D(B.d)} · ${UL()}`+(A?` · küçük rakamlar ${D(A.d)} tarihinden beri değişim`+(unit==='u'?', altın fiyatındaki değişim dahil':''):'');
-  const eps=t*.0005,seg=[['o','--gi'],['ab','--ab'],['net','--go'],['bk','--bk']].filter(k=>b[k[0]]>eps),g=3,k=(W-g*(seg.length-1))/seg.reduce((q,z)=>q+b[z[0]],0),y=dar?84:92,h=dar?88:104,P={};let x=0,o='';
-  for(const [n,c] of seg){P[n]=[x,b[n]*k];o+=R0(x,y,b[n]*k,h,`var(${c})`);x+=b[n]*k+g}
-  const [x3,w3]=P.net,[x4]=P.bk,yd=y+h,br=(p,q,yy,dir)=>`<path d="M${p+1} ${yy+dir*12}V${yy}H${q-1}V${yy+dir*12}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`,dl=(f,z,c)=>{const q=d(f);return q==null?null:[FS(q),z,700,c===1?col(q):c,10]};
-  o+=T(0,dar?22:28,'TCMB ve Hazine altını',{s:15,w:600})+TS(0,dar?56:64,[[F(v(r=>r.E)),dar?32:36,800],dl(r=>r.E,19,1),d(r=>r.E)!=null&&[unit==='t'?'alım-satım':'alım-satım ve altın fiyatı',13,400,'var(--mut)',10]])+br(0,x3+w3,dar?70:78,1);
-  if(dar){o+=T(x3+10,y+21,'Net altın stoku',{s:13.5,w:700,c:W1})+T(x3+10,y+52,F(b.net),{s:30,w:800,c:W1})+(d(own)!=null?T(x3+10,y+75,FS(d(own)),{s:15,w:700,c:W1}):'')+T(x4+8,y+21,'Bankalara ait',{s:13.5,w:700,c:W2})+T(x4+8,y+52,F(b.bk),{s:28,w:800,c:W2})+(d(r=>r.bank)!=null?T(x4+8,y+75,FS(d(r=>r.bank)),{s:15,w:700,c:W2}):'')}
-  else o+=T(x3+18,y+30,'Net altın stoku',{s:16,w:700,c:W1})+TS(x3+18,y+76,[[F(b.net),46,800,W1],dl(own,20,W1)])+T(x4+18,y+30,'Bankalara ait',{s:16,w:700,c:W2})+TS(x4+18,y+76,[[F(b.bk),46,800,W2],dl(r=>r.bank,20,W2)]);
-  const hz=r=>HZ(r.d),tc=r=>{const q=hz(r);return q==null||r.win?null:own(r)-q};
-  const L1=[['Yalnızca TCMB',tc],["Hazine'nin altını",hz]],L2=[['zorunlu karşılık',r=>bp(r,'z')],['bankaların altın mevduatı',r=>bp(r,'b')],['yurt dışı bankaların hesabı',r=>r.win?null:r.yb],['teminat',r=>bp(r,'t')]],SW=[['Swapla bankalarda',out,'--gi','o'],['Swapla yurt dışında',r=>r.ab,'--ab','ab']];
-  let yb=yd+16,gx=x3+18;
-  if(!dar){const sw=(c,yy,n,f,cl)=>{const q=d(f);return `<path d="M${c} ${yd+2}V${yy}H${c+10}" fill="none" stroke="var(${cl})" stroke-width="1.5"/>`+T(c+16,yy-9,n,{s:13,c:'var(--mut)'})+TS(c+16,yy+12,[[F(v(f)),19,800],q!=null&&[FS(q),14,700,null,8]])};
-    if(P.ab){const c=P.ab[0]+P.ab[1]/2;o+=sw(c,yd+28,...SW[1]);gx=Math.max(gx,c+178)}if(P.o)o+=sw(P.o[1]/2,yd+(P.ab?76:28),...SW[0]);if(P.o&&!P.ab)gx=Math.max(gx,P.o[1]/2+178);
-    const li=(X,L,w)=>L.forEach(([n,f],i)=>{const yy=yd+26+i*20,q=d(f),z=v(f);o+=T(X,yy,n,{s:13,c:'var(--mut)'})+T(X+w,yy,F(z),{s:13,w:700,a:'end'})+T(X+w+56,yy,q==null?'—':FS(q),{s:13,w:600,a:'end',c:col(q)})});li(gx,L1,160);li(x4+18,L2,214);yb=yd+118}
-  o+=br(x3,W,yb,-1)+(dar?TS(x3,yb+34,[[F(v(r=>r.a)),30,800],dl(r=>r.a,18,1)])+T(x3,yb+53,"TCMB'de duran fiziki altın",{s:14,w:600}):TS(x3,yb+38,[[F(v(r=>r.a)),36,800],dl(r=>r.a,19,1),["TCMB'de duran fiziki altın",15,600,null,18]]));
-  // Toplam banka altını: bankalardaki müşteri altın hesapları (Haziran 2024'ten)
-  const mk=r=>{const m=MK(r.d);if(m==null)return null;const c=at(S('c1'),r.d);return m/(r.mon||!c?r.px:c/(r.a/OZ))*OZ},mb=mk(B),ma=A&&mk(A),rt=mb?[`Yurt içi bankaların TCMB'deki altınının toplam banka altınına oranı <b>%${n1(B.bk/mb*100)}</b>${ma?` (${D(A.d)}: %${n1(A.bk/ma*100)})`:''}`,`Toplam banka altını <b>${F(V(mb,B.px))}</b> ${U()}`]:[];
-  $('mr').innerHTML=rt.join(' · ');
-  setH(s,yb+(dar?62:48));s.innerHTML=o;
-  const tr=(n,f,c,sub)=>{const q=d(f);return `<tr${sub?' class="sb"':''}><td>${c?`<i style="background:var(${c})"></i>`:''}${n}</td><td>${F(v(f))}</td><td class="${q==null?'fl':cls(q)}">${q==null?'—':FS(q)}</td></tr>`};
-  $('ml').innerHTML=dar?SW.map(z=>tr(z[0],z[1],z[2])).join('')+tr('Net altın stoku',own,'--go')+L1.map(z=>tr(z[0],z[1],null,1)).join('')+tr('Bankalara ait',r=>r.bank,'--bk')+L2.map(z=>tr(z[0],z[1],null,1)).join(''):''}
-// 2 · Seyir: siyah çizgi TCMB ve Hazine altını, sarı çizgi net altın stoku, arası swaptaki altın; altta aynı dönemlerde alım-satım
-function seyir(){const s=$('s'),W=s.clientWidth,v=cur,nm=NM(),tip=$('stp');tip.style.display='none';if(!v.length){s.innerHTML='';setH(s,0);$('sh').textContent='Seçili aralıkta veri yok.';$('sl').innerHTML='';return}
-  const A=v[0].prev,R=[A,...v],n=R.length,nar=W<520,Rr=nar?12:168,Lf=42,pw=W-Lf-Rr,X=i=>Lf+i/(n-1)*pw,q=R.map(r=>r.win||r.E==null?null:{E:V(r.E,r.px),n:V(own(r),r.px),o:V(out(r),r.px),i:V(inn(r),r.px),b:V(r.ab,r.px)}),ok=q.filter(Boolean),gl=ok.some(z=>zr(z.i)),win=R.some(r=>r.win);
-  $('sh').textContent=`${nm[2]} · ${UL()} · iki çizginin arası swaptaki altın: turuncu bankalarda, bordo yurt dışında`+(gl?', açık mavi bankalardan swapla gelen':'');
-  let hi=Math.max(...ok.flatMap(z=>[z.E,z.n])),lo=Math.min(...ok.flatMap(z=>[z.E,z.n]));const pd=(hi-lo)*.07||1;hi+=pd;lo-=pd;const H1=264,Y=x=>18+(hi-x)/(hi-lo)*(H1-18),st=niceStep(hi-lo,5),dg=st<1?(st<.1?2:1):0;let o='';
-  for(let x=Math.ceil(lo/st)*st;x<=hi;x+=st)o+=`<line x1="${Lf}" x2="${W-Rr}" y1="${Y(x)}" y2="${Y(x)}" stroke="var(--line)"/>`+T(Lf-8,Y(x)+4,x.toLocaleString('tr-TR',{maximumFractionDigits:dg}),{s:12,c:'var(--mut)',a:'end'});
-  const runs=[];q.forEach((z,i)=>{if(!z)return;const l=runs[runs.length-1];l&&l[l.length-1]===i-1?l.push(i):runs.push([i])});
-  let ar='',ln='';for(const u of runs){const P=f=>u.map(i=>X(i).toFixed(1)+' '+Y(f(q[i])).toFixed(1)),fill=(f,g,c)=>{if(u.some(i=>Math.abs(f(q[i])-g(q[i]))>1e-6))ar+=`<path d="M${P(f).join('L')}L${P(g).reverse().join('L')}Z" fill="var(${c})"/>`};
-    fill(z=>z.n+z.o+z.b,z=>z.n+z.o,'--ab');fill(z=>z.n+z.o,z=>z.n,'--gi');fill(z=>z.n,z=>z.n-z.i,'--gl');ln+=`<path d="M${P(z=>z.E).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M${P(z=>z.n).join('L')}" fill="none" stroke="var(--go)" stroke-width="3.5" stroke-linejoin="round"/>`}
-  o+=ar+ln;const B=v[v.length-1],z=q[n-1],a0=q[0],xe=W-Rr;
-  if(z&&!nar){const e=[[Y(z.E),'TCMB ve Hazine altını',z.E,'var(--ink)'],[Y(z.n),'Net altın stoku',z.n,'var(--go)']].sort((p,r)=>p[0]-r[0]);let y1=e[0][0],y2=e[1][0];if(y2-y1<42){const m=(y1+y2)/2;y1=m-21;y2=m+21}if(y1<18){y2+=18-y1;y1=18}if(y2>H1-8){y1-=y2-H1+8;y2=H1-8}
-    [y1,y2].forEach((y,i)=>o+=`<circle cx="${xe}" cy="${e[i][0]}" r="4" fill="${e[i][3]}"/>`+T(xe+12,y-4,e[i][1],{s:12.5,c:'var(--mut)'})+T(xe+12,y+14,F(e[i][2]),{s:18,w:800}));const sw=z.o+z.b;if(y2-y1>=72&&zr(sw))o+=T(xe+12,(y1+y2)/2+9,'swapta '+F(sw),{s:13,w:600,c:'var(--sw)'})}
-  if(a0){const up=a0.E>=a0.n?['E','n']:['n','E'],nr=k=>q.filter((c,i)=>c&&X(i)<Lf+44).map(c=>Y(c[k]));o+=T(Lf+4,Math.max(12,Math.min(...nr(up[0]))-8),F(a0[up[0]]),{s:12.5,w:700,h:1});if(Math.abs(Y(a0.E)-Y(a0.n))>1)o+=T(Lf+4,Math.min(H1+12,Math.max(...nr(up[1]))+17),F(a0[up[1]]),{s:12.5,w:700,h:1})}
-  $('sl').innerHTML=nar&&z?[['--ink','TCMB ve Hazine altını',z.E],['--go','Net altın stoku',z.n],['--gi','Swapla bankalarda',z.o],['--ab','Swapla yurt dışında',z.b],['--gl','Bankalardan swapla gelen',z.i]].filter((k,i)=>i<2||zr(k[2])).map(k=>`<span><i style="background:var(${k[0]})"></i>${k[1]} <b>${F(k[2])}</b></span>`).join(''):'';
-  // Alım (+) / satış (−)
-  const f=v.map(r=>r.ftr==null?0:V(r.ftr,fp(r))),mu=Math.max(0,...f),md=Math.max(0,...f.map(x=>-x)),kk=78/((mu+md)||1),y0=H1+52+mu*kk+(mu*kk>8?10:0),yb=y0+md*kk,bw=Math.max(1,Math.min(26,X(1)-X(0))*.66),est=v.some(r=>r.fe||r.yu),ls=v[v.length-1];
-  o+=T(0,H1+34,`Alım (+) / satış (−), ${nm[3]}`+(nar&&est?' · soluk: tahmini':''),{s:13.5,w:700})+`<line x1="${Lf}" x2="${xe}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/>`;
-  const bx=f.map((x,i)=>[X(i+1)-bw/2,x>0?y0-x*kk:y0,X(i+1)+bw/2,x>0?y0:y0-x*kk]);f.forEach((x,i)=>{if(!zr(x))return;const b=bx[i],r=v[i];o+=R0(b[0],b[1],bw,Math.max(1,b[3]-b[1]),x>0?'var(--up)':'var(--red)',r.fe||r.yu?' opacity=".5"':'')});
-  // Büyük hareketlerin değeri: çubuğun ucunda, sığmazsa yanında; çakışan yazılmaz
-  const LB=[],mx=Math.max(mu,md),hit=(p,q)=>p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3];f.map((x,i)=>[Math.abs(x),i]).filter(z=>z[0]>=mx*.3&&zr(z[0])).sort((a,b)=>b[0]-a[0]).slice(0,14).forEach(([,i])=>{const x=f[i],b=bx[i],t=FS(x),w=t.length*6.6,c=(b[0]+b[2])/2,e=x>0?b[1]:b[3];
-    for(const [l,y] of [[c-w/2,x>0?e-5:e+13],[b[0]-4-w,x>0?e+10:e-1],[b[2]+4,x>0?e+10:e-1]]){const k=[l-1,y-10,l+w+1,y+2];if(l<Lf+2||l+w>xe+(nar?10:4)||LB.some(m=>hit(k,m))||bx.some((m,j)=>j!==i&&f[j]&&hit(k,m)))continue;LB.push(k);o+=T(l,y,t,{s:12,w:700});break}});
-  if(!nar)o+=T(xe+12,y0+(mu>md?-8:5),`${nm[4]} ${FS(V(ls.ftr,fp(ls)))}`,{s:13,w:700,c:col(ls.ftr)})+(est?T(xe+12,y0+(mu>md?11:24),'soluk: tahmini',{s:12,c:'var(--mut)'}):'');
-  const yt=yb+34;o+=ticks(R.map(r=>r.d),X,yt,3,freq==='m');const si=sel==null?-1:R.findIndex(r=>r.d===sel),sw=Math.max(8,Math.min(40,X(1)-X(0)));if(si>0)o+=`<rect x="${X(si)-sw/2}" y="10" width="${sw}" height="${yb+10}" fill="var(--ink)" fill-opacity=".08" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
-  o+=`<line id="hx" y1="14" y2="${yb+6}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/><rect id="hov" x="${Lf}" y="14" width="${pw}" height="${H1-14}" fill="transparent"/><rect id="ho2" x="${Lf}" y="${H1+40}" width="${pw}" height="${yb-H1-30}" fill="transparent" style="cursor:crosshair"/>`;
-  setH(s,yt+8);s.innerHTML=o;const hx=s.querySelector('#hx'),ix=e=>Math.max(0,Math.min(n-1,Math.round((e.clientX-s.getBoundingClientRect().left-Lf)/pw*(n-1))));
-    const mv=e=>{const i=ix(e),r=R[i],x=X(i);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');const li=(l,t,c)=>t==null?'':`<tr><td>${c?`<i style="background:var(${c})"></i>`:''}${l}</td><td>${t}</td></tr>`,fl=k=>i&&r[k]!=null?FS(V(r[k],fp(r))):null,y=q[i];
-    // Kısa bilgi kutusu: grafikteki boş yere sığar; kalemlerin tamamı tıklayınca Hesap özeti'nde
-    tip.innerHTML=`<b>${i?pn(r):'Açılış · '+D(r.d)}</b>${i&&r.fe?' · yurt dışı swap tahmini':''}<div class="t2"><table>`+(y?li('TCMB ve Hazine altını',F(y.E),'--ink')+li('Net altın stoku',F(y.n),'--go')+(zr(y.i)?li('Bankalardan gelen',F(y.i),'--gl'):li('Swaptaki altın',F(y.o+y.b),y.b>y.o?'--ab':'--gi')):li('TCMB ve Hazine altını','kesin değil'))+'</table>'+(i?'<table>'+li('Alım-satım',fl('ftr'))+li('Bankalarla swap',fl('fdom'))+li('Yurt dışı swap',fl('fab'))+'</table>':'')+'</div>';
-    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+14+tw>W?Math.max(x-tw-14,0):x+14)+'px';tip.style.top='12px'},lv=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
-  for(const h of s.querySelectorAll('#hov,#ho2')){h.addEventListener('mousemove',mv);h.addEventListener('mouseleave',lv);h.addEventListener('click',e=>{const i=ix(e);if(!i)return;sel=sel===R[i].d?null:R[i].d;seyir();ozet()})}
-  $('sn').textContent=win?N30+(full30(v)?'Çizgi o aylarda kesik; 30 ton satıştan ayrılıp bankalara ait altına yazıldı.':'Çizgi o aylarda kesik.'):''}
-// 2b · Hesap özeti: net altın stokunun açılışı ve kapanışı, arada giren ve çıkan altın. Grafikte bir haftaya ya da aya tıklanınca o dönem
-function ozet(){const one=sel==null?null:cur.find(r=>r.d===sel),v=one?[one]:cur,nm=NM();if(!v.length){$('oz').innerHTML='';$('oh').textContent='';return}
-  const A=v[0].prev,B=v[v.length-1],t=unit==='t',sm=(k,s)=>{let m=0,w=0,x=0;for(const r of v)if(r[k]!=null&&r[k]*s>0){m+=V(r[k],fp(r));w+=r[k];x+=r[k]*fp(r)}return [m,w?x/w:0]},K=[['Alım-satım','ftr'],['Bankalarla swap','fdom'],['Yurt dışı swap','fab']],a=V(own(A),A.px),b=V(own(B),B.px);let g=0,c=0,h='';
-  $('oh').textContent=one?`${nm[1]} · ${pn(one)} · ${UL()}`:`net altın stoku · ${UL()} · ${nm[2]} net hareketler`;
-  h+=`<tr class="ba"><td>${D(A.d)}<b>Açılış</b></td><td colspan="2">${F(a)}</td></tr><tr class="hd"><td></td><td>Giren</td><td>Çıkan</td></tr>`;
-  for(const [l,k] of K){const p=sm(k,1),q=sm(k,-1);if(k==='ftr')q[0]-=yb30(v);g+=p[0];c+=q[0];const f=k==='ftr',td=(z,cl)=>zr(z[0])?`<td class="${cl}">${FS(z[0])}${f?`<small>${n0.format(z[1])}</small>`:''}</td>`:'<td class="fl">—</td>';h+=`<tr><td>${l}<small>${f?'ort. fiyat, $/ons':'geri gelen · verilen'}</small></td>${td(p,'up')}${td(q,'dn')}</tr>`}
-  h+=`<tr class="to"><td>Toplam</td><td class="${cls(g)}">${FS(g)}</td><td class="${cls(c)}">${FS(c)}</td></tr>`;const rs=b-a-g-c;
-  // Kalan: $'da altın fiyatındaki değişimin etkisi; tonda yalnızca dönem Nisan–Mayıs 2023'ün ortasında başlar ya da biterse 30 ton
-  if(Math.abs(rs)>=(t?.15:.005))h+=`<tr><td>${t?'Yurt dışı bankaların 30 ton altını':'Altın fiyatının etkisi'}</td><td colspan="2" class="${cls(rs)}">${FS(rs)}</td></tr>`;
-  h+=`<tr class="ba"><td>${D(B.d)}<b>Kapanış</b></td><td colspan="2">${F(b)}</td></tr>`;const alt=(l,f)=>`<tr class="al"><td>${l}</td><td colspan="2">${F(V(f(A),A.px))} → ${F(V(f(B),B.px))}<span class="${cls(dif(A,B,f))}">${FS(dif(A,B,f))}</span></td></tr>`;
-  $('oz').innerHTML=h+alt('Bankalara ait',r=>r.bank)+alt('Fiziki altın',r=>r.a)}
-// 3 · Bankalarla swap, gün gün: stok, verilen / geri gelen, karşılığındaki TL. Kendi tarih düğmeleri var
-const LV=r=>DV(r.dom,r.u);
-function gunluk(){const s=$('g'),W=s.clientWidth,all=rowsD(),tip=$('gtp');tip.style.display='none';if(!all.length||!S('g16').length){s.innerHTML='';setH(s,0);return}
-  const end=all[all.length-1].d,f0=Math.max(start(dp,end),MINS.d),v=all.filter(r=>r.d>=f0),nar=W<470,Lf=42,Rr=nar?10:150,n=Math.max(v.length,12),bw=(W-Lf-Rr)/n,gp=bw>4?1:bw>2?.4:0,X=i=>Lf+i*bw,q=v.map(r=>({s:LV(r),in:GQ(r,1)+GQ(r,2),out:GQ(r,0)+GQ(r,3),tl:tlNet(r.d)})),neg=q.some(z=>zr(z.s)<0);
-  const mx=Math.max(...q.map(z=>Math.abs(z.s)),1e-6)*1.05,H=150,Y=x=>14+(1-x/mx)*(H-14),mf=Math.max(...q.map(z=>Math.max(z.in,z.out)),1e-6),y0=H+58,fl=x=>x/mf*34;let o='',st=niceStep(mx,4);const dg=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2}).replace('-','−');
-  for(let x=0;x<=mx;x+=st)o+=`<line x1="${Lf}" x2="${W-Rr}" y1="${Y(x)}" y2="${Y(x)}" stroke="var(--line)"/>`+T(Lf-8,Y(x)+4,dg(x),{s:12,c:'var(--mut)',a:'end'});
-  q.forEach((z,i)=>{const x=X(i)+gp/2,w=Math.max(.6,bw-gp),op=dsel!=null&&v[i].d!==dsel?' opacity=".4"':'';o+=R0(x,Y(Math.abs(z.s)),w,Y(0)-Y(Math.abs(z.s)),z.s<0?'var(--gl)':'var(--gi)',op)+R0(x,y0-fl(z.in),w,fl(z.in),'var(--up)',op)+R0(x,y0,w,fl(z.out),'var(--red)',op)});
-  const tv=q.map(z=>z.tl).filter(x=>x!=null),y1=y0+66,h1=82;let tn=Math.min(0,...tv),tm=Math.max(0,...tv);if(tm===tn)tm=1;if(tm>0)tm*=1.08;if(tn<0)tn*=1.08;const ty=x=>y1+(tm-x)/(tm-tn)*h1;st=niceStep(tm-tn,3);
-  o+=T(0,y0+54,'Swapla piyasadan çekilen TL, milyar'+(tn<-1?' (eksi: piyasaya verilen)':''),{s:13.5,w:700});for(let x=Math.ceil(tn/st)*st;x<=tm;x+=st)o+=`<line x1="${Lf}" x2="${W-Rr}" y1="${ty(x)}" y2="${ty(x)}" stroke="${Math.abs(x)<1e-9&&tn<0?'var(--ink)':'var(--line)'}"/>`+T(Lf-8,ty(x)+4,dg(Math.abs(x)<1e-9?0:x),{s:12,c:'var(--mut)',a:'end'});
-  let p='',on=false;q.forEach((z,i)=>{if(z.tl==null){on=false;return}p+=(on?'L':'M')+(X(i)+bw/2).toFixed(1)+' '+ty(z.tl).toFixed(1);on=true});o+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${Lf}" x2="${W-Rr}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/>`+ticks(v.map(r=>r.d),X,y1+h1+20,0);if(v.length===1)o+=`<circle cx="${X(0)+bw/2}" cy="${ty(q[0].tl||0)}" r="4" fill="var(--ink)"/>`;
-  const e=q[q.length-1],xe=W-Rr+12,cl=(y,a,b)=>Math.max(a,Math.min(b,y)),yS=cl(Y(Math.abs(e.s)),12,H-24),nmS=e.s<0?'bankalardan gelen':'bankalarda duran',tL=e.tl==null?'—':n1(Math.abs(e.tl))+' mr TL',tN=e.tl<0?'piyasaya verilen':'piyasadan çekilen',yT=cl(e.tl==null?0:ty(e.tl)-2,y1+4,y1+h1-18);
-  if(!nar)o+=T(xe,yS+2,nmS,{s:12.5,c:'var(--mut)'})+T(xe,yS+22,F(Math.abs(e.s))+' '+U(),{s:18,w:800})+T(xe,yT,tN,{s:12.5,c:'var(--mut)'})+T(xe,yT+20,tL,{s:18,w:800})+T(xe,y0-8,'geri gelen '+FS(e.in),{s:13,w:700,c:col(e.in)})+T(xe,y0+16,'verilen '+FS(-e.out),{s:13,w:700,c:col(-e.out)});
-  $('gl').innerHTML=nar?`<span><i style="background:var(${e.s<0?'--gl':'--gi'})"></i>${nmS} <b>${F(Math.abs(e.s))} ${U()}</b></span><span>${tN} <b>${tL}</b></span><span>geri gelen <b class="${cls(e.in)}">${FS(e.in)}</b></span><span>verilen <b class="${cls(-e.out)}">${FS(-e.out)}</b></span>`:'';
-  o+=`<line id="gx" y1="12" y2="${y1+h1}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/><rect id="gho" x="${Lf}" y="12" width="${bw*n}" height="${y1+h1-12}" fill="transparent" style="cursor:crosshair"/>`;setH(s,y1+h1+26);s.innerHTML=o;
-  $('gh').textContent=(v.length===1?D(end):`${D(v[0].d)} – ${D(end)}`)+` · iş günü · ${UL()}`+(neg?' · açık mavi: bankalardan swapla gelen altın':'');
-  // Dönem toplamı ya da tıklanan gün: brüt işlemler ve net
-  const i1=dsel==null?-1:v.findIndex(r=>r.d===dsel),w=i1>=0?[v[i1]]:v;if(i1<0)dsel=null;const Q=j=>w.reduce((t,r)=>t+GQ(r,j),0),pt=[[0,-1,'verilen'],[1,1,'geri gelen'],[2,1,'bankalardan alınan'],[3,-1,'bankalara geri verilen']].map(([j,k,l])=>[l,k*Q(j)]).filter(z=>zr(z[1])),nt=netD(w);
-  $('gt').innerHTML=`<b>${i1>=0||w.length===1?D(w[0].d):'Dönem toplamı'}</b> `+pt.map(([l,x])=>`${l} <b class="${cls(x)}">${FS(x)}</b>`).join(' · ')+(pt.length?' · ':'')+`net <b class="${cls(nt)}">${FS(nt)}</b> ${U()}`;
-  const gx=s.querySelector('#gx'),gh=s.querySelector('#gho'),ix=ev=>Math.max(0,Math.min(v.length-1,Math.floor((ev.clientX-s.getBoundingClientRect().left-Lf)/bw)));
-  gh.addEventListener('mousemove',ev=>{const i=ix(ev),r=v[i],z=q[i],x=X(i)+bw/2,li=(l,t,c)=>`<tr><td>${c?`<i style="background:var(${c})"></i>`:''}${l}</td><td>${t}</td></tr>`;gx.setAttribute('x1',x);gx.setAttribute('x2',x);gx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${D(r.d)}</b><div class="t2"><table>`+li(z.s<0?'Bankalardan gelen':'Bankalarda duran',F(Math.abs(z.s))+' '+U(),z.s<0?'--gl':'--gi')+(z.tl==null?'':li(z.tl<0?'Piyasaya verilen':'Piyasadan çekilen',n1(Math.abs(z.tl))+' mr TL','--ink'))+li('Net',FS(netD([r])))+'</table><table>'+[[0,-1,'Verilen'],[1,1,'Geri gelen'],[2,1,'Bankalardan alınan'],[3,-1,'Bankalara geri verilen']].map(([j,k,l])=>zr(GQ(r,j))?li(l,FS(k*GQ(r,j))):'').join('')+'</table></div>';
-    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+14+tw>W?Math.max(x-tw-14,0):x+14)+'px';tip.style.top='12px'});
-  gh.addEventListener('mouseleave',()=>{tip.style.display='none';gx.setAttribute('visibility','hidden')});gh.addEventListener('click',ev=>{const d=v[ix(ev)].d;dsel=dsel===d?null:d;gunluk()});
-  // Son resmî haftadan sonraki günler (günlük veriden)
-  const pv=PV[PV.length-1];if(pv){let fx=0,k=true;for(const r of PV){if(!r.fx){k=false;break}fx+=r.fx.v}const x=V(-(pv.dom-PV[0].prev.dom),pv.px);$('pv').innerHTML=`<b>Geçici, ${D(PV[0].prev.d+DAY)} – ${D(pv.as)}:</b> bankalarla swap <b class="${cls(x)}">${FS(x)} ${U()}</b>`+(k?` · TL karşılığı döviz ve altın alımı, birlikte, tahmini <b class="${fx>0?'up':'dn'}">${(fx>0?'+':'−')+n2(Math.abs(fx)/1000)} mr $</b>`:'')}else $('pv').innerHTML=''}
-// 3b · Dönüş takvimi: açık swapların geri geleceği günler. Bankalarla swap 7 gün vadeli; tatile denk gelen vade yakın iş gününe kayar
+  cur=all.filter(r=>(Math.min(r.d,to)-Math.max(r.s,from))/DAY+1>=((r.d-r.s)/DAY+1)/2);if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;draw();gSave()}
+function draw(){if(!LAST)return;const o=$('page').clientWidth;if(!o)return;$('page').classList.toggle('gen',o>=960);kutular();const one=sel==null?null:cur.find(r=>r.d===sel),v=one?[one]:cur;
+  $('per').innerHTML=!v.length||view==='y'?'':`<b>${one?PN(one):freq==='d'?D(v[0].d)+' – '+D(v[v.length-1].d):D((freq==='w'?v[0].s:v[0].prev.d+DAY))+' – '+D(v[v.length-1].d)}</b>`+(one?` <button type="button" id="clr">Dönemin tamamına dön</button>`:` · ${v.length} ${ADJ[freq==='y'?'m':freq]}`);
+  const c=$('clr');if(c)c.onclick=()=>{sel=null;draw()};if(!cur.length)return;({o:ozet,a:alim,s:swap,y:yer,v:veri})[view](v)}
+// Üstteki dört sayı: her zaman son resmî hafta; yanında önceki haftaya göre değişim
+function kutular(){const B=LAST,A=B.prev,p=PR(B),c2=at(S('c2'),B.d),v=W$(B.a,p),K=[['Altın rezervi',r=>r.a,'TCMB’deki bütün altın'+(c2?`, rezervdeki payı %${n0(v*1000/(v*1000+c2)*100)}`:'')],['Net altın stoku',net,'TCMB ve Hazine’nin, swapta olmayan altını'],['Swaptaki altın',r=>r.dom+r.ab,`bankalarda ${T1(B.dom)}, yurt dışında ${T1(B.ab)} ton`],['Bankalara ait altın',r=>r.bank,'zorunlu karşılık, mevduat, teminat']];
+  $('kt').innerHTML=K.map(([l,f,a])=>`<div><p class="l">${l}</p><p class="n">${T1(f(B))}<small>ton</small></p><p class="d">${D2(W$(f(B),p))} milyar $ <span class="${kc(f(B)-f(A))}">${ST(f(B)-f(A))} ton</span></p><p class="a">${a}</p></div>`).join('');$('kd').textContent=`${D(B.d)} itibarıyla, renkli rakam önceki haftaya göre değişim`}
+const satir=(l,sb,t,m,c='',bar='')=>`<tr class="${c}"><td>${l}${sb?`<small>${sb}</small>`:''}</td>${bar}<td class="${/ba/.test(c)?'':kc(t)}">${/ba/.test(c)?T1(t):t==null?'—':ST(t)}</td><td class="${/ba/.test(c)?'':kc(m,z2)}">${/ba/.test(c)?D2(m):SD(m)}</td></tr>`;
+// 1 · Özet: altın rezervinin açılıştan kapanışa hesabı
+function ozet(v){const q=topla(v),{t,m,A,B}=q,I=[['Alım-satım','ftr',q.hz==null||q.win?'':`TCMB ${ST(t.ftr-q.hz)} · Hazine ${ST(q.hz)} ton`],['Yurt dışı swap','fab',''],['Bankalarla swap','fdom',''],['Bankaların TCMB’deki altını','fbank',''],['Standart dışı altından çevrilen','fns','satın alınmadı; eldeki altın uluslararası standarda getirildi']].filter(([,k])=>k!=='fns'||z1(t.fns));
+  {let g=0,i=0;for(const r of v)if(r.fab>0)g+=r.fab;else i+=r.fab||0;if(z1(g)&&z1(i))I[1][2]=`verilen ${ST(i)} · geri gelen ${ST(g)} ton`;const d=k=>bp(B,k)-bp(A,k);I[3][2]=[['zorunlu karşılık',d('z')],['mevduat',d('b')],['teminat',d('t')],['yurt dışı bankalar',q.win?0:B.yb-A.yb]].filter(x=>z1(x[1])).map(([l,x])=>`${l} ${ST(x)}`).join(' · ')}
+  const all=[...I.map(([,k])=>m[k]),q.my,q.fy].filter(x=>x!=null),hi=Math.max(0,...all),lo=Math.min(0,...all),sp=(hi-lo)||1,br=x=>`<td class="br"><span style="left:${(x<0?x-lo:-lo)/sp*100}%;width:${Math.max(.6,Math.abs(x||0)/sp*100)}%;background:var(${x<0?'--red':'--up'})"></span></td>`;
+  let h=`<thead><tr><th>Altın rezervi</th><th class="br"></th><th>ton</th><th>milyar $</th></tr></thead>`+satir('Dönem başı',D(A.d),A.a,q.va,'ba','<td class="br"></td>');for(const [l,k,sb] of I)h+=satir(l,sb,t[k],m[k],'',br(m[k]));
+  h+=satir('Miktar etkisi','yukarıdaki kalemlerin toplamı',q.fa,q.my,'to',br(q.my))+`<tr class="to"><td>Fiyat etkisi<small>ons fiyatı ${n0(PR(A))} → ${n0(PR(B))} $</small></td>${br(q.fy)}<td class="fl">—</td><td class="${kc(q.fy,z2)}">${SD(q.fy)}</td></tr>`+satir('Dönem sonu',`${D(B.d)} · değişim ${ST(q.fa)} ton, ${SD(q.vb-q.va)} milyar $`,B.a,q.vb,'ba','<td class="br"></td>');$('t1').innerHTML=h;
+  const hh=$('page').classList.contains('gen')?180:120;chart(cur,[{t:`Fiyat etkisi · milyar $`,h:hh,k:[[r=>deger(r).fy,'--up','--red']],nf:SD,z:z2,lb:1},{t:'Miktar etkisi · milyar $',h:hh,k:[[r=>deger(r).my,'--up','--red']],nf:SD,z:z2,lb:1}],r=>(deger(r),[['Fiyat etkisi',SD(r.fy)+' mr $'],['Miktar etkisi',SD(r.my)+' mr $'],['Alım-satım',ST(r.ftr)+' ton'],['Yurt dışı swap',ST(r.fab)+' ton'],['Bankalarla swap',ST(r.fdom)+' ton'],['Bankaların altını',ST(r.fbank)+' ton']]));
+  let nt='';const pv=PV[PV.length-1];if(pv&&sel==null&&B.d===LAST.d){let fx=0,k=true;for(const r of PV){if(!r.fx){k=false;break}fx+=r.fx.v}const x=-(pv.dom-PV[0].prev.dom);nt=`<b>${D(LAST.d+DAY)} – ${D(pv.as)}, geçici:</b> bankalarla swap <b class="${kc(x)}">${ST(x)} ton</b>`+(k?`; TL karşılığı döviz ve altın alımı, birlikte, tahmini <b class="${kc(fx)}">${SD(fx/1000)} milyar $</b>`:'')}$('nt').innerHTML=nt+(q.win?' '+N30:'')}
+// 2 · Alım-satım
+function alim(v){const q=topla(v),g=s=>{let t=0,m=0;for(const r of v)if(r.ftr!=null&&r.ftr*s>0){t+=r.ftr;m+=r.$.ftr}if(s<0&&full30(v)){t+=q.t.ftr-v.reduce((a,r)=>a+r.ftr,0);m+=q.m.ftr-v.reduce((a,r)=>a+r.$.ftr,0)}return [t,m]},a=g(1),b=g(-1),N=[q.t.ftr,q.m.ftr],f=x=>z1(x[0])?n0(Math.abs(x[1]/x[0])*OZ*1000):'—',rw=(l,x,c,sb)=>`<tr class="${c||''}"><td>${l}${sb?`<small>${sb}</small>`:''}</td>${td(ST(x[0]),kc(x[0]))}${td(SD(x[1]),kc(x[1],z2))}${td(f(x))}</tr>`;
+  $('t1').innerHTML=`<thead><tr><th>Alım-satım<small>${freq==='w'?'haftalık':'aylık'} net hareketler</small></th><th>ton</th><th>milyar $</th><th>ort. fiyat, $/ons</th></tr></thead>`+rw('Alım',a)+rw('Satış',b)+rw('Net alım-satım',N,'to',q.hz==null||q.win?'':`TCMB ${ST(q.t.ftr-q.hz)} · Hazine ${ST(q.hz)} ton`);
+  // Yıllar: ay sonu tablolarından
+  const Y=yillar();$('t2').innerHTML=`<thead><tr><th>Yıllar</th><th>Net alım-satım, ton</th><th>milyar $</th><th>TCMB</th><th>Hazine</th><th>Yıl sonu stoku, ton</th></tr></thead>`+Y.map(({y,q,B})=>`<tr><td>${y}</td>${td(ST(q.t.ftr),kc(q.t.ftr))}${td(SD(q.m.ftr),kc(q.m.ftr,z2))}${td(q.hz==null?'—':ST(q.t.ftr-q.hz),'')}${td(ST(q.hz),'')}${td(T1(B.E))}</tr>`).join('');
+  chart(cur,[{t:`Alım (+) / satış (−) · ton`,h:170,k:[[r=>r.ftr,'--up','--red']],nf:ST,lb:1,dim:r=>r.fe||r.yu},{t:'TCMB ve Hazine altını, swaptaki dahil · ton',h:120,ln:1,k:[[r=>r.E,'--ink']]}],r=>(deger(r),[[r.ftr>0?'Alım':'Satış',ST(r.ftr)+' ton'],['Karşılığı',SD(r.$.ftr)+' mr $'],r.fhz!=null&&z1(r.fhz)?['Hazine payı',ST(r.fhz)+' ton']:null,['TCMB ve Hazine altını',T1(r.E)+' ton'],['Altın fiyatı',n0(PR(r))+' $/ons'],r.fe?['Swap haftası','tahmini']:null]));
+  const ns=v.filter(r=>z1(r.fns));$('nt').innerHTML=[ns.length?`${ns.map(r=>`${PN(r)}: ${n1(r.fns)} ton standart dışı altın uluslararası standarda çevrildi; alım sayılmadı.`).join(' ')}`:'',cur.some(r=>r.fe)?'Soluk çubuklarda yurt dışı swapın haftası tahmini.':'',q.win?N30:'',full30(v)?N30+'Alım-satımdan ayrıldı.':''].filter(Boolean).join(' ')}
+function yillar(){const Y=new Map();for(const r of rowsMP()){const y=new Date(r.d).getUTCFullYear();if(!Y.has(y))Y.set(y,[]);Y.get(y).push(r)}return [...Y].sort((a,b)=>b[0]-a[0]).map(([y,v])=>({y:String(y)+(y===2021?'<small>Şubat – Aralık</small>':v[v.length-1].part?`<small>${DS(v[v.length-1].d)} itibarıyla</small>`:''),n:y,v,q:topla(v),B:v[v.length-1]}))}
+// 3 · Swap
 const TATIL=new Set(['01-01','04-23','05-01','05-19','07-15','08-30','10-29']);
-function takvim(){const s=$('t'),W=s.clientWidth,B=LAST,g=S('g16'),t0=g.length?g[g.length-1][0]:B.d,y=yurt(B),k=q=>at(S('usd'),q)??NaN;let uz=null;const lot=[];
-  for(const [q,x] of (S('f15').length&&domT(t0)>.05?acik('f15','g16',t0).reverse():[])){const l={d:q+7*DAY,t:lotT([q,x]),x,tl:x*k(q)/1000};if(l.d<=t0){uz=uz||{t:0,x:0,tl:0};uz.t+=l.t;uz.x+=l.x;uz.tl+=l.tl}else lot.push(l)}
-  const all=uz?[...lot,uz]:lot,sum=z=>all.reduce((a,l)=>a+l[z],0),st=sum('t'),m=z=>isFinite(z)?n1(z):'—';if(!all.length&&!y&&!(B.ab>.05)){s.innerHTML='';setH(s,0);$('tl').innerHTML='<tr><td colspan="3">Açık altın swapı yok.</td></tr>';return}
-  const t1=(y&&isFinite(y.hi)?y.hi:(lot.length?lot[lot.length-1].d:t0)+20*DAY)+6*DAY,X=d=>4+(d-t0)/(t1-t0)*(W-12),yy=150,bh=46;let o=`<line x1="4" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-width="1.5"/>`;
-  {const z=new Date(t0);for(let d=Date.UTC(z.getUTCFullYear(),z.getUTCMonth()+1,1);d<t1;d=addM(d,1)){o+=`<line x1="${X(d)}" x2="${X(d)}" y1="${yy}" y2="${yy+7}" stroke="var(--ink)"/>`;if(X(d)<W-30)o+=T(X(d)+4,yy+20,DM(d,{month:W<420?'short':'long'}),{s:12.5,c:'var(--mut)'})}}
-  const mx=Math.max(...lot.map(l=>l.t),1e-6),bw=Math.max(5,X(t0+DAY)-X(t0)-1.5);for(const l of lot)o+=R0(X(l.d)-bw/2,yy-l.t/mx*bh,bw,l.t/mx*bh,'var(--gi)');
-  const bl=(x,a,b,c,e)=>T(x,16,a,{s:13,c:'var(--mut)'})+T(x,38,b,{s:19,w:800})+T(x,56,c,{s:12.5,c:'var(--mut)'})+T(x,73,e,{s:12.5,c:'var(--mut)'}),usd=t=>t*(at(PS(),t0)??B.px)/OZ/1000;
-  if(all.length)o+=bl(4,'Bankalardan',unit==='t'?n1(st)+' ton':n2(sum('x')/1000)+' mr $',m(sum('tl'))+' mr TL ödenerek',unit==='t'?'değeri '+n2(usd(st))+' mr $':n1(st)+' ton');
-  if(B.ab>.05){const va=B.ab*B.px/OZ/1000,p=y&&isFinite(y.hi)?X(y.lo):0,xb=all.length?Math.max(170,Math.min(p,W-170)):4;if(p){const r=X(y.hi);o+=R0(p,yy-bh,r-p,bh,'var(--ab)')+T((p+r)/2,yy-18,`${DM(y.lo)} – ${DM(y.hi)}`+(r-p>210?' arası':''),{s:13,w:700,c:'#fff',a:'middle'})}
-    o+=bl(xb,'Yurt dışından',unit==='t'?n1(B.ab)+' ton':n2(va)+' mr $',y?n2(y.$)+' mr $ ödenerek':'',unit==='t'?'değeri '+n2(va)+' mr $':n1(B.ab)+' ton')}
-  setH(s,yy+26);s.innerHTML=o;$('tu').textContent=U();$('th').textContent=`bankalarla ${D(t0)}, yurt dışıyla ${D(B.d)} itibarıyla açık swaplar`;
-  $('tl').innerHTML=lot.map(l=>`<tr><td>${DM(l.d,{day:'numeric',month:'long',weekday:'long'})}${TATIL.has(iso(l.d).slice(5))?' (tatil, yakın iş gününe kayar)':''}</td><td>${F(DV(l.t,l.x))}</td><td>${m(l.tl)}</td></tr>`).join('')+(uz?`<tr><td>Tatil nedeniyle uzun vadeli</td><td>${F(DV(uz.t,uz.x))}</td><td>${m(uz.tl)}</td></tr>`:'')}
-// 4 · Yıl yıl, ay ay: aylık resmî tablolardan; içinde bulunulan ay son haftalık veriye kadar. Son yılın ayları açık, öteki yıllara tıklanınca ayları açılır
-const OPEN=new Set();let opened=false;
-function tablo(){const Y=new Map();for(const r of rowsMP()){const y=new Date(r.d).getUTCFullYear();if(!Y.has(y))Y.set(y,[]);Y.get(y).push(r)}const ys=[...Y.keys()].sort((a,b)=>b-a);if(!ys.length)return;if(!opened){OPEN.add(ys[0]);opened=true}
-  const td=x=>`<td class="${x==null?'fl':cls(x)}">${x==null?'—':FS(x)}</td>`,row=(v,B)=>['ftr','fdom','fab','fbank','fa'].map(k=>td(tot(v,k))).join('')+`<td>${B.win?'—':F(V(own(B),B.px))}</td><td>${F(V(B.E,B.px))}</td>`;
-  $('yh').textContent=`ay sonundan ay sonuna · ${UL()} · yeşil altın girdi, kırmızı altın çıktı · yıla tıklayınca ayları açılır`;
-  let h='<tr><th></th><th>Alım-satım</th><th>Bankalarla swap</th><th>Yurt dışı swap</th><th>Bankalara ait</th><th>Fiziki altın</th><th>Net altın stoku</th><th>TCMB ve Hazine altını</th></tr>';
-  for(const y of ys){const v=Y.get(y),o=OPEN.has(y);h+=`<tr class="y"><td><button type="button" data-y="${y}" aria-expanded="${o}"><i>${o?'−':'+'}</i>${y}${y===2021?', Şubat – Aralık':''}</button></td>${row(v,v[v.length-1])}</tr>`;
-    if(o&&full30(v)){const x=yb30(v);h+=`<tr class="mo"><td>Yurt dışı bankaların 30 tonu (Nisan–Mayıs)</td>${td(-x)}<td></td><td></td>${td(x)}<td></td><td></td><td></td></tr>`}
-    if(o)for(const r of [...v].reverse())h+=`<tr class="mo"><td>${DM(r.d,{month:'long'})}${r.part?` (${D(r.d).slice(0,5)} itibarıyla)`:''}</td>${row([r],r)}</tr>`}
-  const el=$('yt');el.innerHTML=h;for(const b of el.querySelectorAll('button'))b.onclick=()=>{const y=+b.dataset.y;OPEN.has(y)?OPEN.delete(y):OPEN.add(y);tablo();el.querySelector(`button[data-y="${y}"]`).focus()}}
-// 5 · Saklama yeri (yıl sonu): TCMB'ye ait altın; $ karşılığı TCMB'nin yıl sonu altın fiyatıyla
-function yer(){const s=$('y'),W=s.clientWidth,M=monthly(),pr=y=>unit==='t'?0:M.find(r=>r.d===Date.UTC(+y,11,31))?.px,ys=Object.keys(YER).filter(y=>pr(y)!=null),q=(y,j)=>V(YER[y][j],pr(y)),tt=y=>q(y,0)+q(y,1)+q(y,2);if(!ys.length)return;
-  const nar=W<620,mx=Math.max(...ys.map(tt)),Rr=nar?54:ys.some(y=>q(y,2)/mx*(W-292)<=34)?350:250,C=[['--bi','#fff'],['--bo','#1a1a1a'],['--kk','var(--bg)']];let o='';$('ys').textContent=`yıl sonu · ${UL()} · TCMB yılda bir açıklar · 2021 – 2023'te bankalardan swapla gelen altın da içinde`;
-  ys.forEach((y,i)=>{const yy=6+i*32;let x=42,ek='';o+=T(0,yy+17,y,{s:13,w:700});for(let j=0;j<3;j++){const w=q(y,j)/mx*(W-42-Rr);o+=R0(x,yy,w-2,24,`var(${C[j][0]})`)+(w>34?T(x+6,yy+16.5,F(q(y,j))+(w>110?` · %${n0.format(q(y,j)/tt(y)*100)}`:''),{s:12.5,w:700,c:C[j][1]}):'');if(w<=34&&!nar)ek=`TCMB kasası ${F(q(y,j))} · `;x+=w}
-    o+=TS(x+6,yy+17,[[F(tt(y)),13,800],!nar&&[ek+`Hazine'nin altını ${F(q(y,3))}`,12.5,400,'var(--mut)',12]])});setH(s,6+ys.length*32);s.innerHTML=o}
+function swap(v){const dly=freq==='d',A=v[0].prev,B=v[v.length-1],g=S('g16'),t0=g.length?g[g.length-1][0]:LAST.d,k=q=>at(S('usd'),q)??NaN,dn=rowsD().filter(r=>r.d>A.d&&r.d<=B.d).map(gross),su=f=>dn.reduce((t,r)=>t+r[f],0),o=su('o'),ai=su('ai'),ao=su('ao'),i=A.dom+o-ai+ao-B.dom;
+  let ob=0,ib=0;if(!dly)for(const r of v){if(r.fab<0)ob-=r.fab;else ib+=r.fab||0}
+  const two=!dly,rw=(l,a,b,c,s)=>`<tr class="${c||''}"><td>${l}</td>${td(T1(a))}${two?td(T1(b)):''}</tr>`;
+  $('t1').innerHTML=`<thead><tr><th>Swaptaki altın, ton</th><th>Bankalarla</th>${two?'<th>Yurt dışıyla</th>':''}</tr></thead>`+rw('Dönem başı · '+D(A.d),A.dom,A.ab,'ba')+rw('Verilen altın',o,ob,'',1)+rw('Geri gelen altın (−)',-i,-ib,'',1)+(z1(ai)||z1(ao)?rw('Bankalardan alınan altın (−)',-ai,0,'',1)+rw('Bankalara geri verilen altın',ao,0,'',1):'')+rw('Dönem sonu · '+D(B.d),B.dom,B.ab,'ba');
+  // Bugün açık olan swaplar
+  const y=yurt(LAST),lot=S('f15').length&&domT(t0)>.05?acik('f15','g16',t0).reverse().map(([q,x])=>({d:q+7*DAY,t:lotT([q,x]),x,tl:x*k(q)/1000})):[],sm=z=>lot.reduce((a,l)=>a+l[z],0),px=at(PS(),t0)??LAST.px,nx=lot.filter(l=>l.d>t0);
+  const r2=(l,a,b)=>`<tr><td>${l}</td>${td(a)}${td(b)}</tr>`;$('t2').innerHTML=`<thead><tr><th>Açık swaplar</th><th>Bankalarla<br>${D(t0)}</th><th>Yurt dışıyla<br>${D(LAST.d)}</th></tr></thead>`+r2('Verilen altın',T1(sm('t'))+' ton',LAST.ab>.05?T1(LAST.ab)+' ton':'yok')+r2('Karşılığında alınan',isFinite(sm('tl'))?n1(sm('tl'))+' mr TL':'—',y?n2(y.$)+' mr $':'—')+r2('Altının bugünkü değeri',D2(W$(sm('t'),px))+' mr $',LAST.ab>.05?D2(W$(LAST.ab,px))+' mr $':'—')+r2('Vade','1 hafta',y?'3 aya kadar':'—')+r2('Dönüş',nx.length?`${DM(nx[0].d)} – ${DM(nx[nx.length-1].d)}`:'—',y?`${DM(y.lo)} – ${isFinite(y.hi)?DM(y.hi):'?'}`:'—');
+  $('t3').innerHTML=`<thead><tr><th>Bankalardan dönüş günü</th><th>ton</th><th>ödenecek, mr TL</th></tr></thead>`+(nx.length?nx.map(l=>`<tr><td>${DM(l.d,{day:'numeric',month:'long',weekday:'long'})}${TATIL.has(iso(l.d).slice(5))?' (tatil, yakın iş günü)':''}</td>${td(T1(l.t))}${td(isFinite(l.tl)?n1(l.tl):'—')}</tr>`).join(''):'<tr><td colspan="3">Açık swap yok</td></tr>');
+  // Yurt dışı swap işlemleri: altın ve döviz ters yönde
+  const X=[];{let p=null;for(const r of rowsW()){if(r.ab!=null&&p&&p.ab!=null){const de=Math.abs(r.ue||0)-Math.abs(p.ue||0);if(Math.abs(r.ab-p.ab)>.05||Math.abs(de)>1)X.push([r,-(r.ab-p.ab),de/1000])}p=r}}
+  $('t4').innerHTML=`<thead><tr><th>Yurt dışı swap işlemleri</th><th>altın, ton</th><th>döviz, mr $</th><th>kalan altın</th><th>kalan borç, mr $</th></tr></thead>`+X.reverse().map(([r,a,d])=>`<tr><td>${D(r.s)} – ${D(r.d)}${r.fe?'<small>haftası tahmini</small>':''}</td>${td(ST(a),kc(a))}${td(SD(d),kc(d,z2))}${td(T1(r.ab))}${td(D2(Math.abs(r.ue||0)/1000))}</tr>`).join('');
+  const an=cur.some(r=>r.dom<-.05),L=dly&&!an?[]:[['--gi',an?'Swapla bankalarda':'Bankalarda'],!dly&&['--ab','Yurt dışında'],an&&['--gl','Bankalardan alınan (eksi)']].filter(Boolean);$('lg').innerHTML=L.map(([c,l])=>`<span><i style="background:var(${c})"></i>${l}</span>`).join('');
+  if(dly)chart(cur,[{t:'Swapla bankalarda duran altın · ton',h:150,k:[[r=>r.dom,'--gi','--gl']]},{t:'Günlük işlem: geri gelen (+) / verilen (−) · ton',h:100,k:[[r=>gross(r).i+r.ai,'--up'],[r=>-(gross(r).o+r.ao),'--red','--red']]},{t:'Swapla piyasadan çekilen TL · milyar TL',h:90,ln:1,k:[[r=>tlNet(r.d),'--ink']]}],r=>(gross(r),[['Bankalarda duran',T1(r.dom)+' ton','--gi'],['Verilen',ST(-r.o)+' ton'],['Geri gelen',ST(r.i)+' ton'],z1(r.ai)?['Bankalardan alınan',ST(r.ai)+' ton']:null,z1(r.ao)?['Bankalara geri verilen',ST(-r.ao)+' ton']:null,['Piyasadan çekilen TL',tlNet(r.d)==null?'—':n1(tlNet(r.d))+' mr TL']]));
+  else chart(cur,[{t:'Swaptaki altın · ton',h:210,k:[[r=>r.dom,'--gi','--gl'],[r=>r.ab||0,'--ab']],nf:T1,lb:'son'}],r=>[['Bankalarda',T1(r.dom)+' ton','--gi'],['Yurt dışında',T1(r.ab)+' ton','--ab'],['Bankalarla net',ST(r.fdom)+' ton'],['Yurt dışıyla net',ST(r.fab)+' ton'],r.ue?['Yurt dışına borç',n2(Math.abs(r.ue)/1000)+' mr $']:null]);
+  $('nt').textContent='Bankalarla swapın vadesi 1 hafta. Swap her hafta yenilendiği için verilen ve geri gelen toplamlarda aynı altın birçok kez sayılır.'}
+// 4 · Sahibi ve yeri
+function yer(){const w=rowsW(),B=LAST,from=range.from??MIN,A=(cur.length?cur[0].prev:null)||B.prev,h0=HZ(B.d),h1=HZ(A.d),R=[['TCMB ve Hazine altını',r=>r.E,'h'],['TCMB',r=>r.E==null||HZ(r.d)==null?null:r.E-HZ(r.d),'s'],['Hazine',r=>HZ(r.d),'s'],['Bankalara ait altın',r=>r.bank,'h'],['Zorunlu karşılık',r=>bp(r,'z'),'s'],['Bankaların altın mevduatı',r=>bp(r,'b'),'s'],['Yurt dışı bankaların hesabı',r=>r.yb,'s'],['Teminat',r=>bp(r,'t'),'s'],['Swapla verilen altın (−)',r=>-(r.dom+r.ab),'h'],['Bankalarda',r=>-r.dom,'s'],['Yurt dışında',r=>-r.ab,'s'],['= Altın rezervi',r=>r.a,'to'],['Rezerv dışında: standart dışı TCMB altını',r=>r.ns,'s']].filter(x=>x[0][0]!=='R'||B.ns!=null);
+  $('t1').innerHTML=`<thead><tr><th>Altının sahibi, ton</th><th>${D(A.d)}</th><th>${D(B.d)}</th><th>değişim</th><th>milyar $</th></tr></thead>`+R.map(([l,f,c])=>{const a=f(A),b=f(B),d=a==null||b==null?null:b-a;return `<tr class="${c}"><td>${l}</td>${td(T1(a))}${td(T1(b))}${td(ST(d),kc(d))}${td(D2(b==null?null:W$(b,PR(B))))}</tr>`}).join('');
+  // Saklandığı yer: TCMB finansal tabloları, yıl sonu [Borsa İstanbul, İngiltere Merkez Bankası, TCMB kasası]
+  const ys=Object.keys(YER2).sort((a,b)=>b-a),y=ys[0],O=[['TCMB',0],['Hazine',1],['Bankalar, zorunlu karşılık',2],['Bankalar, mevduat ve teminat',3]],sm=(q,j)=>q.reduce((t,r)=>t+r[j],0),c=x=>x?T1(x):'—',Q=YER2[y];
+  $('t2').innerHTML=`<thead><tr><th>Saklandığı yer, ton<br>31.12.${y}</th><th>Borsa İstanbul</th><th>İngiltere MB</th><th>TCMB kasası</th><th>Toplam</th></tr></thead>`+O.map(([l,i])=>`<tr><td>${l}</td>${Q[i].map(x=>td(c(x))).join('')}${td(T1(Q[i][0]+Q[i][1]+Q[i][2]))}</tr>`).join('')+`<tr class="to"><td>Altın rezervi</td>${[0,1,2].map(j=>td(T1(sm(Q,j)))).join('')}${td(T1(sm(Q,0)+sm(Q,1)+sm(Q,2)))}</tr>`;
+  const s=$('s'),W=s.clientWidth,C=[['--bi','#fff'],['--bo','#1a1a1a'],['--kk','var(--bg)']],mx=Math.max(...ys.map(k=>sm(YER2[k],0)+sm(YER2[k],1)+sm(YER2[k],2)));let o=TX(0,14,'Altın rezervinin saklandığı yer, yıl sonları · ton',{s:14.5,w:700});
+  ys.forEach((k,i)=>{const yy=30+i*36;let x=44;o+=TX(0,yy+18,k,{s:13,w:700});const tt=[0,1,2].map(j=>sm(YER2[k],j)),t=tt[0]+tt[1]+tt[2];tt.forEach((q,j)=>{const w=q/mx*(W-44-56);o+=RC(x,yy,w-2,27,`var(${C[j][0]})`)+(w>36?TX(x+7,yy+18,T1(q)+(w>110?` · %${n0(q/t*100)}`:''),{s:12.5,w:700,c:C[j][1]}):'');x+=w});o+=TX(x+5,yy+18,T1(t),{s:13,w:800})});s.style.height=36+ys.length*36+'px';s.innerHTML=o;
+  $('lg').innerHTML=[['--bi','Borsa İstanbul'],['--bo','İngiltere Merkez Bankası'],['--kk','TCMB kasası']].map(([c,l])=>`<span><i style="background:var(${c})"></i>${l}</span>`).join('');
+  const mk=d=>{const x=MK(d),p=tpx(d);return x==null||!p?null:x/p*OZ},a=mk(B.d);$('nt').innerHTML=(a?`Bankalardaki altın hesapları <b>${T1(a)} ton</b>. Yurt içi bankaların TCMB’deki altınının toplam banka altınına oranı <b>%${n1(B.bk/a*100)}</b>. `:'')+`Saklama yeri yılda bir açıklanıyor.`}
+// 5 · Bütün veriler: dönem dönem döküm ve resmî kalemler
+function veri(){const v=cur;if(freq==='d'){const R=[...v].reverse();$('dk').innerHTML=`<thead><tr><th>Gün</th><th>Verilen</th><th>Geri gelen</th><th>Net, ton</th><th>Swapla bankalarda, ton</th><th>Swap stoku, mr $</th><th>Çekilen TL, mr TL</th><th>Altın, $/ons</th></tr></thead>`+R.map(r=>{gross(r);const o=-(r.o+r.ao),i=r.i+r.ai,t=tlNet(r.d);return `<tr><td>${D(r.d)}</td>${td(ST(o),kc(o))}${td(ST(i),kc(i))}${td(ST(r.fdom),kc(r.fdom))}${td(T1(r.dom))}${td(D2(r.u/1000))}${td(t==null?'—':n1(t))}${td(n0(r.px))}</tr>`}).join('')}
+  else{const G=freq==='y'?yillar().map(z=>({l:z.y,q:z.q,B:z.B})):[...v].reverse().map(r=>({l:(freq==='w'?DS(r.s)+' – '+D(r.d):PN(r))+(r.fe?' *':''),q:topla([r]),B:r})),ns=G.some(g=>z1(g.q.t.fns)),K=[['Alım-satım','ftr'],['Yurt dışı swap','fab'],['Bankalarla swap','fdom'],['Bankaların altını','fbank'],ns&&['Standarda çevrilen','fns']].filter(Boolean);
+    const mxs=k=>{const a=G.map(g=>Math.abs(k(g)||0)).sort((x,y)=>x-y);return a[Math.floor((a.length-1)*.92)]||a[a.length-1]||1},ht=(x,m)=>x==null||!x?'':` style="background:color-mix(in srgb,var(${x>0?'--up':'--red'}) ${Math.round(Math.min(1,Math.abs(x)/m)*30)}%,transparent)"`,C=[...K.map(([,k])=>[g=>g.q.t[k],ST]),[g=>g.q.fa,ST],[g=>g.q.my,SD],[g=>g.q.fy,SD],[g=>g.q.my+g.q.fy,SD]],M=C.map(c=>mxs(c[0]));
+    $('dk').innerHTML=`<thead><tr class="g"><th></th><th colspan="${K.length+1}">Altın rezervindeki değişim, ton</th><th colspan="3">Değişim, milyar $</th><th colspan="5">Dönem sonu</th></tr><tr><th>${{w:'Hafta',m:'Ay',y:'Yıl'}[freq]}</th>${K.map(k=>`<th>${k[0]}</th>`).join('')}<th>Toplam</th><th>Miktar etkisi</th><th>Fiyat etkisi</th><th>Toplam</th><th>Altın rezervi, ton</th><th>milyar $</th><th>Net altın stoku, ton</th><th>Swapta, ton</th><th>Altın, $/ons</th></tr></thead>`+G.map(g=>`<tr><td>${g.l}</td>${C.map(([f,F],i)=>`${/^[+−]/.test(F(f(g)))?`<td${ht(f(g),M[i])}>${F(f(g))}</td>`:'<td class="fl">–</td>'}`).join('')}${td(T1(g.B.a))}${td(D2(g.q.vb))}${td(g.B.win?'—':T1(net(g.B)))}${td(T1(g.B.ab==null?null:g.B.dom+g.B.ab))}${td(n0(PR(g.B)))}</tr>`).join('')}
+  resmi()}
+function resmi(){const w=rowsW(),B=LAST,b=B.d,a=B.prev.d,g=k=>d=>{const x=at(S(k),d);return x==null?null:x/1e6},m=k=>d=>at(S(k),d),u=k=>d=>{const x=UR.w.get(d);return x&&x[k]!=null?x[k]:null},t=T1,n=x=>x==null?'—':n0(x),R=[['TCMB haftalık vaziyeti',null,'ton'],['Altın, uluslararası standartta (A11)',g('wa'),t],['Altın, uluslararası standartta olmayan (A161)',g('ns'),t],['Hazine altını (P3112)',g('hz'),t],['Bankaların zorunlu karşılık altını (P3232)',g('wz'),t],['Bankaların altın mevduatı (P3213)',g('wb'),t],['Bankaların teminat altını (P32122)',g('wt'),t],['Yurt dışı bankaların altını (P4.2)',g('yb'),t],['Uluslararası rezervler tablosu',null,'milyon $'],['Altın (I.A.4)',m('c1'),n],['Döviz, SDR ve IMF pozisyonu',m('c2'),n],['Toplam resmî rezerv',d=>{const x=at(S('c1'),d),y=at(S('c2'),d);return x==null||y==null?null:x+y},n],['Swap vadesinde geri alınacak altın (II.3)',u('f'),n],['Swap vadesinde geri ödenecek döviz (II.3)',u('e'),n],['Altın karşılığı TL swapları',null,'milyon $'],['Açık swap stoku',m('g16'),n],['Altın fiyatı',null,'$/ons'],['TCMB’nin değerleme fiyatı',tpx,n],['Londra sabah fiyatı (LBMA)',d=>at(PS(),d),n],['Bankacılık sektörü',null,'milyon $'],['Bankalardaki altın hesapları',MK,n]];
+  $('rk').innerHTML=`<thead><tr><th>Resmî kalemler</th><th>${D(a)}</th><th>${D(b)}</th><th>değişim</th></tr></thead>`+R.map(([l,f,z])=>{if(!f)return `<tr class="gr"><td colspan="4">${l} · ${z}</td></tr>`;const x=f(a),y=f(b),d=x==null||y==null?null:y-x,k=z===t?z1:q=>Math.abs(q)<.5?0:q;return `<tr><td>${l}</td>${td(z(x))}${td(z(y))}${td(d==null?'—':(k(d)>0?'+':'')+z(k(d)),kc(d,k))}</tr>`}).join('');$('nt').textContent=freq!=='d'&&freq!=='y'&&cur.some(r=>r.fe)?'* yurt dışı swapın haftası tahmini.':''}
 // ── Denetimler
-// Başlangıç: hazır düğmeye göre son N gün dahil (pano standardı)
-function start(y,end){const d=new Date(end),bk=k=>{const t=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-k);d.setUTCDate(Math.min(t,new Date(me(d.getTime())).getUTCDate()))};if(y==='all')return MINS.d;if(y==='d')return end;if(y==='ytd')return Date.UTC(d.getUTCFullYear(),0,1);if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')bk(1);else if(y==='q')bk(3);else if(y==='h')bk(6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCDate(d.getUTCDate()+1);return d.getTime()}
+function start(y,end){const d=new Date(end),bk=k=>{const t=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-k);d.setUTCDate(Math.min(t,new Date(me(d.getTime())).getUTCDate()))};if(y==='all')return MINS.d;if(y==='ytd')return Date.UTC(d.getUTCFullYear(),0,1);if(y==='w')d.setUTCDate(d.getUTCDate()-7);else if(y==='w2')d.setUTCDate(d.getUTCDate()-14);else if(y==='m')bk(1);else if(y==='q')bk(3);else if(y==='h')bk(6);else d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCDate(d.getUTCDate()+1);return d.getTime()}
 const mark=y=>{for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y))};
 function setPreset(y){CACHE={};preset=y;mark(y);const all=rows(),end=all.length?all[all.length-1].d:today.getTime(),f=Math.max(y==='all'?MIN:start(y,end),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);ensure(f);render()}
 // Tarih aralığı Swap sayfaları arasında korunur (localStorage)
@@ -378,16 +327,17 @@ for(const b of document.querySelectorAll('#presets button'))b.addEventListener('
 let lastIn='',tmr=null;
 function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t)||f<Date.UTC(2000,0,1)||t<Date.UTC(2000,0,1))return;const key=f+'|'+t;if(key===lastIn)return;lastIn=key;ucSave({f:Math.min(f,t),t:Math.max(f,t)});preset=null;mark('');sel=null;range={from:Math.max(MIN,Math.min(f,t)),to:Math.max(f,t)};ensure(range.from);render()}
 for(const id of ['from','to']){$(id).addEventListener('change',onInput);$(id).addEventListener('blur',()=>{if(range.from!=null&&(iso(range.from)!==$('from').value||iso(range.to)!==$('to').value))onInput()});$(id).addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(onInput,300)})}
-const press=(id,x)=>{for(const b of document.querySelectorAll('#'+id+' button'))b.setAttribute('aria-pressed',String(b.dataset.v===x))};
-function group(id,fn){for(const b of document.querySelectorAll('#'+id+' button'))b.addEventListener('click',()=>{press(id,b.dataset.v);fn(b.dataset.v)})}
-group('unit',v=>{unit=v;render()});group('freq',v=>{sel=null;setTab(v)});group('dr',v=>{dp=v;dsel=null;gunluk();gSave()});
-// Birim, sıklık ve günlük bölümün aralığı hatırlanır
-const GK='evds.altin.gorunum3';function gSave(){try{localStorage.setItem(GK,JSON.stringify({f:freq,u:unit,d:dp}))}catch(e){}}
-{let g=null;try{g=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}if(g){if(['w','m'].includes(g.f))tab=freq=g.f;if(['t','u'].includes(g.u))unit=g.u;if(document.querySelector(`#dr button[data-v="${g.d}"]`))dp=g.d}press('freq',freq);press('unit',unit);press('dr',dp)}
-// setTab: Haftalık / Aylık değişimi ve ilk açılış — veri yükleyiciler setTab(tab) çağırır
-function setTab(t){freq=tab=t;MIN=MINS[t];const HID=t==='m'?['w','w2','m']:[];for(const b of document.querySelectorAll('#presets button'))b.style.display=HID.includes(b.dataset.y)?'none':'';if(HID.includes(preset))preset='ytd';$('from').min=iso(MIN);$('to').min=iso(MIN);lastIn='';
-  const ok=y=>!!document.querySelector(`#presets button[data-y="${y}"]`)&&!HID.includes(y);if(uc&&uc.p&&ok(uc.p))setPreset(uc.p);else if(uc&&uc.f!=null)applyRange(uc.f,uc.t);else setPreset(preset||'ytd')}
-{let w=0;new ResizeObserver(()=>{const x=$('page').clientWidth;if(x&&x!==w){w=x;draw()}}).observe($('page'))}
+// Son bölüm ve sıklık hatırlanır
+const GK='evds.altin.gorunum4';function gSave(){try{localStorage.setItem(GK,JSON.stringify({v:view,f:freq}))}catch(e){}}
+{let g=null;try{g=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}if(g){if(VF[g.v])view=g.v;if((VF[view].length?VF[view]:['w','m']).includes(g.f))tab=freq=g.f}}
+function setView(x){view=x;(x==='y'?$('c2'):$('c1')).append($('t2'));for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',String(b.dataset.v===x));const F=VF[x];$('page').dataset.v=x;$('freq').innerHTML=F.map(f=>`<button type="button" data-v="${f}" aria-pressed="false">${FN[f]}</button>`).join('');for(const b of $('freq').children)b.onclick=()=>setTab(b.dataset.v);for(const e of document.querySelectorAll('[data-in]'))e.hidden=!e.dataset.in.includes(x);setTab((F.length?F:['w','m']).includes(freq)?freq:'w')}
+for(const b of document.querySelectorAll('#tabs button'))b.addEventListener('click',()=>{sel=null;setView(b.dataset.v)});
+// setTab: sıklık değişimi ve ilk açılış — veri yükleyiciler setTab(tab) çağırır
+function setTab(t){freq=tab=t;sel=null;MIN=MINS[t==='y'?'m':t];for(const b of $('freq').children)b.setAttribute('aria-pressed',String(b.dataset.v===t));$('from').min=$('to').min=iso(MIN);const HID=t==='m'||t==='y'?['w','w2','m']:[];for(const b of document.querySelectorAll('#presets button'))b.hidden=HID.includes(b.dataset.y);$('dt').hidden=t==='y';
+  if(uc&&uc.f!=null)return applyRange(uc.f,uc.t);let p=uc&&uc.p&&document.querySelector(`#presets button[data-y="${uc.p}"]`)?uc.p:'ytd';if(HID.includes(p))p='q';setPreset(p)}
+new ResizeObserver(()=>{if(cur.length)draw()}).observe($('page'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur.length)draw()});
+setView(view);
 /*LOADER-START*/
 function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
 function ensure(){}

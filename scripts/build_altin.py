@@ -8,7 +8,7 @@ import os, re
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 html = open(os.path.join(ROOT, "swap-altin", "index.html"), encoding="utf-8").read()
 blok = re.search(r"/\*ALTIN-START.*?\*/\n(.*?)/\*ALTIN-END\*/", html, re.S).group(1)
-full30 = re.search(r"const full30=(v=>.*?r\.yu\)),", html).group(1)
+full30 = re.search(r"const full30=(v=>.*?r\.yu\))[,;]", html).group(1)
 open(os.path.join(ROOT, "assets", "altin.js"), "w", encoding="utf-8").write(
     "// OTOMATİK ÜRETİLİR (scripts/build_altin.py) — elle değiştirmeyin; kaynak: swap-altin/index.html\n"
     "// altinEngine({data, UR}): data = seri adı -> Map(ms, değer); dönüş: rowsW() haftalık satırlar (ton), full30(v)\n"

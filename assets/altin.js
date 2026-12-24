@@ -7,7 +7,7 @@ const S=k=>CACHE['s_'+k]||(CACHE['s_'+k]=[...data[k].entries()].sort((a,b)=>a[0]
 const at=(arr,d)=>{let lo=0,hi=arr.length-1,v=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m][0]<=d){v=arr[m][1];lo=m+1}else hi=m-1}return v};
 // TCMB'ye ait altın E = fiziki altın (A11) − bankalara ait altın (ZK + altın mevduatı + teminat + yurt dışı bankaların altın hesabı) + swapla verilen altın (bankalar + yurt dışı) − swapla bankalardan gelen altın (g6 + g14 + g18; Temmuz 2024'te bitti)
 //   Akımlar (ton; + TCMB'ye altın girdi, − çıktı):  alım/satım = ΔE ; bankalarla swap = −Δdom ; yurt dışı swap = −Δab ; bankalara ait = Δbank
-//   Denklik: ΔA11 = alım/satım + bankalarla swap + yurt dışı swap + bankalara ait altın değişimi
+//   Denklik: ΔA11 = alım/satım + bankalarla swap + yurt dışı swap + bankalara ait altın değişimi + standart dışı altından çevrilen (−ΔA161)
 //   23.12.2026: g18 (döviz karşılığı altın swapı, net alım) da düşülüyor; önceden atlanıyordu ve Ağustos 2024 öncesinde E'yi 15–38 ton yüksek gösteriyordu.
 //   Sınama: E + swapla gelen = TCMB finansal tablosu (TCMB + Hazine), 2023 sonu 510,2 + 64,0 = 524,1 + 50,1. 30 t taşınmadan önce çeyrek sonlarında Dünya Altın Konseyi'nin Türkiye rakamlarıyla fark ≤ 1,3 ton (2021 Ç4 – 2024 Ç4), çoğunda 0,0.
 const gsum=(k,d)=>k.reduce((t,x)=>t+(at(S(x),d)||0),0),ALIM=['g6','g14','g18'];
@@ -16,12 +16,15 @@ const HZ=d=>{const x=at(S('hz'),d)??at(S('hz0'),d);return x==null?null:x/1e6};
 // Yurt dışı bankaların altın hesabı (P4.2, ton; TCMB ya da Hazine malı değil, 23.12.2026'da kullanıcı onayıyla "Bankalara ait"e taşındı). Nisan–Mayıs 2023'te geldi, haftası yayımlanmadı:
 //   Mart 2023'te kısa vadeli dış borç (TP.KVDB01, altınsız) P4 satırıyla birlikte arttı → altın yok; Haziran 2023'te TP.KVDB01 − TP.KALVADBG.K12 = 1.856 mn $ = 30 t × fiyat ve ödemeler dengesinde (ODEAYRSUNUM6.Q144) haziranda giriş yok → 31 Mayıs'ta oradaydı.
 const YB0=Date.UTC(2023,2,31),YB1=Date.UTC(2023,4,31),YB=d=>{const y=S('yb'),a=S('yba');if(!y.length&&!a.length)return null;if(d<=YB0)return 0;if(d<YB1)return null;const v=at(y,d)??at(a,d)??(y[0]||a[0])[1];return v/1e6};
+// Uluslararası standartta olmayan TCMB altını (A161, ton). Standarda çevrilince A11 artar; alım-satım sayılmaz (18.12.2026 haftası: 2,832 → 0,319 t, A11'e +2,514 t). 2013'ten beri ikinci hareket (ilki 13.12.2019).
+const NSD=(d,mon)=>{const x=mon&&data.nsa&&at(S('nsa'),d)||data.ns&&at(S('ns'),d);return x==null||x===undefined?null:x/1e6};
 // Ortak alanlar: bk = yurt içi bankalara ait altın; win = 30 tonun gelip gelmediği bilinmeyen tarih (30 t ayrılmaz, E boş kalır)
-function own0(r){const y=YB(r.d);r.win=r.d>YB0&&r.d<YB1;r.yb=y||0;r.bank=r.bk+r.yb;r.E0=r.ab==null?null:r.a-r.bk+r.dom+r.ab;r.E=r.E0==null||r.win?null:r.E0-r.yb;return r}
+function own0(r){const y=YB(r.d);r.win=r.d>YB0&&r.d<YB1;r.yb=y||0;r.bank=r.bk+r.yb;r.E0=r.ab==null?null:r.a-r.bk+r.dom+r.ab;r.E=r.E0==null||r.win?null:r.E0-r.yb;r.ns=NSD(r.d,r.mon);return r}
 // TCMB'nin altın fiyatı ($/ons): altın rezervinin değeri ÷ ons (haftalık)
 const tpx=d=>{const c=data.c1.get(d),a=data.wa.get(d);return c&&a?c/(a/1e6/OZ):null},LB0=Date.UTC(2025,0,1);
-// TCMB'ye ait altının saklandığı yer, yıl sonu, ton: TCMB finansal tabloları (Faaliyet Raporu 2022 ve 2024 Tablo 3.4.2.1.1, 31.12.2025 finansal tabloları dipnot II.1). Yılda bir elle eklenir: [Borsa İstanbul, İngiltere Merkez Bankası, TCMB kasası, Hazine altını (tamamı Borsa İstanbul)]
-const YER={2021:[348.73941,78.123482,34.015936,44.326615],2022:[368.428904,160.540787,34.015936,50.110333],2023:[381.966224,108.08406,34.015936,50.110333],2024:[363.099755,111.769886,34.015936,61.077506],2025:[382.926774,119.20098,34.015944,45.28046]};
+// Altın rezervinin sahibi ve saklandığı yer, yıl sonu, ton: TCMB finansal tabloları, Tablo 3.4.2.1.1 (Faaliyet Raporu 2022, 2024, 2025). Yılda bir elle eklenir.
+// [TCMB, Hazine, bankaların zorunlu karşılığı, bankaların mevduatı ve teminatı] × [Borsa İstanbul, İngiltere Merkez Bankası, TCMB kasası]; toplam = A11
+const YER2={2021:[[348.739410,78.123482,34.015936],[44.326615,0,0],[102.035961,38.950131,0],[11.535107,0,0]],2022:[[368.428904,160.540787,34.015936],[50.110333,0,0],[103.450212,54.016306,0],[16.251501,0,0]],2023:[[381.966224,108.084060,34.015936],[50.110333,0,0],[66.319900,42.531602,0],[43.347921,0,0]],2024:[[363.099755,111.769886,34.015936],[61.077506,0,0],[61.140166,61.902183,0],[73.711999,0,0]],2025:[[382.926774,119.200980,34.015944],[45.280460,0,0],[65.504558,85.499869,0],[78.990655,0,0]]};
 // Bankalardaki müşteri altını (kıymetli maden depo hesapları: gerçek kişi + tüzel kişi + yurt dışı yerleşik), mn $; Haziran 2024'ten
 const MK=d=>{const x=['mk1','mk2','mk3'].map(k=>at(S(k),d));return x.includes(null)?null:x[0]+x[1]+x[2]};
 // Aylık (ay sonu): aylık vaziyet + Uluslararası Rezervler tablosu (K44 = swapla verilen altının piyasa değeri, K40 = geri ödenecek döviz, K10 = altın rezervinin değeri → TCMB'nin altın fiyatı)
@@ -33,7 +36,7 @@ function monthly(){if(CACHE.m)return CACHE.m;const ps=PS(),out=[];let p=null;
     const q=d<LB0?S('wa').filter(x=>x[0]>=k&&x[0]<=d).map(x=>[x[0],tpx(x[0])]).filter(x=>x[1]):ps.filter(x=>x[0]>=k&&x[0]<=d),r=own0({d,s:k,px,fpx:q.length?q.reduce((t,x)=>t+x[1],0)/q.length:px,a,bk,dom,ab,k40:al>0?0:k40,mon:true});
     flow(r,p);out.push(r);p=r}
   return CACHE.m=out}
-function flow(r,p){r.prev=p;if(!p)return;r.fa=r.a-p.a;r.yu=r.win||!!p.win;const y=r.yu?0:r.yb-p.yb;r.fbank=r.bk-p.bk+y;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.ftr=r.E0!=null&&p.E0!=null?r.E0-p.E0-y:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom:null}
+function flow(r,p){r.prev=p;if(!p)return;r.fa=r.a-p.a;r.yu=r.win||!!p.win;const y=r.yu?0:r.yb-p.yb;r.fbank=r.bk-p.bk+y;r.fdom=-(r.dom-p.dom);r.fab=r.ab!=null&&p.ab!=null?-(r.ab-p.ab):null;r.fns=r.ns!=null&&p.ns!=null?p.ns-r.ns:0;r.ftr=r.E0!=null&&p.E0!=null?r.E0-p.E0-y-r.fns:null;r.funk=r.ftr==null?r.fa-r.fbank-r.fdom-r.fns:null}
 const rowsM=()=>monthly().slice(1);
 function rowsW(){if(CACHE.w)return CACHE.w;const ps=PS(),ga=(k,d)=>at(S(k),d)||0,MM=new Map(monthly().map(r=>[r.d,r]));
   // günlük swap akımının birikimli tonu (o günün $ değişimi ÷ o günün fiyatı): iki ay sonu tablosu arasında köprü için

@@ -176,7 +176,7 @@ function sign(v){return (v>0?'+':v<0?'−':'')}
 //   döviz = tahmini alım-satım (onaylı formül) + TL karşılığı döviz swapları + altın swapı karşılığı döviz + kalan
 const TOZ=31.1034768,DMIN=Date.UTC(2021,0,4),QMIN=Date.UTC(2013,0,18);
 const DS={A02:'TP.AB.A02',A10:'TP.AB.A10',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',g6:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',g16:'TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR',g18:'TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR',
-  wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',yb:'TP.BL142',ma:'TP.BL0021.A',mz:'TP.BL0891.A',mb:'TP.BL137.A',mt:'TP.BL128.A',yba:'TP.BL142.A',k10:'TP.REZVARPD.K10',k40:'TP.DOVVARNC.K40',k44:'TP.DOVVARNC.K44'};
+  wa:'TP.BL0021',wz:'TP.BL0891',wb:'TP.BL137',wt:'TP.BL128',yb:'TP.BL142',ma:'TP.BL0021.A',mz:'TP.BL0891.A',mb:'TP.BL137.A',mt:'TP.BL128.A',yba:'TP.BL142.A',k10:'TP.REZVARPD.K10',k40:'TP.DOVVARNC.K40',k44:'TP.DOVVARNC.K44',ns:'TP.BL0451',nsa:'TP.BL0451.A'};
 const det={};for(const k of [...Object.keys(DS),'hz','hz0','mk1','mk2','mk3'])det[k]=new Map();let detVer=0,detCache={};
 const UR={w:new Map(),m:new Map()};function loadUR(j){if(!j)return;for(const [d,o] of Object.entries(j.w||{}))UR.w.set(Date.parse(d+'T00:00:00Z'),o);for(const [d,o] of Object.entries(j.m||{}))UR.m.set(Date.parse(d+'T00:00:00Z'),o)}
 function dArr(k){if(detCache.v!==detVer)detCache={v:detVer};return detCache[k]||(detCache[k]=[...det[k].entries()].sort((a,b)=>a[0]-b[0]))}
@@ -201,10 +201,10 @@ function weekRows(all,from,to){const out=[],G=goldWeeks();
     if(a&&b){const oa=a/1e6/TOZ,ob=b/1e6/TOZ,pa=A.g/oa,pb=B.g/ob;r.pa=pa;r.pb=pb;r.pe=oa*(pb-pa);r.gq=(ob-oa)*pb;r.ton=(b-a)/1e6}else r.un=B.g-A.g;
     const q=G.get(B.d);
     if(q&&q.prev&&q.prev.d===A.d&&r.pb){const k=r.pb/TOZ,kb=q.fab==null,o0=owed(q.prev),o1=owed(q),sA=dAt('swA',A.d,6),sB=dAt('swA',B.d,6),S=d=>(dAt('swA',d,6)-dAt('g6',d,6)-dAt('g14',d,6)-dAt('g18',d,6))-(dAt('swS',d,6)-dAt('g16',d,6)),fa=tahWeek(A.d,B.d);
-      const x={k,q,ftr:q.ftr??q.funk,fdom:q.fdom,fab:q.fab??0,fbank:q.fbank,kb,fa,tl:sA!=null&&sB!=null?S(B.d)-S(A.d):null,yd:o0!=null&&o1!=null?(o1-o0)-(dAt('g18',B.d,6)-dAt('g18',A.d,6)):null};
+      const x={k,q,ftr:q.ftr??q.funk,fdom:q.fdom,fab:q.fab??0,fbank:q.fbank,fns:q.fns,kb,fa,tl:sA!=null&&sB!=null?S(B.d)-S(A.d):null,yd:o0!=null&&o1!=null?(o1-o0)-(dAt('g18',B.d,6)-dAt('g18',A.d,6)):null};
       x.ot=r.df-(x.fa||0)-(x.tl||0)-(x.yd||0);r.x=x}
     r.q=r.gq+r.df;out.push(r)}return out}
-const SG=v=>sign(v)+mr(Math.abs(v)),t1f=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),n0f=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0});
+const SG=v=>Math.abs(v)<5?mr(0):sign(v)+mr(Math.abs(v)),t1f=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),n0f=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0});
 const T1=v=>Math.abs(v)<.05?'0,0':sign(v)+t1f.format(Math.abs(v)),cl=v=>Math.abs(v)<5?'fl':v>0?'up':'dn',SM=(v,f)=>v.reduce((s,r)=>s+(f(r)||0),0);
 function render(){
   const all=series();if(all.length<2)return;
@@ -288,6 +288,8 @@ function goldRows(v,x,gq){const s=k=>SM(x,r=>r.x[k]*r.x.k),t=k=>SM(x,r=>r.x[k]);
   // Yurt dışı bankaların 30 ton altını Nisan–Mayıs 2023'te geldi, haftası yayımlanmadı: dönem ikisini de içeriyorsa alım-satımdan çıkarılıp bankalara yazılır (Altın sayfasıyla aynı)
   const qs=x.map(r=>r.x.q),f30=gC.E&&gC.E.full30(qs),l=f30?x.filter(r=>r.x.q.yu).pop():null,y=l?l.x.q.yb-qs[0].prev.yb:0,ym=l?y*l.x.k:0;
   const L=[[x.some(r=>r.x.kb)?'Alım (+) / satış (−) ve yurt dışı swap':'Alım (+) / satış (−)',s('ftr')-ym,t('ftr')-y],['Bankalarla swap',s('fdom'),t('fdom')],['Yurt dışı swap',s('fab'),t('fab')],['Bankalara ait altın',s('fbank')+ym,t('fbank')+y]];
+  // 25.12.2026: standart dışı TCMB altını (A161) uluslararası standarda çevrilince A11 artar, alım değildir
+  if(Math.abs(t('fns'))>=.05)L.push(['Standart dışı altından çevrilen',s('fns'),t('fns')]);
   const rest=gq-L.reduce((a,b)=>a+b[1],0);if(Math.abs(rest)>5)L.push(['Ayrıntısı olmayan haftalar (2021 öncesi)',rest]);return drows(L)}
 function fxRows(v,x,fx){const s=k=>SM(x,r=>r.x[k]),L=[['Alım (+) / satış (−) · tahmini',s('fa')],['TL karşılığı döviz swapları',s('tl')],['Altın swapı karşılığı döviz',s('yd')],['Döviz mevduatı, parite ve diğer',s('ot')]];
   const rest=fx-L.reduce((a,b)=>a+b[1],0);if(Math.abs(rest)>5)L.push(['Ayrıntısı olmayan haftalar (2021 öncesi)',rest]);return drows(L)}
