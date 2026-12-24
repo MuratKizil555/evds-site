@@ -335,7 +335,7 @@ window.wkSnap = function (from, to) {
     if(py<g.y||py>g.y+g.h){c.setAttribute('visibility','hidden');return}c.setAttribute('visibility','visible');
     const l=c.querySelector('.cky'),b=c.querySelector('.ckb'),t=c.querySelector('.ckt');l.setAttribute('x1',g.x);l.setAttribute('x2',g.x+g.w);l.setAttribute('y1',py);l.setAttribute('y2',py);l.setAttribute('stroke',css('--mut'));
     const s=scale(svg,g);if(!s||g.x<20){b.setAttribute('visibility','hidden');t.textContent='';return}
-    /* açıkça 'visible' yazılmaz: grubun 'hidden'ını ezer, kutu imleç çıkınca ekranda kalır */b.removeAttribute('visibility');b.setAttribute('width',g.x-2);b.setAttribute('y',py-8);b.setAttribute('fill',css('--ink'));
+    /* açıkça 'visible' yazılmaz: grubun 'hidden'ını ezer, kutu imleç çıkınca ekranda kalır */b.removeAttribute('visibility');const bw=Math.min(g.x-2,58);b.setAttribute('x',g.x-2-bw);b.setAttribute('width',bw);b.setAttribute('y',py-8);b.setAttribute('fill',css('--ink'));
     t.setAttribute('x',g.x-6);t.setAttribute('y',py+4);t.setAttribute('fill',css('--bg'));t.textContent=s.f(py).toLocaleString('tr-TR',{minimumFractionDigits:s.dec,maximumFractionDigits:s.dec})+(s.pct?'%':'')}
   function hide(svg){const c=svg&&svg.querySelector('g.ckx');if(c)c.setAttribute('visibility','hidden')}
   // Tarih kutuları: date (YYYY-MM-DD) ya da month (YYYY-MM)
