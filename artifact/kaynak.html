@@ -104,7 +104,12 @@ th{font-weight:500;color:var(--mut);font-size:13px}
 .note2{font-size:13px;color:var(--mut);margin:6px 0 0}
 .rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
 @media(max-width:760px){.rbox{margin-left:0;text-align:left}}
-.tiles .big{font-size:clamp(28px,3.6vw,40px)}.chg{font-size:14px;margin-top:6px;color:var(--mut)}.chg b{font-weight:700}
+.mode[hidden]{display:none}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px}
+button.tile{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+button.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 4px 0 var(--ink)}
+.tile span{display:block}.tn{font-size:16px;font-weight:700}.ts{font-size:13px;color:var(--mut)}.tile .big{font-size:clamp(28px,3.6vw,40px);margin:8px 0 6px}.tl{font-size:14px;color:var(--mut)}.tl b{font-weight:700}
+@media(max-width:520px){button.tile{padding:12px}.tl{font-size:13px}}
 .vtabs{display:inline-flex;gap:2px;margin:14px 0 4px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
 .vtabs a{font:500 15px Archivo,sans-serif;padding:9px 16px;border-radius:6px;color:var(--mut);text-decoration:none;min-height:40px;display:flex;align-items:center}
 .vtabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -118,17 +123,14 @@ th{font-weight:500;color:var(--mut);font-size:13px}
   <h1>Net rezerv değişimi ve kaynakları</h1>
     <nav class="vtabs" aria-label="Rezerv görünümleri"><a href="https://claude.ai/artifact/A7nL8d26HsA2VptJCKMDS5">Brüt rezerv</a><a href="https://claude.ai/artifact/HtQNrqBE3Bre4y2wbVEa5h" aria-current="page">Net rezerv</a></nav>
     <div style="display:flex;flex-wrap:wrap;gap:0 24px">
-  <div class="mode" id="tan" role="group" aria-label="Hesap"><button data-t="t" aria-pressed="true">Net rezerv · TCMB tanımı</button><button data-t="p" aria-pressed="false">Net döviz pozisyonu</button></div>
   <div class="mode" id="vw" role="group" aria-label="Görünüm"><button data-v="c" aria-pressed="true">Değişim</button><button data-v="s" aria-pressed="false">Düzey</button></div>
-  <div class="mode" id="freq" role="group" aria-label="Sıklık"><button data-f="d" aria-pressed="false">Günlük</button><button data-f="w" aria-pressed="true">Haftalık</button></div>
+  <div class="mode" id="freq" role="group" aria-label="Sıklık" hidden><button data-f="d" aria-pressed="true">Günlük</button><button data-f="w" aria-pressed="false">Haftalık</button></div>
   <div class="mode" id="swp" role="group" aria-label="Swap"><button data-s="0" aria-pressed="true">Swap dahil</button><button data-s="1" aria-pressed="false">Swap hariç</button></div>
   </div>
-  <div class="tiles">
-    <div class="tile"><b id="t1b">Net rezerv · haftalık resmî</b><div class="big" id="k1">—</div><div class="chg" id="c1"></div><div class="date" id="d1"></div></div>
-    <div class="tile" id="tl2"><b id="t2b">Net rezerv · günlük tahmin</b><div class="big" id="k2">—</div><div class="chg" id="c2"></div><div class="date" id="d2"></div></div>
-    <div class="tile"><b id="t3b">Net döviz pozisyonu · günlük</b><div class="big" id="k3">—</div><div class="chg" id="c3"></div><div class="date" id="d3"></div></div>
+  <div class="tiles" id="tan" role="group" aria-label="Grafikte gösterilecek rakam">
+    <button class="tile" data-t="t" aria-pressed="true"><span class="tn">Net rezerv</span><span class="ts">TCMB’nin kullandığı tanım</span><span class="big" id="k1">—</span><span class="tl" id="d1"></span><span class="tl" id="e1"></span></button>
+    <button class="tile" data-t="p" aria-pressed="false"><span class="tn">Net döviz pozisyonu</span><span class="ts">kamunun döviz mevduatı da düşülür</span><span class="big" id="k3">—</span><span class="tl" id="d3"></span></button>
   </div>
-  <div class="date" id="tn"></div>
 </header>
 <section class="band" style="padding-top:8px">
   <div class="ctrl">
@@ -371,7 +373,7 @@ const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'nu
 const mr=v=>nf.format(v/1000);const sign=v=>(v>0?'+':v<0?'−':'');const sv=v=>v==null?'—':sign(v)+mr(Math.abs(v));const lv=v=>v==null?'—':(v<0?'−':'')+mr(Math.abs(v));
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=new Date();today.setUTCHours(0,0,0,0);
-let tan='t',freq='w',swx=false,vw='c',usr=false,range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
+let tan='t',pf='d',freq='w',swx=false,vw='c',usr=false,range={from:null,to:null},preset='ytd',cur=[],sel=null,selOff=true,rA=null,rB=null;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
@@ -417,23 +419,20 @@ function rows(fq=freq){let out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b)
   let p=null;for(const q of r){q.n=tan==='t'?q.t:q.p;q.dn=p==null?null:q.n-p;p=q.n}
   return r}
 function render(){const all=rows();
-  if(!all.length){for(const k of ['k1','k2','k3'])$(k).textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
+  if(!all.length){for(const k of ['k1','k3'])$(k).textContent='—';svg.innerHTML='';$('pie').innerHTML='<h3>Net rezerv değişimi ve kaynakları</h3><div class="dt">Veri yükleniyor…</div>';return}
   const L=all[all.length-1];
   const [from,to]=freq==='w'?wkSnap(range.from??(L.d-365*864e5),range.to==null||range.to>=(L.od??L.d)?L.d:range.to):[range.from??(L.d-365*864e5),range.to??L.d];const a0=refAt(all,from-864e5)||all.find(r=>r.d>=from);
   const view=all.filter(r=>r.d>=(a0?a0.d:from)&&(r.od??r.d)<=to);rA=view[0];rB=view[view.length-1];tiles();draw(view);renderPie();
-  $('rng').textContent=view.length>1?`Grafik ve değişim: ${df.format(new Date(rA.od??rA.d))} – ${df.format(new Date(rB.od??rB.d))} · `+(vw==='s'?'çubuklar '+NM().replace('Net','net'):`çubuklar önceki ${freq==='d'?'güne':'haftaya'} göre ${NM().replace('Net','net')} değişimi; ilk ${freq==='d'?'gün':'hafta'} referanstır`)+` · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+  $('rng').textContent=view.length>1?'Kaynak: EVDS'+(swx?', TCMB':''):'Seçili aralıkta veri yok.'}
 // Üst kutular (kullanıcı isteği 11.12.2026, 24.12.2026): iki hesap da her zaman görünür, günlük veriden okunur (Günlük/Haftalık düğmesi etkilemez).
 // Tarih seçilmediyse son veri ve bir önceki veriye göre değişim; seçildiyse dönem sonu ve dönem başına göre değişim.
 function tiles(){const t0=tan;tan='p';const D=rows('d');tan=t0;const fd=q=>df.format(new Date(q.d));
   const sel2=usr&&rA&&rB&&rA!==rB,E=sel2?refAt(D,rB.od??rB.d):D[D.length-1],A=sel2?refAt(D,rA.od??rA.d):D[D.length-2];if(!E)return;
   const O=D.filter(q=>!q.est&&q.t!=null),o=refAt(O,E.d),oP=!o?null:sel2?refAt(O,A?A.d:0):O[O.indexOf(o)-1];
-  const h=swx?', swap hariç':'',chg=(id,v,w)=>{$(id).innerHTML=v==null?'':`${w}: <b class="${v>0?'up':v<0?'dn':'fl'}">${sv(v)}</b>`};
-  $('t1b').textContent='Net rezerv'+h+(swx?' · haftalık':' · haftalık resmî');$('k1').textContent=o?lv(o.t):'—';$('d1').textContent=o?fd(o):'';
-  chg('c1',o&&oP&&oP!==o?o.t-oP.t:null,sel2?'Seçili dönemde':'Önceki haftaya göre');
-  const e=E.est&&E.t!=null;$('tl2').hidden=!e;$('t2b').textContent='Net rezerv'+h+' · günlük tahmin';
-  if(e){$('k2').textContent=lv(E.t);$('d2').textContent=fd(E);chg('c2',A&&A.t!=null?E.t-A.t:null,sel2?'Seçili dönemde':'Önceki iş gününe göre')}
-  $('t3b').textContent='Net döviz pozisyonu'+h+' · günlük';$('k3').textContent=lv(E.p);$('d3').textContent=fd(E);chg('c3',A?E.p-A.p:null,sel2?'Seçili dönemde':'Önceki iş gününe göre');
-  $('tn').textContent='milyar $'+(swx&&E.fl?' · yabancı merkez bankası swapları: '+E.fl:'')}
+  const chg=(v,w)=>v==null?'':` · ${sel2?'seçili dönemde':w} <b class="${v>0?'up':v<0?'dn':'fl'}">${sv(v)}</b>`;
+  $('k1').textContent=o?lv(o.t):'—';$('d1').innerHTML=o?fd(o)+chg(oP&&oP!==o?o.t-oP.t:null,'haftalık'):'';
+  $('e1').innerHTML=E.est&&E.t!=null?`${fd(E)} tahmini: <b style="color:var(--ink)">${lv(E.t)}</b>`:'';
+  $('k3').textContent=lv(E.p);$('d3').innerHTML=fd(E)+chg(A?E.p-A.p:null,'günlük')}
 const svg=$('svg'),tip=$('tip');
 // Çubuk = net rezervin önceki güne/haftaya göre değişimi (kullanıcı isteği 04.12.2026); ilk gün referanstır, çubuğu çizilmez; x ekseni yalnızca veri olan günler/haftalar
 function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view;if(!v.length){svg.innerHTML='';return}
@@ -454,28 +453,20 @@ function draw(view){cur=view;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!
   svg.innerHTML=g;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
   const near=e=>{const rc=svg.getBoundingClientRect();const p=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
   hov.addEventListener('mousemove',e=>{const b=near(e),bx=X(b.d);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b>${tan==='t'?b.est?' · tahmin':' · haftalık resmî':''}<br>`+(vw==='s'?`${NM()}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: ${b===v[0]||b.dn==null?'—':sv(b.dn)} mr $`:`Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>${NM()}: ${lv(b.n)} mr $`)+(b.t==null?'':`<br>${tan==='t'?'Net döviz pozisyonu':'Net rezerv · TCMB tanımı'+(b.est?' (tahmin)':'')}: ${lv(tan==='t'?b.p:b.t)} mr $`)+`${swx?`<br><span style="color:var(--mut)">Yurt içi net swap: ${lv(b.sa-b.ss)} · yabancı MB swapları: ${lv(b.f)} (${b.fl})</span>`:''}<br><span style="color:var(--mut)">Tıklayın: kaynaklar</span>`;tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
+    tip.innerHTML=`<b>${df.format(new Date(b.od??b.d))}</b>${tan==='t'?b.est?' · tahmin':' · haftalık resmî':''}<br>`+(vw==='s'?`${NM()}: <b>${lv(b.n)}</b> mr $<br>Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: ${b===v[0]||b.dn==null?'—':sv(b.dn)} mr $`:`Önceki ${freq==='d'?'güne':'haftaya'} göre değişim: <b>${b===v[0]?'— (referans)':sv(b.dn)}</b> mr $<br>${NM()}: ${lv(b.n)} mr $`);tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(bx+12+tw>W?Math.max(bx-tw-12,0):bx+12)+'px';tip.style.top='12px'});
   hov.addEventListener('mouseleave',()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')});
   hov.addEventListener('click',e=>{const b=near(e);if(sel===b.d&&!selOff){selOff=true;sel=null}else{sel=b.d;selOff=false}renderPie();draw(cur)})}
-function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;const U=freq==='d'?['Günlük','gün','güne','günü']:['Haftalık','hafta','haftaya','haftayı'];
-  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML=`<h3>${U[0]} değişim ve kaynakları</h3><div class="dt">Önceki ${U[1]} verisi yok.</div>`;return}A=all[i-1];B=all[i];title=U[0]+' değişim ve kaynakları'}
-  else{A=rA;B=rB;title='Seçili aralıkta değişim ve kaynakları'}
+function renderPie(){const el=$('pie'),all=rows();if(!all.length)return;let A,B,title;const U=freq==='d'?['Seçili gün','gün','güne','günü']:['Seçili hafta','hafta','haftaya','haftayı'];
+  if(!selOff&&sel!=null){const i=all.findIndex(r=>r.d===sel);if(i<1){el.innerHTML=`<h3>${U[0]}</h3><div class="dt">Önceki ${U[1]} verisi yok.</div>`;return}A=all[i-1];B=all[i];title=U[0]}
+  else{A=rA;B=rB;title='Seçili dönem'}
   if(!A||!B||A.d===B.d){el.innerHTML=`<h3>${title}</h3><div class="dt">Karşılaştırılacak ${U[1]} yok.</div>`;return}
-  const dv=(k,s)=>A[k]==null||B[k]==null?null:s*(B[k]-A[k]);
-  const T=tan==='t',parts=[['Dış varlıklar',dv('a',1),css('--fx')],['Dış yükümlülükler (−)',dv('x',-1),'#8a8f98'],...(T?[]:[['Kamu ve diğer döviz mevduatı (−)',dv('h',-1),css('--gold')]]),['Bankalar döviz mevduatı (−)',dv('b',-1),'#2f8f83'],...(T?[['Rezerve girmeyen dış varlıklar ve diğer',dv('res',1),css('--gold')]]:[])];
-  if(swx)parts.push(['Alım yönlü swap stoku (−)',dv('sa',-1),'#b0563b'],['Satım yönlü swap stoku (+)',dv('ss',1),'#7b5ea7'],['Yabancı MB swapları (−)',dv('f',-1),'#c2185b']);
-  const dn=B.n-A.n,P=parts.filter(q=>q[1]!=null);const den=P.reduce((t,q)=>t+Math.abs(q[1]),0);const R=86,ri=52,c=90;let pie='',ang=0;
-  if(!den)pie=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${css('--line')}" stroke-width="${R-ri}"/>`;
-  else for(const [n,v,k] of P){const sh=Math.abs(v)/den;if(sh<=0)continue;if(sh>=.9999){pie+=`<circle cx="${c}" cy="${c}" r="${(R+ri)/2}" fill="none" stroke="${k}" stroke-width="${R-ri}"/>`;break}const a1=ang+sh*2*Math.PI;pie+=`<path d="${arc(c,c,R,ri,ang,a1)}" fill="${k}"/>`;ang=a1}
-  pie+=`<text x="${c}" y="${c-4}" text-anchor="middle" font-size="12" fill="${css('--mut')}">Net</text><text x="${c}" y="${c+16}" text-anchor="middle" font-size="17" font-weight="700" fill="${css('--ink')}">${sv(dn)}</text>`;
-  const li=(n,v,k)=>`<tr><td><span class="k" style="background:${k}"></span>${n}</td><td class="${v==null?'fl':v>0?'up':v<0?'dn':'fl'}">${sv(v)}</td></tr>`;
-  const side=`<div class="side"><table>${parts.map(q=>li(...q)).join('')}<tr class="sum"><td>${tan==='t'?'Net rezerv':'Net döviz pozisyonu'} değişimi${swx?' (swap hariç)':''}</td><td class="${dn>0?'up':dn<0?'dn':'fl'}">${sv(dn)}</td></tr></table><div class="g" style="font-size:12px;margin-top:4px">milyar $</div></div>`;
-  // İki hesap arasındaki köprü: TCMB tanımı − kamu döviz mevduatı − res = net döviz pozisyonu (swap düşümü ikisinde aynı)
-  const e=q=>q.est?' <span class="g" style="font-size:11px">tahmin</span>':'';const row=(n,a,b,c)=>`<tr${c?' class="sum"':''}><td>${n}</td><td>${a==null?'—':lv(a)}</td><td>${b==null?'—':lv(b)}</td></tr>`;
-  const br=A.t==null&&B.t==null?'':row('Net rezerv · TCMB tanımı',A.t,B.t)+row('Kamu ve diğer döviz mevduatı (−)',A.h==null?null:-A.h,B.h==null?null:-B.h)+row('Rezerve girmeyen dış varlıklar ve diğer (+)',A.res==null?null:-A.res,B.res==null?null:-B.res)+row('Net döviz pozisyonu',A.p,B.p,1);
-  const swr=swx?`<tr><td colspan="3" style="font-weight:700;padding-top:16px">İki hesapta da düşülen swaplar</td></tr>`+row('Yurt içi net swap stoku (alım − satım)',A.sa-A.ss,B.sa-B.ss)+row(`Yabancı MB swapları<br><span class="g" style="font-size:11px">${A.fl} → ${B.fl}</span>`,A.f,B.f):'';
-  el.innerHTML=`<h3>${title}</h3><div class="dt">${df.format(new Date(A.od??A.d))} → ${df.format(new Date(B.od??B.d))}${T&&B.est?' · tahmin':''}</div><div class="pierow"><svg viewBox="0 0 180 180" role="img" aria-label="${NM()} değişiminin kaynaklarına ayrışması">${pie}</svg>${side}</div>
-  ${br?'<table class="brg" style="margin-top:8px"><tr><th style="color:var(--ink);font-weight:700">İki hesap arasındaki fark</th><th>Açılış'+e(A)+'</th><th>Son'+e(B)+'</th></tr>'+br+swr+'</table>':''}`}
+  const T=tan==='t',sg=v=>v==null?null:-v,P=[['Dış varlıklar',q=>q.a],['Dış yükümlülükler',q=>sg(q.x)],['Bankaların döviz mevduatı',q=>sg(q.b)]];
+  if(T)P.push(['Diğer (rezerve girmeyen dış varlıklar)',q=>q.res]);else P.push(['Kamunun döviz mevduatı',q=>sg(q.h)]);
+  if(swx)P.push(['Yurt içi swaplar, net',q=>q.ss-q.sa],['Yabancı merkez bankası swapları',q=>sg(q.f)]);
+  const row=(n,a,b,c)=>{const v=a==null||b==null?null:b-a;return `<tr${c?' class="sum"':''}><td>${n}</td><td>${lv(a)}</td><td>${lv(b)}</td><td class="${v>0?'up':v<0?'dn':'fl'}">${sv(v)}</td></tr>`};
+  const fd=q=>df.format(new Date(q.od??q.d));
+  el.innerHTML=`<h3>${title}</h3><div class="dt">${fd(A)} → ${fd(B)}${T&&B.est?' (tahmin)':''} · milyar $</div>
+  <table class="brg"><tr><th></th><th>Açılış</th><th>Son</th><th>Değişim</th></tr>${P.map(q=>row(q[0],q[1](A),q[1](B))).join('')}${row(T?'Net rezerv':'Net döviz pozisyonu',A.n,B.n,1)}</table>`}
 const ro=new ResizeObserver(()=>draw(cur));ro.observe(svg);
 function setPreset(y){preset=y;for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y));
   const all=rows();const end=all.length?all[all.length-1].d:today.getTime();const d=new Date(end);
@@ -500,12 +491,13 @@ function rStart(){const s=rLoad();
 window.__rApply=rStart; // birleşik artifact: sekme değişince ortak aralığı uygula
 for(const a of document.querySelectorAll('.vtabs a'))a.addEventListener('click',()=>{try{const u=a.getAttribute('href').split('#')[0];a.setAttribute('href',u+'#r='+encodeURIComponent(JSON.stringify(rState())))}catch(e){}});
 
-for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
+for(const b of document.querySelectorAll('#freq button'))b.addEventListener('click',()=>{freq=pf=b.dataset.f;for(const x of document.querySelectorAll('#freq button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 function lgd(){const n=tan==='t'?'Net rezerv':'Net döviz pozisyonu',i=(c,t,x='')=>`<span><i style="background:var(${c})${x}"></i>${t}</span>`;
-  $('lgd').innerHTML=(vw==='s'?i('--fx',n+' (artı)')+i('--red',n+' (eksi)'):i('--up',n+' artışı')+i('--red',n+' azalışı'))+(tan==='t'?i('--ink','Soluk çubuk: tahmin',';opacity:.35'):'')+i('--ink','Sıfır çizgisi',';height:2px;vertical-align:4px')}
+  $('lgd').innerHTML=(vw==='s'?i('--fx',n+' (artı)')+i('--red',n+' (eksi)'):i('--up',n+' artışı')+i('--red',n+' azalışı'))+(tan==='t'?i('--ink','Tahmin',';opacity:.35'):'')}
 lgd();
-function setTan(t){tan=t;for(const x of document.querySelectorAll('#tan button'))x.setAttribute('aria-pressed',String(x.dataset.t===t));lgd()}
-for(const b of document.querySelectorAll('#tan button'))b.addEventListener('click',()=>{setTan(b.dataset.t);tip.style.display='none';selOff=true;sel=null;if(preset&&!usr)setPreset(preset);else render()});
+// Net rezerv haftalıktır (son çubuk tahmin); Günlük/Haftalık yalnızca Net döviz pozisyonu'nda görünür (sadeleştirme, 24.12.2026)
+function setTan(t){tan=t;freq=t==='t'?'w':pf;$('freq').hidden=t==='t';for(const x of document.querySelectorAll('#tan button'))x.setAttribute('aria-pressed',String(x.dataset.t===t));lgd()}
+for(const b of document.querySelectorAll('#tan button'))b.addEventListener('click',()=>{if(b.dataset.t===tan)return;setTan(b.dataset.t);tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 for(const b of document.querySelectorAll('#vw button'))b.addEventListener('click',()=>{vw=b.dataset.v;for(const x of document.querySelectorAll('#vw button'))x.setAttribute('aria-pressed',String(x===b));lgd();tip.style.display='none';render()});
 for(const b of document.querySelectorAll('#swp button'))b.addEventListener('click',()=>{swx=b.dataset.s==='1';for(const x of document.querySelectorAll('#swp button'))x.setAttribute('aria-pressed',String(x===b));tip.style.display='none';selOff=true;sel=null;if(preset)setPreset(preset);else render()});
 // Claude artifact sürümünün veri yükleyicisi: veriyi görüntüleyenin TCMB EVDS bağlantısından canlı çeker.
