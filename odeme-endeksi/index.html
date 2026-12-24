@@ -102,8 +102,10 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
 .math{font-size:14px;color:var(--mut);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 :root{--nm:light-dark(#1f6fb2,#4a9be0);--re:light-dark(#d2601a,#e07a35)}
 .tiles .big{font-size:clamp(28px,3.6vw,40px)}
-.chartwrap{grid-template-columns:minmax(0,1fr) 320px}.pie{border-top-color:var(--ink)}
-.pie td{padding:8px 0 8px 8px}.pie td:first-child,.pie th:first-child{padding-left:0}.pie tr.on td:first-child{font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin:12px 0 6px}
+.ib{flex:none;visibility:hidden;min-width:168px;border:1px solid var(--ink);padding:7px 12px;font-size:13px;line-height:1.5}
+.ib b{display:block}.ib p{margin:0;display:flex;align-items:center;gap:6px}.ib i{width:10px;height:10px;border-radius:2px}.ib strong{margin-left:auto;padding-left:16px}
+@media(max-width:620px){.top{flex-direction:column;align-items:stretch}.ib{align-self:flex-end}}
 [hidden]{display:none!important}
 .sm{font-size:14px;font-weight:700;margin:14px 0 2px}
 @media(max-width:980px){.chartwrap{grid-template-columns:minmax(0,1fr)}}
@@ -126,14 +128,15 @@ input[type=month]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid
     <label>Başlangıç<input type="month" id="from" min="2015-04"></label>
     <label>Bitiş<input type="month" id="to" min="2015-04"></label>
     <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
-      <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
+      <button data-y="3m">3M</button><button data-y="6m">6M</button><button data-y="9m">9M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="10">10Y</button><button data-y="all">Tümü</button>
     </div>
   </div>
-  <div class="chartwrap"><div>
-    <div class="sm" style="margin-top:0">Geçen yılın aynı ayına göre değişim</div>
-    <div class="legend"><span><i style="background:var(--nm);height:3px;vertical-align:3px"></i>Nominal</span><span><i style="background:var(--re);height:3px;vertical-align:3px"></i>Reel (enflasyondan arındırılmış)</span><span><i style="background:var(--mut);opacity:.25"></i>Enflasyon etkisi</span></div>
-    <div class="fig" id="f1" style="min-height:400px"><svg id="s1" role="img" aria-label="Kartlı ödeme endeksi grafiği"></svg><div class="tip" id="p1"></div></div>
-  </div><aside class="pie" id="pie" aria-live="polite"></aside></div>
+  <div>
+    <div class="top"><div><div class="sm" style="margin-top:0">Geçen yılın aynı ayına göre değişim</div>
+    <div class="legend" style="margin-bottom:0"><span><i style="background:var(--nm);height:3px;vertical-align:3px"></i>Nominal</span><span><i style="background:var(--re);height:3px;vertical-align:3px"></i>Reel (enflasyondan arındırılmış)</span><span><i style="background:var(--mut);opacity:.25"></i>Enflasyon etkisi</span></div></div>
+    <div class="ib" id="ib" aria-live="polite"><b>—</b><p>Nominal<strong>—</strong></p><p>Reel<strong>—</strong></p></div></div>
+    <div class="fig" id="f1" style="min-height:400px"><svg id="s1" role="img" aria-label="Kartlı ödeme endeksi grafiği"></svg></div>
+  </div>
   <div class="rng" id="rng"></div>
   <p class="status" id="status"></p>
 </section>
@@ -149,7 +152,6 @@ const CODES=['TP.KARTMETRE.D1','TP.KARTMETRE.D2','TP.KARTMETRE.D3','TP.KARTMETRE
 const data=Object.fromEntries(CODES.map(c=>[c,new Map()]));
 const MIN=Date.UTC(2015,3,1),YMIN=Date.UTC(2016,3,1);
 const SUB={g:'BKM · Türkiye\'deki tüm kartlarla yurt içi ve yurt dışında yapılan ödemeler · aylık',h:'BKM · Bireysel kartlarla yurt içinde yapılan ödemeler; bireysel emeklilik ve kamu/vergi hariç · aylık'};
-const NAME={g:'Genel',h:'Hanehalkı'};
 const of=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const mf=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setUTCHours(0,0,0,0);
@@ -172,7 +174,7 @@ function axisX(v,X,H,narrow){if(!v.length)return '';const yrs=(v[v.length-1].d-v
   const T=[];for(const r of v){const d=new Date(r.d),k=key(d);if(k!==last){T.push([X(r.d),lab(d)]);last=k}}if(T.length>1&&T[1][0]-T[0][0]<gap)T.shift();
   for(const [x,s] of T)if(x-lastX>=gap){g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css('--mut')}">${s}</text>`;lastX=x}return g}
 // L: çizgiler [{k: alan, c: renk, t: ad}]; pct: yüzde ekseni; fill: ilk iki çizgi arası dolgu
-function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));if(!v.length){svg.innerHTML='';return}
+function draw(id,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const v=view.filter(r=>L.every(l=>r[l.k]!=null));if(!v.length){svg.innerHTML='';return}
   const narrow=W<560,m={l:narrow?46:56,r:narrow?58:96,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=Math.max(v.length,12),ix=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((ix.get(d)??0)+.5)/n*w;
   const vals=v.flatMap(r=>L.map(l=>r[l.k]));let lo=Math.min(...vals),hi=Math.max(...vals);if(pct){lo=Math.min(0,lo);hi=Math.max(0,hi)}const sp=(hi-lo)||Math.abs(hi)||1;hi+=sp*.07;if(!pct||lo<0)lo-=sp*.07;
   const Y=x=>m.t+(hi-x)/(hi-lo)*h,st=niceStep(hi-lo,narrow?4:6);let g='';
@@ -186,33 +188,29 @@ function draw(id,tid,view,L,pct,fill){const svg=$(id),W=svg.clientWidth,H=svg.cl
   const ex=X(v[v.length-1].d)+9;for(const q of e)g+=`<text x="${ex}" y="${q.y-1}" font-size="${narrow?12:14}" font-weight="700" fill="${css('--ink')}">${pct?pc(q.x):of.format(q.x)}</text>${q.t?`<text x="${ex}" y="${q.y+12}" font-size="11" fill="${css('--mut')}">${q.t}</text>`:''}`;
   if(sel!=null&&ix.has(sel)){const x=X(sel);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" stroke-width="1.5"/>`;L.forEach(l=>{g+=`<circle cx="${x}" cy="${Y(v[ix.get(sel)][l.k])}" r="5.5" fill="${css(l.c)}" stroke="${css('--bg')}" stroke-width="2"/>`})}
   g+=`<line class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${css('--ink')}" visibility="hidden"/><rect class="hov" x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent"/>`;
-  svg.innerHTML=g;const tip=$(tid),hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
+  svg.innerHTML=g;const hov=svg.querySelector('.hov'),hx=svg.querySelector('.hx');
   const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;let b=v[0],bd=1e9;for(const q of v){const dd=Math.abs(X(q.d)-p);if(dd<bd){bd=dd;b=q}}return b};
-  const show=d=>{const i=ix.get(d);if(i==null)return;const r=v[i],x=X(d);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${mf.format(new Date(d))}</b>`+L.map(l=>`<br><i style="display:inline-block;width:9px;height:9px;background:var(${l.c});margin-right:5px"></i>${l.n}: <b>${pct?pc(r[l.k]):of.format(r[l.k])}</b>`).join('');tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+12+tw>W?Math.max(x-tw-12,0):x+12)+'px';tip.style.top='12px'};
-  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
+  const box=d=>{const r=d==null?null:v[ix.get(d)],o=$('ib');o.style.visibility=r?'visible':'hidden';if(r)o.innerHTML=`<b>${mf.format(new Date(d))}</b>`+L.map(l=>`<p><i style="background:var(${l.c})"></i>${l.n}<strong>${pct?pc(r[l.k]):of.format(r[l.k])}</strong></p>`).join('')};
+  const show=d=>{const x=X(d);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');box(d)};
+  const hide=()=>{hx.setAttribute('visibility','hidden');box(sel!=null&&ix.has(sel)?sel:null)};hide();
   hov.addEventListener('mousemove',e=>{const d=near(e).d;show(d)});hov.addEventListener('mouseleave',hide);
   hov.addEventListener('click',e=>{const d=near(e).d;sel=sel===d?null:d;render()})}
-function drawAll(){draw('s1','p1',cur,[{k:'ny',c:'--nm',t:'nominal',n:'Nominal'},{k:'ry',c:'--re',t:'reel',n:'Reel'}],true,true)}
+function drawAll(){draw('s1',cur,[{k:'ny',c:'--nm',t:'nominal',n:'Nominal'},{k:'ry',c:'--re',t:'reel',n:'Reel'}],true,true)}
 function render(){const all=rows();if(!all.length)return;const E=all[all.length-1],from=range.from??MIN,to=range.to??E.d;
   cur=all.filter(r=>r.d>=from&&r.d<=to&&r.ny!=null);if(sel!=null&&!cur.some(r=>r.d===sel))sel=null;
   $('sub').textContent=SUB[grp];drawAll();
-  if(!cur.length){$('rng').textContent='Seçili aralıkta veri yok.';$('pie').innerHTML='';return}
+  if(!cur.length){$('rng').textContent='Seçili aralıkta veri yok.';$('ib').style.visibility='hidden';return}
   // Kutular: seçim yoksa son ay; ay tıklandıysa o ay; tarih seçildiyse seçili aylar, geçen yılın aynı aylarına göre
   const s=SER[grp],B=sel!=null?cur.find(r=>r.d===sel):usr?cur[cur.length-1]:E,yv=cur.filter(r=>r.ny!=null),ds=sel!=null||!usr||!yv.length?[B.d]:yv.map(r=>r.d);
   const lbl=ds.length>1?mf.format(new Date(ds[0]))+' – '+mf.format(new Date(ds[ds.length-1])):mf.format(new Date(ds[0]));
   const r=pch(s.r,ds),n=pch(s.n,ds);$('k1').textContent=pc(r);$('k1').className='big '+cl(r);$('k2').textContent=pc(n);$('k2').className='big '+cl(n);$('k3').textContent=of.format(B.ri);
   $('d1').textContent=$('d2').textContent=lbl;$('d3').textContent=mf.format(new Date(B.d));
-  $('pie').innerHTML=`<h3>${ds.length>1?'Seçili dönem':'Aylık karşılaştırma'}</h3><div class="dt">${lbl} · geçen yılın aynı ${ds.length>1?'dönemine':'ayına'} göre</div>
-  <table><tr><th></th><th>Nominal</th><th>Reel</th></tr>${['g','h'].map(k=>{const a=pch(SER[k].n,ds),b=pch(SER[k].r,ds);return `<tr class="${k===grp?'on':''}"><td>${NAME[k]}</td><td class="${cl(a)}">${pc(a)}</td><td class="${cl(b)}">${pc(b)}</td></tr>`}).join('')}</table>
-  <h3 style="margin-top:18px">Endeks</h3><div class="dt">${mf.format(new Date(B.d))} · Nisan 2015 = 100</div>
-  <table><tr><th></th><th>Nominal</th><th>Reel</th></tr>${['g','h'].map(k=>{const a=data[SER[k].n].get(B.d),b=data[SER[k].r].get(B.d);return `<tr class="${k===grp?'on':''}"><td>${NAME[k]}</td><td>${a==null?'—':of.format(a)}</td><td>${b==null?'—':of.format(b)}</td></tr>`}).join('')}</table>`;
   $('rng').textContent=mf.format(new Date(cur[0].d))+' – '+mf.format(new Date(cur[cur.length-1].d))+' · Kaynak: EVDS (BKM)'}
 const ro=new ResizeObserver(()=>drawAll());ro.observe($('s1'));
 const press=(q,f)=>{for(const b of document.querySelectorAll(q))b.setAttribute('aria-pressed',String(f(b)))};
 for(const b of document.querySelectorAll('#grp button'))b.addEventListener('click',()=>{grp=b.dataset.g;press('#grp button',x=>x===b);render()});
 function setPreset(y){preset=y;sel=null;press('#presets button',b=>b.dataset.y===y);const all=rows(),end=all.length?all[all.length-1].d:today.getTime(),d=new Date(end);
-  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setUTCMonth(0);else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else if(y==='6m')d.setUTCMonth(d.getUTCMonth()-5);else{d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCMonth(d.getUTCMonth()+1)}
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setUTCMonth(0);else if(y==='3m')d.setUTCMonth(d.getUTCMonth()-2);else if(y==='6m')d.setUTCMonth(d.getUTCMonth()-5);else if(y==='9m')d.setUTCMonth(d.getUTCMonth()-8);else{d.setUTCFullYear(d.getUTCFullYear()-(+y));d.setUTCMonth(d.getUTCMonth()+1)}
   const f=Math.max(d.getTime(),MIN);range={from:f,to:end};$('from').value=ym(f);$('to').value=ym(end);render()}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{usr=true;setPreset(b.dataset.y)});
 function onInput(){const P=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v);return m&&+m[1]>=2000?Date.UTC(+m[1],+m[2]-1,1):NaN},f=P($('from').value),t=P($('to').value);if(isNaN(f)||isNaN(t))return;usr=true;preset=null;sel=null;press('#presets button',()=>false);range={from:Math.min(f,t),to:Math.max(f,t)};render()}
