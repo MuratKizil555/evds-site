@@ -9,7 +9,7 @@ function strs(x,o=[]){if(typeof x==='string')o.push(x);else if(Array.isArray(x))
 function rowsOf(p){const r=[];for(const s of strs(p))for(const line of s.split('\n')){const c=line.split('|').map(z=>z.trim()).filter(z=>z!=='');if(c.length<2)continue;const d=pdate(c[0]),n=parseFloat(c[c.length-1]);if(d!=null&&isFinite(n))r.push([d,n])}return r}
 function ensure(){}
 let first=true;
-const bddkNote=()=>BD?' · BDDK verisi '+new Date(BD.updated).toLocaleDateString('tr-TR')+' tarihli (yayında gömülü)':'';
+const bddkNote=()=>BD?' · BDDK son hafta '+BD.w.d[BD.w.d.length-1].split('-').reverse().join('.'):'';
 function watch(k,s,e,extra){const tag=k+s;pending.add(tag);
   mcp.watchTool(SERVER,TOOL,{series_code:NS[k],start_date:iso(s),end_date:iso(e),full_data:true,...(extra||{})},ev=>{
     if(ev.type==='data'){for(const [d,v] of rowsOf(ev.result&&ev.result.payload))data[k].set(d,v);pending.delete(tag);

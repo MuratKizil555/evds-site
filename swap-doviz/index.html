@@ -203,7 +203,9 @@ const MINS={d:Date.UTC(2021,0,4),m:Date.UTC(2002,11,1),w:Date.UTC(2014,0,3),c:Da
 const DEF={d:'ytd',m:'5',w:'3',c:'1'};
 // Haftalık takip (kullanıcı onayı 21.12.2026 "b'yi uygulayacağız"): yabancıların TL karşılığı TÜM türevlerinin neti.
 //   Başlangıç = TCMB Finansal İstikrar Raporu ölçümü (Tablo IV.4.1). Yeni rapor çıkınca buraya satır eklenir; başka sabit yok.
-//   Üst/alt uç = ölçüm V ile V × (toplam pozisyon_bugün ÷ toplam pozisyon_ölçüm günü); tahmin = iki ucun ortası.
+//   Tahmin = ölçüm V ile V × (toplam pozisyon_bugün ÷ toplam pozisyon_ölçüm günü) değerlerinin ortası.
+//   Aralık (25.12.2026) = tahmin ± geçmiş hata: aynı yöntem BDDK aylık swap ölçümünde (2024-09'dan) 1, 2, 3… ay ileri denenir,
+//   mutlak hataların %80'lik dilimi alınır, ölçümden bu yana geçen süreye göre ara değer; her yeni BDDK ayında kendiliğinden yenilenir.
 const FIR=[{d:Date.UTC(2026,10,13),v:28.5}];
 const f1=v=>v==null||!isFinite(v)?'—':nf1.format(v).replace('-','−'),fs1=v=>v==null||!isFinite(v)?'—':(Math.abs(v)<.05?'':sgn(v))+nf1.format(Math.abs(v));
 const hw=()=>tab==='c'&&cv==='h',kw=()=>tab==='c'&&cv==='k';
@@ -225,6 +227,17 @@ const mon=()=>tab==='m'||(tab==='c'&&cv==='a');
 const DL=d=>mon()?mf.format(new Date(d)):df.format(new Date(d));
 const mEnd=m=>{const d=new Date(m);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-864e5};
 function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;if(best==null)return null;const a=data.swAm.get(best);if(a==null)return null;return {v:(-data.rk.get(best)-a)/1000,m:best}}
+function hataAy(){const wk=rows('s'),A=rows('a').map(r=>{const w=refAt(wk,r.me);return{me:r.me,v:r.net,t:w&&r.me-w.d<=6*864e5?w.net:null}}),out=[0];
+  for(let h=1;h<=9;h++){const e=[];for(let i=h;i<A.length;i++){const a=A[i-h],b=A[i];if(b.me<Date.UTC(2024,8,1)||a.t==null||b.t==null||!a.t)continue;e.push(Math.abs(b.v-a.v*(1+b.t/a.t)/2))}
+    if(e.length<12)break;e.sort((x,y)=>x-y);out.push(Math.max(out[h-1],e[Math.floor(.8*e.length)]))}return out}
+function hataAt(H,days){const x=days/30.4,i=Math.min(Math.floor(x),H.length-1);return i+1<H.length?H[i]+(H[i+1]-H[i])*(x-i):H[H.length-1]}
+// Sıradaki veriler: BDDK haftalık bülten Perşembe (hafta Cuma'sı + 13 gün sonraki hafta için), aylık bülten ay sonundan ~5 hafta sonra, TCMB raporu Mayıs / Kasım
+function siradaki(all){const L=all[all.length-1],wk=rows('s'),A=rows('a'),m=A[A.length-1],out=[],D=864e5;if(!L||!m)return out;
+  const nw=L.d+7*D,yw=L.d+13*D;out.push({l:df.format(new Date(nw)).slice(0,5)+' haftası (BDDK)',z:df.format(new Date(yw)).slice(0,5),g:today.getTime()>yw+D,b:'yeni tahmin'});
+  const q=new Date(m.me),me=Date.UTC(q.getUTCFullYear(),q.getUTCMonth()+2,0),wa=refAt(wk,m.me),wb=refAt(wk,me),ym=me+35*D;let b='swap ölçümü';
+  if(wa&&wb&&L.d>=me-6*D){const x=m.net*(1+wb.net/wa.net)/2;b='swap ≈ '+f1(x)+' ± '+f1(hataAt(hataAy(),(me-m.me)/D))}
+  out.push({l:mf.format(new Date(me))+' (BDDK aylık)',z:new Intl.DateTimeFormat('tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(ym))+' başı',g:today.getTime()>ym+10*D,b});
+  const f=new Date(L.ad),n=new Date(Date.UTC(f.getUTCFullYear(),f.getUTCMonth()+6,1));out.push({l:'TCMB raporu',z:mf.format(n),g:today.getTime()>n.getTime()+31*D,b:'yeni ölçüm'});return out}
 function refAt(arr,t){let lo=0,hi=arr.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m].d<=t){ans=arr[m];lo=m+1}else hi=m-1}return ans}
 function niceStep(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 // Satırlar: {d, a (yukarı çubuk), s (aşağı çubuk, pozitif tutar), net, c (tek çubuk, değişim), items}
@@ -236,8 +249,8 @@ function rows(cx){cx=cx||cv;const out=[];
       const q=[r.n8,r.n9,r.n10,r.n12];r.net=q.some(x=>x==null)?null:q.reduce((a,x)=>a+x,0);r.tur=h&&h.c!=null&&h.d!==h.ad?h.c*1000:null;r.fon=p&&p.fi!=null&&fo&&fo.i>p.fi?fonFlow(p.fi,fo.i)*1000:null;
       for(const k of ['dm','db'])r[k]=p&&u!=null&&data[k].has(d)&&data[k].has(p.d)?(data[k].get(d)-data[k].get(p.d))/data.usd.get(u)/1000:null;
       if(pt)Object.assign(r.s,{n8:pt.di,n9:pt.rp,n10:pt.te,n12:pt.os,net:pt.port});r.s.tur=h?h.net:null;r.s.fon=fo?fo.v:null;r.s.dm=mvAt('dm',d);r.s.db=mvAt('db',d);r.kp=kv!=null&&uv!=null&&kv+uv>0?kv/(kv+uv)*100:null;out.push(r);p=r}return out}
-  if(tab==='c'&&cx==='h'){const wk=rows('s');let p=null;for(const q of wk){let a=null;for(const x of FIR)if(x.d<=q.d)a=x;if(!a)continue;const b=refAt(wk,a.d);if(!b)continue;
-      const k=a.v*q.net/b.net,r={d:q.d,v0:a.v,ad:a.d,T0:b.net,tot:q.net,lo:Math.min(a.v,k),hi:Math.max(a.v,k),net:(a.v+k)/2,dibs:q.dibs,os:q.os,fon:q.fon,fmv:q.fmv};
+  if(tab==='c'&&cx==='h'){const wk=rows('s'),HA=hataAy();let p=null;for(const q of wk){let a=null;for(const x of FIR)if(x.d<=q.d)a=x;if(!a)continue;const b=refAt(wk,a.d);if(!b)continue;
+      const k=a.v*q.net/b.net,o=(a.v+k)/2,e=hataAt(HA,(q.d-a.d)/864e5),r={d:q.d,v0:a.v,ad:a.d,T0:b.net,tot:q.net,lo:Math.max(0,o-e),hi:o+e,net:o,dibs:q.dibs,os:q.os,fon:q.fon,fmv:q.fmv};
       r.spot=q.dibs!=null&&q.fon!=null?q.dibs+q.os+q.fon:null;r.gen=r.spot==null?null:r.net+r.spot;r.c=p?r.net-p.net:null;out.push(r);p=r}return out}
   if(tab==='d'){const ds=[...new Set([...data.swA.keys(),...data.swS.keys()])].sort((a,b)=>a-b);let p=null;
     for(const d of ds){const a=data.swA.get(d),s=data.swS.get(d);if(a==null||s==null||d>today.getTime())continue;const A=a/1000,S=s/1000,N=A-S;out.push({d,a:A,s:S,net:N,c:p==null?null:N-p.net});p=out[out.length-1]}}
@@ -264,7 +277,7 @@ function texts(){
     src:'Kaynak: EVDS'};
   if(tab==='m'){const L=leg==='t'?'TL bacağı (TP)':'döviz bacağı (YP)';return{t1:GRP[grp]+' · net para swapı, '+(leg==='t'?'TL':'döviz')+' bacağı (alım − satım)',t2:'Önceki aya göre değişim',lg:chg()?'':`<span><i style="background:var(--sa)"></i>Swap para alım · ${L}</span><span><i style="background:var(--ss)"></i>Swap para satım · ${L} (aşağı)</span>`,
     src:'Kaynak: BDDK'}}
-  if(hw())return{t1:'Carry trade stoku (tahmini) · yurt dışı yerleşiklerin TL karşılığı işlemleri',t2:'Önceki haftaya göre değişim',lg:'<span><i style="background:var(--cy)"></i>Haftalık tahmin</span><span><i style="background:var(--cd)"></i>Alt–üst aralık</span><span><i style="background:var(--mut)"></i>Aylık BDDK ölçümü · yalnızca swap kısmı</span>',src:'Kaynak: TCMB, BDDK, EVDS, MKK'};
+  if(hw())return{t1:'Carry trade stoku (tahmini) · yurt dışı yerleşiklerin TL karşılığı işlemleri',t2:'Önceki haftaya göre değişim',lg:'<span><i style="background:var(--cy)"></i>Haftalık tahmin</span><span><i style="background:var(--cd)"></i>Olası aralık · geçmiş hatalara göre (10 ölçümün 8’i)</span><span><i style="background:var(--mut)"></i>Aylık BDDK ölçümü · yalnızca swap kısmı</span>',src:'Kaynak: TCMB, BDDK, EVDS, MKK'};
   if(kw())return{t1:'Yabancıların DİBS ve özel sektör tahvili · haftalık net alım-satım',t2:'Son 4 haftanın toplamı',lg:'<span><i style="background:var(--up)"></i>Aldı / arttı</span><span><i style="background:var(--red)"></i>Sattı / azaldı</span><span>Renk koyulaştıkça tutar büyür · milyon $</span>',src:'Kaynak: EVDS, TCMB, BDDK, MKK'};
   if(tab==='c'&&cv==='a')return{t1:'Yabancıların swap pozisyonu',t2:'Önceki aya göre değişim',lg:'<span><i style="background:var(--cy)"></i>Yabancı swap pozisyonu (swapların TL bacağı, TCMB hariç)</span><span><i style="background:var(--cd)"></i>Vadeli döviz · TCMB hariç (ağırlıkla yurt içi yerleşikler)</span>',src:'Kaynak: BDDK, EVDS'};
   if(tab==='c')return{t1:'Bankaların TL karşılığı türev pozisyonu · TCMB hariç',t2:'Önceki haftaya göre değişim',lg:chg()?'<span><i style="background:var(--up)"></i>Artış</span><span><i style="background:var(--red)"></i>Azalış</span>':'<span><i style="background:var(--ct)"></i>Yabancı + yurt içi yerleşikler (haftalık ayrışmaz)</span>',src:'Kaynak: BDDK, EVDS, MKK'};
@@ -368,7 +381,7 @@ function panelH(el,all){const B=sel!=null?all.find(r=>r.d===sel):rB,A=rA;if(!B||
   let t='<tr><th>Hafta</th><th>Alt</th><th>Tahmin</th><th>Üst</th><th>Değişim</th></tr>';for(const r of all.filter(r=>r.d<=B.d).slice(-8).reverse())t+=`<tr${r.d===B.d?' class="sum"':''}><td>${df.format(new Date(r.d))}</td><td>${r.d===r.ad?'':f1(r.lo)}</td><td><b>${f1(r.net)}</b></td><td>${r.d===r.ad?'ölçüm':f1(r.hi)}</td><td class="${cls(r.c)}">${r.c==null?'':fs1(r.c)}</td></tr>`;
   const C=sel!=null?all[all.indexOf(B)-1]||B:A,it=[['Carry trade stoku','net'],['h'],['DİBS','dibs'],['Özel sektör tahvili','os'],['Fon ('+(B.fmv?mf.format(Date.parse(B.fmv+'-01T00:00:00Z')).split(' ')[0]:'—')+' sonu)','fon']];
   let u=`<tr><th></th><th>${df.format(new Date(C.d)).slice(0,5)}</th><th>${df.format(new Date(B.d)).slice(0,5)}</th><th>Değişim</th></tr>`;for(const [l,k] of it){if(!k){u+='<tr><td colspan="4" class="g" style="font-size:12px;padding-top:10px">Bilgi · yabancıların diğer TL varlıkları (carry stokuna girmez)</td></tr>';continue}const dd=B[k]==null||C[k]==null?null:B[k]-C[k];u+=`<tr${k==='net'?' class="sum"':''}><td>${l}</td><td>${f1(C[k])}</td><td>${f1(B[k])}</td><td class="${cls(dd)}">${fs1(dd)}</td></tr>`}
-  el.innerHTML=`<h3>Haftalık takip</h3><div class="dt">milyar $</div><div class="side" style="margin:8px 0 6px"><table>${t}</table></div><div class="side" style="margin:12px 0 6px"><table>${u}</table></div><div class="g" style="font-size:12px">Bankaların toplam türev pozisyonu, TCMB hariç: ${f1(B.T0)} (${df.format(new Date(B.ad))}) → ${f1(B.tot)}</div>`}
+  el.innerHTML=`<h3>Haftalık takip</h3><div class="dt">milyar $</div><div class="side" style="margin:8px 0 6px"><table>${t}</table></div><div class="side" style="margin:12px 0 6px"><table>${u}</table></div><div class="g" style="font-size:12px">Bankaların toplam türev pozisyonu, TCMB hariç: ${f1(B.T0)} (${df.format(new Date(B.ad))}) → ${f1(B.tot)}</div>${sel!=null?'':`<h3 style="margin-top:16px">Sıradaki veriler</h3><div class="side" style="margin:8px 0 6px"><table><tr><th>Veri</th><th>Beklenen tarih</th><th>Beklenti</th></tr>${siradaki(all).map(q=>`<tr><td>${q.l}</td><td class="${q.g?'dn':''}">${q.g?'gecikti':q.z}</td><td>${q.b}</td></tr>`).join('')}</table></div>`}`}
 // Net swap stoku · sıfıra göre simetrik eksen (kullanıcı isteği 12.12.2026)
 function draw2(v,n,ml,mr){const W=svg2.clientWidth,H=svg2.clientHeight;if(!W||!H)return;const narrow=W<520,m={l:ml,r:mr,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b;
   const idx=new Map(v.map((r,i)=>[r.d,i]));const X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
