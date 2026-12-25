@@ -108,5 +108,11 @@ try:
     if new["d"][-1] > old["d"][-1] and set(old["v"]) <= set(new["v"]):
         open("seed/hmb_nakit.json", "wb").write(b)
         print("SEED seed/hmb_nakit.json: son", new["d"][-1])
+    # Hazine altın tahvili listesi: yalnızca daha yeni dosya ve eski ihraçların hepsi aynen duruyorsa
+    b = _u.urlopen(_S + "altin_tahvil.json", timeout=60).read()
+    new, old = json.loads(b), json.load(open("seed/altin_tahvil.json", encoding="utf-8"))
+    if new["guncel"] > old["guncel"] and all(x in new["ihrac"] for x in old["ihrac"]):
+        open("seed/altin_tahvil.json", "wb").write(b)
+        print("SEED seed/altin_tahvil.json:", new["guncel"])
 except Exception as e:
     print(f"SEED giriş/HMB: yayındaki siteden okunamadı ({e}), atlandı")

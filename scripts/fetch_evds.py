@@ -288,7 +288,8 @@ def main():
     # hesapları (K44) → yurt dışı altın swapları = K44 − g16 − g18 (ay sonu); kullanıcı onayı 06.12.2026
     # aylık vaziyet (ay sonu, safi gram) → Satış ve swap sekmesinin aylık görünümü
     for k, c in {"k40": "TP.DOVVARNC.K40", "k44": "TP.DOVVARNC.K44", "ma": "TP.BL0021.A", "mz": "TP.BL0891.A",
-                 "mb": "TP.BL137.A", "mt": "TP.BL128.A", "k10": "TP.REZVARPD.K10", "yba": "TP.BL142.A", "nsa": "TP.BL0451.A"}.items():
+                 "mb": "TP.BL137.A", "mt": "TP.BL128.A", "k10": "TP.REZVARPD.K10", "yba": "TP.BL142.A", "nsa": "TP.BL0451.A",
+                 "hza": "TP.BL0823.A", "hz0a": "TP.BL1111.A", "mdn": "TP.URALTIN.ALTINKG"}.items():  # Hazine altını ay sonu; maden firmalarının altın üretimi (kg)
         gs[k] = series(c, dt.date(2019, 1, 1), today, chunk_years=40)
     # Altının brüt rezervdeki payı (Altın stoku görünümü, 23.12.2026): haftalık altın ve döviz rezervi, milyon $
     # hz Hazine'nin altın mevduatı (P3112, 2021-12-31'den), yb yurt dışı bankalar altını (P4.2, 2023 sonundan) — bilgi satırları, safi gram

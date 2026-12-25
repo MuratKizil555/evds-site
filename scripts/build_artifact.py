@@ -99,6 +99,10 @@ for page, (loader_file, _) in PAGES.items():
             up = os.path.join(ROOT, "data", "urdl.json")
             ud = open(up if os.path.exists(up) else os.path.join(ROOT, "seed", "urdl_haftalik.json"), encoding="utf-8").read()
             loader = loader.replace("/*URDL-JSON*/null", ud)
+        if "/*TAHVIL-JSON*/" in loader:
+            # Hazine altın tahvili listesi (fetch_hmb.py ya da seed) gömülür
+            tp = os.path.join(ROOT, "data", "altin_tahvil.json")
+            loader = loader.replace("/*TAHVIL-JSON*/null", open(tp if os.path.exists(tp) else os.path.join(ROOT, "seed", "altin_tahvil.json"), encoding="utf-8").read().strip())
         if "/*HMB-JSON*/" in loader:
             # HMB Hazine nakit gerçekleşmeleri (fetch_hmb.py ya da tarayıcıdan çekilen seed) gömülür
             hp = os.path.join(ROOT, "data", "hmb_nakit.json")

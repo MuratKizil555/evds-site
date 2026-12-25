@@ -50,7 +50,7 @@ jobs:
         run: python scripts/fetch_urdl.py
       - name: HMB Hazine nakit gerçekleşmelerini çek (ulaşılamazsa seed)
         run: |
-          pip install --quiet xlrd
+          pip install --quiet xlrd openpyxl
           python scripts/fetch_hmb.py
       - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
         continue-on-error: true

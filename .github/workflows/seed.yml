@@ -69,7 +69,7 @@ jobs:
           [ -f seed/tuik_katalog.json ] && git add seed/tuik_katalog.json
           [ -f seed/kap_fonlar.json ] && git add seed/kap_fonlar.json
           [ -f seed/bddk_kredi.json ] && git add seed/bddk_kredi.json
-          git add seed/fkb_tasarruf.json seed/giris_gel.json seed/hmb_nakit.json
+          git add seed/fkb_tasarruf.json seed/giris_gel.json seed/hmb_nakit.json seed/altin_tahvil.json
           if git diff --cached --quiet; then echo "SEED: değişiklik yok"; exit 0; fi
           git commit -q -m "Tohum verisi: sınır hatları ve EPİAŞ ($(date -u +%F))"
           git pull -q --rebase
