@@ -17,6 +17,7 @@ PAGES = {
     "menkul": ("artifact_loader_menkul.js", "https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L"),
     "dibs": ("artifact_loader_dibs.js", "https://claude.ai/artifact/J1SNYK6LhWcz97pv71mnbF"),  # 18.12.2026
     "tcmb-menkul": ("artifact_loader_tcmbmenkul.js", "https://claude.ai/artifact/AFXJz2P7yDaaUrRTDhGPmg"),  # 18.12.2026
+    "yabanci": ("artifact_loader_yabanci.js", "https://claude.ai/artifact/UmMa4MHAXCXXEJPjQ92ozv"),  # 25.12.2026
     "yurtici-mevduat": ("artifact_loader_yurticimevduat.js", "https://claude.ai/artifact/NnkDaPaRp5H74y7E2dWn4S"),
     "kamu": (None, "https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ"),  # yer tutucu
     "kredi": ("artifact_loader_kredi.js", "https://claude.ai/artifact/8FcNJ46JBTEPUfW9jQwRTf"),  # taşıt ve konut kredilerinin kaynağı (22.12.2026)
@@ -58,13 +59,6 @@ import subprocess
 subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_altin.py")], check=True)  # assets/altin.js (Altın sayfasındaki ortak hesap)
 al_src = open(os.path.join(ROOT, "assets", "altin.js"), encoding="utf-8").read()
 nav_src = open(os.path.join(ROOT, "assets", "nav.js"), encoding="utf-8").read()
-# Deposu henüz olmayan sayfalar (diğer sohbette hazırlanıyor): yalnızca artifact menüsüne girer, GitHub sitesinde kırık bağlantı olmaz.
-# Sayfa depoya işlenince buradaki satır silinir, assets/nav.js ve PAGES'e eklenir.
-EK_MENU = [("tcmb-menkul", "{ id: 'yabanci', title: 'Yabancı yatırımcı', href: 'https://claude.ai/artifact/UmMa4MHAXCXXEJPjQ92ozv', sub: true },")]
-for once, satir in EK_MENU:
-    if "id: 'yabanci'" not in nav_src:
-        nav_src, _n = re.subn(rf"(\n\s*\{{ id: '{once}',[^\n]*)", lambda m: m.group(1) + "\n    " + satir, nav_src, count=1)
-        assert _n == 1
 ck_src = open(os.path.join(ROOT, "assets", "chartkit.js"), encoding="utf-8").read()
 os.makedirs(os.path.join(ROOT, "artifact"), exist_ok=True)
 for page, (loader_file, _) in PAGES.items():

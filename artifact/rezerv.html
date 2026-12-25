@@ -166,6 +166,7 @@ th{font-weight:500;color:var(--mut);font-size:13px}
     { id: 'menkul', title: 'Menkul Kıymet İstatistikleri', href: 'https://claude.ai/artifact/PJ9NBqiEt4Zki5MoS9Lc4L' },
     { id: 'dibs', title: 'DİBS', href: 'https://claude.ai/artifact/J1SNYK6LhWcz97pv71mnbF', sub: true },
     { id: 'tcmb-menkul', title: 'TCMB', href: 'https://claude.ai/artifact/AFXJz2P7yDaaUrRTDhGPmg', sub: true },
+    { id: 'yabanci', title: 'Yabancı yatırımcı', href: 'https://claude.ai/artifact/UmMa4MHAXCXXEJPjQ92ozv', sub: true },
     { id: 'kamu', title: 'Kamu', href: 'https://claude.ai/artifact/XZkKaBaWu9yggS5c7RccmJ' },
     { id: 'kamu-mevduat', title: 'Mevduat', href: 'https://claude.ai/artifact/Rbn3VyDuSLVVAGWr15W7aB', sub: true },
     { id: 'enerji', title: 'Enerji', href: 'https://claude.ai/artifact/5f39yoM49cmfdNW89fyRU7' },
@@ -347,6 +348,8 @@ const tpx=d=>{const c=data.c1.get(d),a=data.wa.get(d);return c&&a?c/(a/1e6/OZ):n
 const YER2={2021:[[348.739410,78.123482,34.015936],[44.326615,0,0],[102.035961,38.950131,0],[11.535107,0,0]],2022:[[368.428904,160.540787,34.015936],[50.110333,0,0],[103.450212,54.016306,0],[16.251501,0,0]],2023:[[381.966224,108.084060,34.015936],[50.110333,0,0],[66.319900,42.531602,0],[43.347921,0,0]],2024:[[363.099755,111.769886,34.015936],[61.077506,0,0],[61.140166,61.902183,0],[73.711999,0,0]],2025:[[382.926774,119.200980,34.015944],[45.280460,0,0],[65.504558,85.499869,0],[78.990655,0,0]]};
 // Bankalardaki müşteri altını (kıymetli maden depo hesapları: gerçek kişi + tüzel kişi + yurt dışı yerleşik), mn $; Haziran 2024'ten
 const MK=d=>{const x=['mk1','mk2','mk3'].map(k=>at(S(k),d));return x.includes(null)?null:x[0]+x[1]+x[2]};
+// Müşteri altını, ton: tutar ÷ aynı Cuma'nın TCMB altın fiyatı (yoksa Londra); d'den önceki 6 gün içinde veri yoksa boş. i: tek kalem (0 gerçek kişi, 1 şirket, 2 yurt dışı yerleşik)
+const MKT=(d,i)=>{for(let j=0;j<7;j++){const q=d-j*DAY,x=['mk1','mk2','mk3'].map(k=>data[k].get(q));if(x.some(v=>v==null))continue;const m=i==null?x[0]+x[1]+x[2]:x[i],p=tpx(q)??at(PS(),q);return p?[m/p*OZ,m/1000]:null}return null};
 // Aylık (ay sonu): aylık vaziyet + Uluslararası Rezervler tablosu (K44 = swapla verilen altının piyasa değeri, K40 = geri ödenecek döviz, K10 = altın rezervinin değeri → TCMB'nin altın fiyatı)
 function monthly(){if(CACHE.m)return CACHE.m;const ps=PS(),out=[];let p=null;
   for(const [k] of S('ma')){const d=me(k);if(d<Date.UTC(2021,0,31)||at(S('g16'),d)==null)continue;const u=UR.m.get(d)||{};

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yabancı yatırımcı · EVDS Pano</title>
+<meta name="claude:search" content="Yurt dışı yerleşiklerin özel sektör tahvili (ÖST) ve Eurobond alım satımı: haftalık net alım, stok ve yabancı payı; ihraççı kırılımı, tarih aralığı seçimi, çubuk ve çizgi grafikler, tablo. Kaynak TCMB EVDS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f0efec);--mut:light-dark(#6b6a66,#a3a29b);--line:light-dark(#e3e2dc,#2a2a28);--soft:light-dark(#f5f4ef,#181817);--red:light-dark(#d4002a,#ff5a6e);--up:light-dark(#0a7d3b,#3ccf7a);--gold:light-dark(#c3921b,#d9a93a);--fx:light-dark(#173a73,#4f7fd1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px);max-width:1240px;margin:0}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.nav{background:var(--ink);color:var(--bg);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.nav .brand{font-weight:800;font-stretch:112%;font-size:22px;line-height:1.1;margin:0 0 4px}
+.nav .tag{font-size:12px;opacity:.7;margin:0 0 22px}
+.nav a{display:block;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;min-height:44px;opacity:.85}
+.nav a:hover{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.nav a[aria-current=page]{opacity:1;background:var(--bg);color:var(--ink)}
+.nav .soon{display:block;padding:10px 12px;font-size:14px;opacity:.45}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.nav{position:static;height:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px}.nav .tag,.nav .soon{display:none}.nav .brand{margin:0 12px 0 0;font-size:18px}}
+.band{max-width:1240px}
+
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;font-stretch:112%;text-wrap:balance}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:22px}
+.big{font-size:clamp(44px,7vw,76px);font-weight:800;font-stretch:112%;line-height:1}
+.big small{font-size:.38em;font-weight:500;color:var(--mut);margin-left:6px}
+.date{font-size:14px;color:var(--mut);margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.chip{padding:10px 10px 4px 0}
+.chip b{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.chip .v{font-size:20px;font-weight:700;white-space:nowrap}
+.chip .p{font-size:13px;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--red)}.fl{color:var(--mut)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding-top:6px;padding-bottom:6px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=date]{font:16px Archivo,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:500 14px Archivo,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mode{display:flex;gap:6px;margin-top:14px}.mode button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chartwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.pie{border-top:5px solid var(--gold);padding-top:10px;font-size:14px}
+.pie h3{font-size:17px;margin:0 0 2px;font-weight:700}.pie .dt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.pie svg{display:block;width:120px;height:120px;flex:none}
+.pierow{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.side{border-left:2px solid var(--ink);padding-left:14px;flex:1}
+.side table{font-size:13px}.side td{border:0;padding:4px 0 4px 8px}.side td:first-child{padding-left:0;white-space:normal}
+.side .g{color:var(--mut);font-weight:400}.side tr.sum td{border-top:2px solid var(--ink);font-weight:700;padding-top:7px}
+@media(max-width:420px){.pierow{flex-direction:column;align-items:flex-start}}
+.pie table{font-size:13px}.pie .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pie .hint{color:var(--mut);font-size:13px;margin-top:8px}
+@media(max-width:760px){.chartwrap{grid-template-columns:1fr}}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+.tip b{font-weight:700}
+.rng{font-size:14px;color:var(--mut);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border-top:5px solid var(--c);padding-top:12px}
+.card h2{font-size:20px;margin:0;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 span{font-size:14px;font-weight:500;color:var(--mut)}
+.card .val{font-size:34px;font-weight:800;font-stretch:112%;margin:4px 0 2px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.share{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 12px}.share>div{height:100%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut);border-top:2px solid var(--ink);padding-top:14px}
+.note p{margin:0 0 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:14px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.math{color:var(--ink);font-size:15px;display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.status{font-size:13px;color:var(--mut)}
+.status.err{color:var(--red)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.share>div{transition:width .4s}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;margin-top:22px}
+.tile>b{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.ch{font-size:18px;font-weight:700;margin:0 0 4px}
+.pie td,.pie th{white-space:nowrap}
+.lk .chartwrap{grid-template-columns:minmax(0,1fr)}
+.lk .pie{max-width:none}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:8px}
+.cards2>div{border-top:2px solid var(--ink);padding-top:10px}.cards2 b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.cards2 .v{font-size:34px;font-weight:800;font-stretch:112%;line-height:1.1}.cards2 .c{font-size:14px;margin-top:2px}
+.pick{margin:6px 0 12px}.pick b{display:block;font-size:13px;font-weight:500;color:var(--mut)}.pick span{font-size:30px;font-weight:800;font-stretch:112%}
+.hov{cursor:default}
+.ghost{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;margin-top:18px}.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pct{font-size:18px;font-weight:600;margin-top:2px}.big.dn{color:var(--red)}.big.up{color:var(--up)}
+.note2{font-size:13px;color:var(--mut);margin:6px 0 0}
+.rbox{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:190px;text-align:right}.rbox b{display:block;font-size:12px;font-weight:500;color:var(--mut)}.rbox .v{font-size:22px;font-weight:800;font-stretch:112%;line-height:1.2}.rbox .v.up{color:var(--up)}.rbox .v.dn{color:var(--red)}.rbox .p{font-size:14px;font-weight:600}.rbox .p.up{color:var(--up)}.rbox .p.dn{color:var(--red)}
+@media(max-width:760px){.rbox{margin-left:0;text-align:left}}
+header.band{position:relative}.gbox{position:absolute;top:calc(clamp(22px,4vw,48px) + 100px);right:max(4vw,16px);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:170px;font-size:15px}.gbox b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}.gbox span{color:var(--mut)}.gbox strong{font-weight:800}.gbox small{display:block;font-size:12px;color:var(--mut);margin-top:2px}@media(max-width:860px){.gbox{position:static;display:inline-block;margin-top:14px}}
+.ftl{font-size:14px;font-weight:700;margin:0 0 2px}.ftl:empty{display:none}
+.ey{font-size:13px;color:var(--mut)}
+.pie{border-top-color:var(--ink)}
+.pie tr.r{cursor:pointer}.pie tr.r:hover td{background:var(--soft)}
+.rb{all:unset;cursor:pointer;white-space:nowrap}
+.pie .scroll table{font-size:14px}.pie .scroll th{font-size:13px;font-weight:600;color:var(--ink);border-bottom:0}.pie .scroll td{padding-block:9px}.pie .scroll td:first-child,.pie .scroll th:first-child{padding-left:8px}
+.pie .scroll tr.tot td{background:light-dark(#e6edf8,#1c2739)}.pie .scroll tr.tot.r:hover td{background:light-dark(#d9e4f4,#243249)}
+.pie .scroll td small{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.2}.py{font-weight:700}
+@media(max-width:420px){.pie .scroll table{font-size:13px}.pie .scroll td,.pie .scroll th{padding-inline:4px}}
+.rb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+tr.on .rb{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+tr.tot td{border-top:2px solid var(--ink);font-weight:700}
+.pie .scroll tr.al td:first-child{padding-left:22px}
+.ar{font-size:21px;line-height:0;vertical-align:-2px;color:var(--mut)}
+:root{--c1:light-dark(#1d3f72,#6f9be0);--c2:light-dark(#9db4d6,#3d5a8a);--c3:light-dark(#d08c2e,#e0a550);--c4:light-dark(#2a9d8f,#45bfb0);--c5:light-dark(#8a8983,#8f8e88)}
+@media(min-width:1101px){.chartwrap.gen{grid-template-columns:minmax(0,1fr) 470px}.gen .pie .scroll table{font-size:13px}.gen .pie .scroll td,.gen .pie .scroll th{padding-inline:5px}.gen .pie .scroll tr.al td:first-child{padding-left:16px}}
+@media(max-width:420px){.et{display:none}.gen .pie .scroll tr.al td:first-child{padding-left:12px}.gen .pie .scroll tr.al .rb{white-space:normal}}
+@media(max-width:1100px){.chartwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="nav" id="nav" aria-label="Bölümler"></nav><div class="main">
+<header class="band">
+  <h1>Yabancı yatırımcı</h1>
+  <p class="sub">ÖST ve Eurobond</p>
+  <div class="mode" id="mode" role="group" aria-label="Görünüm"><button data-m="c" aria-pressed="true">Haftalık değişim</button><button data-m="s" aria-pressed="false">Stok</button><button data-m="p" aria-pressed="false">Yabancı payı</button></div>
+  <div class="tiles">
+    <div class="tile"><b id="t1b">ÖST</b><div class="big" id="k1">—</div><div class="date" id="d1"></div></div>
+    <div class="tile"><b id="t2b">Eurobond</b><div class="big" id="k2">—</div><div class="date" id="d2"></div></div>
+  </div>
+</header>
+<section class="band" style="padding-top:8px">
+  <div class="ctrl">
+    <label>Başlangıç<input type="date" id="from" min="2020-09-11"></label>
+    <label>Bitiş<input type="date" id="to" min="2020-09-11"></label>
+    <div class="presets" id="presets" role="group" aria-label="Hazır aralıklar">
+      <button data-y="m">1M</button><button data-y="q">3M</button><button data-y="ytd">YTD</button><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5">5Y</button><button data-y="all">Tümü</button>
+    </div>
+  </div>
+  <div class="chartwrap" style="margin-top:10px"><div>
+    <div class="ftl" id="ft1"></div><div class="fig" id="fig" style="min-height:270px"><svg id="svg" role="img" aria-label="ÖST'de yabancı"></svg><div class="tip" id="tip"></div></div>
+    <div class="ftl" id="ft2" style="margin-top:16px"></div><div class="fig" id="fig2" style="min-height:270px"><svg id="svg2" role="img" aria-label="Eurobond'da yabancı"></svg><div class="tip" id="tip2"></div></div>
+  </div><aside class="pie" id="pie" aria-live="polite"><div class="dt">Veri yükleniyor…</div></aside></div>
+  <div class="rng" id="rng"></div>
+  <p class="status" id="status"></p>
+</section>
+</div></div>
+<script src="../assets/nav.js"></script>
+<script src="../assets/chartkit.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// EVDS bie_mknethar Yurt Dışı Yerleşikler Menkul Kıymet Portföyü · haftalık (Cuma) · milyon $ · 11.09.2020'den
+// Net değişim: TCMB'nin yayımladığı, fiyat ve kur etkisinden arındırılmış net alım/satım. Stok: piyasa değeri.
+// Yabancı payı (yazılı değer) = yurt dışı yerleşiklerin elindeki ÷ toplam × 100:
+//   ÖST bie_yiosbayazdeg (milyon TL), Eurobond bie_ebondyazdeg (Hazine) ve bie_ydosbayazdeg (diğer ihraççılar) (milyon $)
+const M='TP.MKNETHAR.',Y='TP.YIOSBAYAZDEG.',E='TP.EBONDYAZDEG.',D='TP.YDOSBAYAZDEG.';
+// Kalemler: ad, grafik (o ÖST, e Eurobond), renk, net değişim (c), stok (s), pay (p: [yabancı, toplam]); [artı kodlar, eksi kodlar]
+const IT={
+ o:{n:'ÖST',g:'o',c:[[M+'M12'],[]],s:[[M+'M6'],[]],p:[[[Y+'S17',Y+'S36',Y+'S55',Y+'S74'],[]],[[Y+'S11T',Y+'S122T',Y+'S125T',Y+'S126T'],[]]]},
+ ob:{n:'Bankalar',g:'o',p:[[[Y+'S36'],[]],[[Y+'S122T'],[]]]},
+ of:{n:'Reel sektör',g:'o',p:[[[Y+'S17'],[]],[[Y+'S11T'],[]]]},
+ od:{n:'Diğer finansal',g:'o',p:[[[Y+'S55',Y+'S74'],[]],[[Y+'S125T',Y+'S126T'],[]]]},
+ e:{n:'Eurobond',g:'e',c:[[M+'M22'],[]],s:[[M+'M15'],[]],p:[[[E+'S2',D+'S17',D+'S36',D+'S55',D+'S74'],[]],[[E+'ST',D+'S11T',D+'S122T',D+'S125T',D+'S126T'],[]]]},
+ eh:{n:'Hazine (şubeler hariç)',g:'e',k:'--c1',c:[[M+'M23'],[M+'M83']],s:[[M+'M16'],[M+'M81']],p:[[[E+'S2'],[E+'S228']],[[E+'ST'],[]]]},
+ es:{n:'Hazine (yurt dışı şubeler)',g:'e',k:'--c2',c:[[M+'M83'],[]],s:[[M+'M81'],[]],p:[[[E+'S228'],[]],[[E+'ST'],[]]]},
+ eb:{n:'Bankalar',g:'e',k:'--c3',c:[[M+'M25'],[]],s:[[M+'M18'],[]],p:[[[D+'S36'],[]],[[D+'S122T'],[]]]},
+ ef:{n:'Reel sektör',g:'e',k:'--c4',c:[[M+'M24'],[]],s:[[M+'M17'],[]],p:[[[D+'S17'],[]],[[D+'S11T'],[]]]},
+ ed:{n:'Diğer finansal',g:'e',k:'--c5',c:[[M+'M26'],[]],s:[[M+'M19'],[]],p:[[[D+'S55',D+'S74'],[]],[[D+'S125T',D+'S126T'],[]]]}};
+const PARTS=['eh','es','eb','ef','ed'];
+const NS={};for(const k in IT)for(const m of['c','s','p'])if(IT[k][m])for(const x of IT[k][m].flat(3))NS[x]=x;
+const data={};for(const c in NS)data[c]=new Map();
+const MIN=Date.UTC(2020,8,11);
+const F=n=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}),n0=F(0),n1=F(1),n2=F(2);
+const df=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}),dt=d=>df.format(new Date(d)),sat=d=>d-6*864e5,ds=d=>dt(d).replace(/20(\d\d)$/,'$1');
+const iso=d=>new Date(d).toISOString().slice(0,10);
+const today=new Date();today.setUTCHours(0,0,0,0);
+let mode='c',range={from:null,to:null},preset='ytd',view=[],sel=null,pk={o:'o',e:'e'},open={o:false,e:false};
+const keys=()=>Object.keys(IT).filter(k=>IT[k][mode]);
+const cur=g=>IT[pk[g]][mode]?pk[g]:g;
+const num=(v,f,z)=>v==null?'—':(v<0&&!/^0([,]0+)?$/.test(f.format(-v))?'−':'')+f.format(Math.abs(v));
+const sg=(v,f)=>{if(v==null)return '—';const t=f.format(Math.abs(v));return (/^0([,]0+)?$/.test(t)?'':v>0?'+':'−')+t};
+const cl=v=>v>0?'up':v<0?'dn':'fl';
+const css=v=>{const e=$('fig'),o=e.style.color;e.style.color=`var(${v})`;const r=getComputedStyle(e).color;e.style.color=o;return r};
+function niceStep(max,n){const raw=max/n,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function sum(q,d){let t=0;for(const x of q[0]){const v=data[x].get(d);if(v==null)return null;t+=v}for(const x of q[1]){const v=data[x].get(d);if(v==null)return null;t-=v}return t}
+let memo={};
+function rows(){if(memo[mode])return memo[mode];const ks=keys(),out=[];const base=IT.o[mode].flat(3)[0];
+  for(const d of [...data[base].keys()].sort((a,b)=>a-b)){if(d>today.getTime())continue;const v={},a={},b={};let ok=true;
+    for(const k of ks){const q=IT[k][mode];if(mode==='p'){a[k]=sum(q[0],d);b[k]=sum(q[1],d);if(a[k]==null||b[k]==null){ok=false;break}v[k]=b[k]?a[k]/b[k]*100:0}else{v[k]=sum(q,d);if(v[k]==null){ok=false;break}}}
+    if(ok)out.push({d,v,a,b})}
+  return memo[mode]=out}
+function render(){const all=rows();if(!all.length){for(const i of[1,2]){$('k'+i).textContent='—';$('k'+i).className='big';$('d'+i).textContent='';$('t'+i+'b').textContent=i===1?'ÖST':'Eurobond'}view=[];draw();$('pie').innerHTML='<div class="dt">Bu görünümün verisi gelmedi.</div>';$('rng').textContent='';return}
+  const L=all[all.length-1],w=dt(L.d)+' haftası';
+  const lb={c:' · haftalık net alım (milyon $)',s:' stoku (milyar $)',p:' · yabancının payı'}[mode];
+  [['o',1],['e',2]].forEach(([k,i])=>{$('t'+i+'b').textContent=IT[k].n+lb;const x=L.v[k],el=$('k'+i);el.textContent=mode==='c'?sg(x,n0):mode==='s'?n2.format(x/1e3):'%'+n1.format(x);el.className='big '+(mode==='c'?cl(x):'');$('d'+i).textContent=w});
+  if(mode!=='p'){const x=L.v.e-L.v.es;$('d2').textContent=w+' · Türk bankalarının yurt dışı şubeleri hariç '+(mode==='c'?sg(x,n0):n2.format(x/1e3))}
+  const f0=range.from??MIN,[from,to]=wkSnap(f0<=MIN?MIN-6*864e5:f0,range.to??L.d); // veri 11.09.2020 Cuma'sında başlar; o hafta da sayılır
+  if(mode==='c')view=all.filter(r=>r.d>=from&&r.d<=to);
+  else{let i=0;all.forEach((r,j)=>{if(r.d<from)i=j});view=all.filter((r,j)=>j>=i&&r.d<=to)}
+  draw();panel();
+  $('rng').textContent=view.length?`${dt(mode==='c'?sat(view[0].d):view[0].d)} – ${dt(view[view.length-1].d)} · Kaynak: EVDS`:'Seçili aralıkta veri yok.'}
+const PEERS={};
+function draw(){const o=cur('o'),e=cur('e');
+  const nm=k=>k==='o'||k==='e'?IT[k].n:(IT[k].g==='o'?'ÖST · ':'Eurobond · ')+IT[k].n;
+  const t={c:' · haftalık net alım (milyon $)',s:' · stok (milyar $)',p:' · yabancının payı (%)'}[mode];
+  $('ft1').textContent=nm(o)+t;$('ft2').textContent=nm(e)+t;
+  one($('svg'),$('tip'),o);
+  if(mode==='s'&&e==='e')bars($('svg2'),$('tip2'));else one($('svg2'),$('tip2'),e)}
+// Eurobond stoku: seçili tarihte ihraççı başına bir yatay çubuk, büyükten küçüğe (kullanıcı isteği 25.12.2026)
+function bars(svg,tip){tip.style.display='none';delete PEERS[svg.id];const W=svg.clientWidth,H=svg.clientHeight,R=(sel!=null&&view.find(r=>r.d===sel))||view[view.length-1];if(!W||!H||!R){svg.innerHTML='';return}
+  $('ft2').textContent+=' · '+dt(R.d);
+  const ks=[...PARTS].sort((a,b)=>R.v[b]-R.v[a]),narrow=W<520,l=narrow?0:180,w=W-l-104,mx=Math.max(...ks.map(k=>R.v[k]),1),rh=H/ks.length,bh=narrow?18:26,ink=css('--ink'),mut=css('--mut'),tp=ks.reduce((a,k)=>a+R.v[k],0);
+  svg.innerHTML=ks.map((k,i)=>{const y=rh*i+(narrow?(rh-bh-20)/2+20:(rh-bh)/2),len=Math.max(1,R.v[k]/mx*w);
+    return `<text x="${narrow?0:l-10}" y="${narrow?y-6:y+bh/2+4.5}" text-anchor="${narrow?'start':'end'}" font-size="13" fill="${ink}">${IT[k].n}</text><rect x="${l}" y="${y}" width="${len.toFixed(1)}" height="${bh}" fill="${css(IT[k].k)}"/><text x="${(l+len+7).toFixed(1)}" y="${y+bh/2+5}" font-size="14" font-weight="700" fill="${ink}">${n2.format(R.v[k]/1e3)}<tspan dx="8" font-size="13" font-weight="400" fill="${mut}">%${n1.format(tp?R.v[k]/tp*100:0)}</tspan></text>`}).join('')
+    +(narrow?'':`<line x1="${l}" x2="${l}" y1="0" y2="${H}" stroke="${ink}" stroke-width="1.5"/>`)}
+function one(svg,tip,k){const v=view,W=svg.clientWidth,H=svg.clientHeight;tip.style.display='none';if(!W||!H||!v.length){svg.innerHTML='';return}
+  const narrow=W<520,m={l:narrow?48:56,r:12,t:12,b:28},w=W-m.l-m.r,h=H-m.t-m.b,line=mode==='p',div=mode==='s'?1e3:1;
+  const n=line?v.length:Math.max(v.length,16),idx=new Map(v.map((r,i)=>[r.d,i])),X=d=>m.l+((idx.get(d)??0)+.5)/n*w;
+  const tot=r=>r.v[k];
+  let hi=Math.max(...v.map(tot)),lo=Math.min(...v.map(tot));if(!line){hi=Math.max(0,hi);lo=Math.min(0,lo)}
+  const sp=(hi-lo)||Math.abs(hi)||1;if(line){hi+=sp*.12;lo=Math.max(0,lo-sp*.12)}else{if(hi>0)hi+=sp*.06;if(lo<0)lo-=sp*.06}if(hi===lo)hi=lo+1;
+  const Yy=x=>m.t+(hi-x)/(hi-lo)*h,st=niceStep((hi-lo)/div,narrow?4:5)*div,dec=st/div<.1?2:st/div<1?1:0,fx=F(dec),mut=css('--mut'),ink=css('--ink'),ln=css('--line');let s='';
+  for(let x=Math.ceil(lo/st)*st;x<=hi;x+=st){const q=Math.abs(x)<st/1e6?0:x;s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Yy(q)}" y2="${Yy(q)}" stroke="${ln}"/><text x="${m.l-6}" y="${Yy(q)+4}" text-anchor="end" font-size="12" fill="${mut}">${num(q/div,fx)}</text>`}
+  const span=(v[v.length-1].d-v[0].d)/(365*864e5),key=span>2?d=>d.getUTCFullYear():span>.25?d=>d.getUTCFullYear()*12+d.getUTCMonth():d=>d.getTime();
+  const lab=span>2?d=>String(d.getUTCFullYear()):span>.25?d=>d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'}):d=>d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short',timeZone:'UTC'});
+  let last=null,lx=-1e9;for(const r of v){const d=new Date(r.d),q=key(d);if(q!==last){const x=X(r.d);if(x-lx>=(narrow?52:64)&&x<W-18){s+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="${mut}">${lab(d)}</text>`;lx=x}last=q}}
+  const bw=Math.min(18,Math.max(1.5,w/n*.72)),cu=css('--up'),cr=css('--red'),col=css(IT[k].k||'--c1');
+  if(line){s+=`<path d="${v.map((r,i)=>(i?'L':'M')+X(r.d).toFixed(1)+' '+Yy(tot(r)).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`}
+  else for(const r of v){const p=r.v[k];if(!p)continue;const y0=Yy(0),y1=Yy(p);s+=`<rect x="${(X(r.d)-bw/2).toFixed(2)}" y="${Math.min(y0,y1)}" width="${bw.toFixed(2)}" height="${Math.max(.5,Math.abs(y0-y1))}" fill="${mode==='c'?(p>0?cu:cr):col}"/>`}
+  const sr=v.find(r=>r.d===sel);
+  if(sr){const x=X(sr.d);if(line)s+=`<circle cx="${x}" cy="${Yy(tot(sr))}" r="5" fill="${col}" stroke="${ink}" stroke-width="2"/>`;else{const a=Yy(0),b=Yy(tot(sr));s+=`<rect x="${x-bw/2-2}" y="${Math.min(a,b)-2}" width="${bw+4}" height="${Math.abs(a-b)+4}" fill="none" stroke="${ink}" stroke-width="2"/>`}}
+  if(!line)s+=`<line x1="${m.l}" x2="${m.l+w}" y1="${Yy(0)}" y2="${Yy(0)}" stroke="${ink}" stroke-width="1.5"/>`;
+  s+=`<line id="hx" class="hx" y1="${m.t}" y2="${m.t+h}" stroke="${ink}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hov"/>`;
+  svg.innerHTML=s;const hov=svg.querySelector('#hov'),hx=svg.querySelector('#hx');
+  const near=e=>{const p=e.clientX-svg.getBoundingClientRect().left;return v[Math.max(0,Math.min(v.length-1,Math.round((p-m.l)/w*n-.5)))]};
+  const show=b=>{const x=X(b.d);hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${dt(b.d)}</b><br>`+(mode==='c'?`<b class="${cl(b.v[k])}">${sg(b.v[k],n0)}</b> milyon $`:mode==='p'?`<b>%${n1.format(b.v[k])}</b><br>${n1.format(b.a[k]/1e3)} / ${n1.format(b.b[k]/1e3)} milyar ${IT[k].g==='o'?'TL':'$'}`:`<b>${n2.format(b.v[k]/1e3)}</b> milyar $`);
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+12+tw>W?Math.max(x-tw-12,0):x+12)+'px';tip.style.top='12px'};
+  const hide=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
+  PEERS[svg.id]={show:d=>{const b=v.find(q=>q.d===d);b?show(b):hide()},hide};
+  const other=()=>PEERS[svg.id==='svg'?'svg2':'svg'];
+  hov.addEventListener('mousemove',e=>{const b=near(e);show(b);other()?.show(b.d)});
+  hov.addEventListener('mouseleave',()=>{hide();other()?.hide()});
+  if(mode!=='c')hov.addEventListener('click',e=>{const b=near(e);sel=sel===b.d?null:b.d;draw();panel()})}
+function panel(){const el=$('pie'),all=rows();if(!view.length){el.innerHTML='<div class="dt">Seçili aralıkta veri yok.</div>';return}
+  const A=view[0],B=(sel!=null&&all.find(r=>r.d===sel))||view[view.length-1];
+  // Eurobond (Yabancı payı'nda ÖST de) satırı tıklanınca ihraççıları açılır/kapanır; açılan satır tıklanınca grafiğe gelir (kullanıcı isteği 25.12.2026)
+  const kids=g=>keys().some(k=>k!==g&&IT[k].g===g),vis=k=>k===IT[k].g||open[IT[k].g];
+  const tr=(k,cells)=>{const g=IT[k].g,top=k===g;if(!vis(k))return '';if(top&&!kids(g))return `<tr class="tot"><td>${IT[k].n}</td>${cells}</tr>`;const on=cur(g)===k;
+    return `<tr class="r${on&&!top?' on':''}${top?' tot':' al'}" data-k="${k}"><td><button class="rb" type="button" ${top?`aria-expanded="${open[g]}"`:`aria-pressed="${on}"`}>${IT[k].n}${top?` <span class="ar">${open[g]?'▾':'▸'}</span>`:''}</button>${top&&mode==='p'?`<small>${g==='o'?'milyar TL':'milyar $'}</small>`:''}</td>${cells}</tr>`};
+  const td=(v,f)=>`<td class="${cl(v)}">${sg(v,f)}</td>`;let h='';
+  // Haftalık değişimde tablo yalnızca seçili dönemin toplamını gösterir (kullanıcı isteği 25.12.2026)
+  if(mode==='c')h=`<h3>Net alım</h3><div class="dt">milyon $ · ${dt(sat(A.d))} – ${dt(view[view.length-1].d)} (${view.length} hafta)</div><div class="scroll"><table><tr><th></th><th>Seçili dönem</th></tr>`+keys().map(k=>tr(k,td(view.reduce((a,x)=>a+x.v[k],0),n0))).join('')+'</table></div>';
+  // Fiyat/kur etkisi = stok farkı − aynı haftaların net alımı (EVDS ayrıca yayımlamaz; kullanıcı isteği 25.12.2026)
+  else if(mode==='s'){const wk=all.filter(x=>x.d>A.d&&x.d<=B.d),fe=k=>{let t=B.v[k]-A.v[k];for(const x of wk){const c=sum(IT[k].c,x.d);if(c==null)return null;t-=c}return t/1e3};
+    h=`<h3>Stok</h3><div class="dt">milyar $ · piyasa değeri</div><div class="scroll"><table><tr><th></th><th>${ds(A.d)}</th><th>${ds(B.d)}</th><th>Fark</th><th>Fiyat/kur<span class="et"> etkisi</span></th></tr>`+keys().map(k=>tr(k,`<td>${n2.format(A.v[k]/1e3)}</td><td>${n2.format(B.v[k]/1e3)}</td>`+td((B.v[k]-A.v[k])/1e3,n2)+td(fe(k),n2))).join('')+'</table></div>'}
+  else h=`<h3>Yabancı payı</h3><div class="dt">${dt(B.d)} · yazılı değer</div><div class="scroll"><table><tr><th></th><th>Yabancı</th><th>Toplam</th><th>Pay</th></tr>`+keys().map(k=>tr(k,`<td>${n1.format(B.a[k]/1e3)}</td><td>${n1.format(B.b[k]/1e3)}</td><td class="py">%${n1.format(B.v[k])}</td>`)).join('')+'</table></div>';
+  el.innerHTML=h;el.parentNode.classList.toggle('gen',mode==='s')}
+$('pie').addEventListener('click',e=>{const t=e.target.closest('tr.r');if(!t)return;const k=t.dataset.k,g=IT[k].g,kb=e.detail===0;if(k===g){open[g]=!open[g];pk[g]=g}else pk[g]=cur(g)===k?g:k;draw();panel();if(kb)$('pie').querySelector(`tr[data-k="${k}"] .rb`)?.focus()});
+const ro=new ResizeObserver(()=>draw());ro.observe($('svg'));ro.observe($('svg2'));
+const press=y=>{for(const b of document.querySelectorAll('#presets button'))b.setAttribute('aria-pressed',String(b.dataset.y===y))};
+function setPreset(y){preset=y;press(y);const all=rows(),end=all.length?all[all.length-1].d:today.getTime(),d=new Date(end);
+  if(y==='all')d.setTime(MIN);else if(y==='ytd')d.setTime(Date.UTC(d.getUTCFullYear(),0,1));else if(y==='m')d.setUTCMonth(d.getUTCMonth()-1);else if(y==='q')d.setUTCMonth(d.getUTCMonth()-3);else d.setUTCFullYear(d.getUTCFullYear()-(+y));
+  if(y!=='all'&&y!=='ytd')d.setUTCDate(d.getUTCDate()+1);
+  const f=Math.max(d.getTime(),MIN);sel=null;range={from:f,to:end};$('from').value=iso(f);$('to').value=iso(end);render()}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>setPreset(b.dataset.y));
+function onInput(){const f=Date.parse($('from').value),t=Date.parse($('to').value);if(isNaN(f)||isNaN(t))return;preset=null;press(null);sel=null;range={from:Math.min(f,t),to:Math.max(f,t)};render()}
+$('from').addEventListener('change',onInput);$('to').addEventListener('change',onInput);
+for(const b of document.querySelectorAll('#mode button'))b.addEventListener('click',()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('#mode button'))x.setAttribute('aria-pressed',String(x===b));sel=null;render()});
+/*LOADER-START*/
+function status(t,err){const s=$('status');s.textContent=t;s.className='status'+(err?' err':'')}
+(async()=>{
+  status('Veriler yükleniyor…');
+  try{
+    const r=await fetch('../data/yabanci.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const P=x=>Date.parse(x+'T00:00:00Z');
+    for(const c in NS)for(const [d,v] of (j.series[c]||[]))data[c].set(P(d),v);
+    memo={};
+    status('Veriler her iş günü otomatik güncellenir · son güncelleme '+new Date(j.updated).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}));
+    setPreset('ytd');
+  }catch(e){status('Veri dosyası henüz hazır değil ya da okunamadı ('+String(e.message||e)+').',true)}
+})();
+/*LOADER-END*/
+}
+</script>
+</body>
+</html>

@@ -327,6 +327,26 @@ def main():
         print(f"menkul {code}: {len(mk[code])} hafta, son {max(mk[code])} = {mk[code][max(mk[code])]}")
     with open(os.path.join(os.path.dirname(__file__), "..", "data", "menkul.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in mk.items()}}, f, separators=(",", ":"))
+    # Yabancı yatırımcı: ÖST ve Eurobond (yabanci sayfası, kullanıcı isteği 25.12.2026; haftalık Cuma, 11.09.2020'den)
+    # net değişim M12 ÖST, M22 Eurobond = M23 Hazine (M83 Türk bankalarının yurt dışı şubeleri) + M24 reel + M25 banka + M26 diğer finansal; stok M6, M15 = M16 (M81) + M17 + M18 + M19
+    # yabancı payı (yazılı değer): ÖST bie_yiosbayazdeg (milyon TL), Eurobond bie_ebondyazdeg + bie_ydosbayazdeg (milyon $)
+    yk = ["TP.MKNETHAR.M" + k for k in ("12", "22", "23", "83", "24", "25", "26", "6", "15", "16", "81", "17", "18", "19")]
+    yk += ["TP.EBONDYAZDEG." + k for k in ("ST", "S2", "S228")]
+    yk += [f"TP.{g}." + k for g in ("YIOSBAYAZDEG", "YDOSBAYAZDEG") for k in ("S11T", "S17", "S122T", "S36", "S125T", "S55", "S126T", "S74")]
+    yb = {}
+    for code in yk:
+        yb[code] = series(code, dt.date(2020, 9, 1), today, chunk_years=15)
+        if not yb[code]:
+            raise RuntimeError(f"yabanci {code} boş geldi")
+    for tot, parts in (("M22", ("M23", "M24", "M25", "M26")), ("M15", ("M16", "M17", "M18", "M19"))):
+        t = yb["TP.MKNETHAR." + tot]
+        d = max(t)
+        fark = t[d] - sum(yb["TP.MKNETHAR." + p].get(d, 0) for p in parts)
+        print(f"yabanci {tot}: {len(t)} hafta, son {d} = {t[d]}, toplam − kalemler = {fark:.3f}")
+        if abs(fark) > 1:
+            raise RuntimeError(f"yabanci denkliği tutmuyor: {tot} {d} fark {fark}")
+    with open(os.path.join(os.path.dirname(__file__), "..", "data", "yabanci.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.utcnow().isoformat() + "Z", "series": {k: pairs(v) for k, v in yb.items()}}, f, separators=(",", ":"))
     # Yurt içi yerleşiklerin döviz mevduatı (milyon $, haftalık Cuma) — yurtici-mevduat sayfası
     # stok bie_hpbitablo4 (.2 = .3 gerçek + .8 tüzel, 2024-06'dan); değişim bie_hpbitablo5 (.2 gerçek, .7 tüzel arındırılmış, .12 parite; 2014-02'den)
     ym = {}
