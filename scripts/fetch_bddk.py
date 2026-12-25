@@ -6,7 +6,8 @@ Kaynaklar (anahtar gerekmez):
   Kalemler: 29 vadeli döviz alım, 30 vadeli döviz satım, 32 swap para alım, 33 swap para satım
   (her biri TP = TL bacağı, YP = döviz bacağı). Taraflar: 10001 sektör, 10006 kamu, 10005 yerli özel, 10007 yabancı.
 - Haftalık bülten, gelişmiş gösterim (milyon $): 5887 bilanço dışı YP pozisyonu, 5888 bilanço dışı varlıklar,
-  5889 bilanço dışı yükümlülükler, 5757 türev finansal araçlar.
+  5889 bilanço dışı yükümlülükler, 5757 türev finansal araçlar; 5884 bilanço içi YP pozisyonu, 5890 YP net genel
+  pozisyonu (5884 + 5887). Bilanço dışı pozisyon ayrıca üç banka grubu için çekilir (toplamları sektöre eşit).
 
 Geçmiş veri seed/ klasöründe (tarayıcıdan bir kez çekildi). Bu betik yalnızca son dönemleri yeniler;
 BDDK'ya ulaşılamazsa seed verisiyle devam eder (yayın durmaz) ve uyarı yazar.
@@ -166,14 +167,63 @@ def update_weekly(d):
         else:
             d["d"].append(key)
             i = len(d["d"]) - 1
-            for k in vals:
-                d[k].append(None)
+            for k in d:
+                if k != "d":
+                    d[k].append(None)
         for k, x in vals.items():
             d[k][i] = round(x, 1)
     order = sorted(range(len(d["d"])), key=lambda i: d["d"][i])
     for k in d:
         d[k] = [d[k][i] for i in order]
     print(f"BDDK haftalık: {len(rows)} hafta yenilendi, son {d['d'][-1]}")
+
+
+EK_GRUP = {"gk": "10006", "gy": "10005", "gf": "10007"}  # kamu, yerli özel, yabancı sermayeli
+
+
+def update_weekly_ek(d):
+    """Bilanço içi pozisyon (ic), net genel pozisyon (ng) ve bilanço dışı pozisyonun banka grupları (gk, gy, gf), milyon $.
+    Kayıtlı veride bu alanlar yoksa 2014'ten, varsa geçen yılın başından çekilir. Denkliği tutmayan hafta yazılmaz."""
+    keys = ["ic", "ng", *EK_GRUP]
+    today = dt.date.today()
+    y0 = today.year - 1 if set(keys) <= set(d) else 2014
+
+    def cek(taraf, kalem):
+        page = get("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis")
+        m = re.search(r'action="/BultenHaftalik/tr/Gelismis/GelismisRaporGetir"[^>]*>\s*<input name="__RequestVerificationToken" type="hidden" value="([^"]+)"', page)
+        if not m:
+            raise RuntimeError("haftalık bülten anahtarı bulunamadı")
+        html = post("https://www.bddk.org.tr/BultenHaftalik/tr/Gelismis/GelismisRaporGetir",
+                    {"__RequestVerificationToken": m.group(1), "BaslangicTarihi": f"1.01.{y0} 00:00:00",
+                     "BitisTarihi": f"{today.day}.{today.month:02d}.{today.year} 00:00:00", "dil": "tr",
+                     "Kalemler": kalem, "Taraflar": taraf, "SeciliParalar": "USD", "kalemSutun": ["Toplam"]})
+        o = {}
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S):
+            c = [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S)]
+            if len(c) == len(kalem) + 1 and re.fullmatch(r"\d{1,2}\.\d{2}\.\d{4}", c[0]):
+                v = [num(x) for x in c[1:]]
+                if None not in v:
+                    dd, mm, yy = c[0].split(".")
+                    o[f"{yy}-{int(mm):02d}-{int(dd):02d}"] = v
+        return o
+
+    s = cek("10001", ["5884", "5887", "5890"])
+    g = {k: cek(t, ["5887"]) for k, t in EK_GRUP.items()}
+    for k in keys:
+        d.setdefault(k, [None] * len(d["d"]))
+    ok = bad = 0
+    for i, day in enumerate(d["d"]):
+        if day not in s:
+            continue
+        ic, p, ng = s[day]
+        v = [g[k][day][0] if day in g[k] else None for k in EK_GRUP]
+        if None in v or d["p"][i] is None or abs(ic + p - ng) > 2 or abs(sum(v) - p) > 2 or abs(p - d["p"][i]) > 2:
+            bad += 1
+            continue
+        for k, x in zip(keys, [ic, ng, *v]):
+            d[k][i] = round(x, 1)
+        ok += 1
+    print(f"BDDK net pozisyon ve gruplar: {ok} hafta yazıldı, {bad} haftada denklik/eksik")
 
 
 BORC_K = ["kn", "ts", "ih", "kk", "tkn", "tts", "tih", "tkk"]
@@ -280,7 +330,7 @@ def main():
                 fix_tls()
             except Exception as e2:  # noqa: BLE001
                 print(f"UYARI: BDDK TLS ara sertifikası eklenemedi: {e2}")
-    for name, fn, d in (("aylık", update_monthly, mo), ("haftalık", update_weekly, wk)):
+    for name, fn, d in (("aylık", update_monthly, mo), ("haftalık", update_weekly, wk), ("haftalık net pozisyon", update_weekly_ek, wk)):
         try:
             fn(d)
         except Exception as e:  # noqa: BLE001

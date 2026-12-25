@@ -151,7 +151,7 @@ button.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 4px 0 
 <script>
 {
 const $=id=>document.getElementById(id);
-const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',rk:'TP.DOVVARNC.K15',swAm:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',N06:'TP.AB.N06'};
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',rk:'TP.DOVVARNC.K15',swAm:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',g6m:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14m:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',N06:'TP.AB.N06'};
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(2015,0,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -176,7 +176,7 @@ function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)
 // Kalemler aynı günün TCMB USD alış kuruyla dolara çevrilir; değişim = son − başlangıç
 // Swap hariç = net rezerv − (alım yönlü swap stoku − satım yönlü swap stoku); swap stokları milyon $, 04.01.2021'den
 // Yabancı merkez bankalarıyla swaplar (milyon $, aylık; Uluslararası Rezervler ve Döviz Likiditesi tablosu):
-//   YMB_m = −TP.DOVVARNC.K15_m (2.2.1 TL karşılığı döviz forward kısa pozisyonları, swapların vadeli bacağı dahil) − yurt içi alım yönlü swap stoku (ay sonu)
+//   YMB_m = −TP.DOVVARNC.K15_m (2.2.1 TL karşılığı döviz forward kısa pozisyonları, swapların vadeli bacağı dahil) − yurt içi alım yönlü döviz swapı stoku (ay sonu, altın hariç)
 //   Günlük/haftalık satırlarda o güne kadar yayımlanmış son ay sonu değeri kullanılır (taşınan değer; tablo aylık, ~6 hafta gecikmeli)
 // Swap hariç = net rezerv − (alım yönlü − satım yönlü yurt içi swap stoku) − YMB
 // Haftalık görünüm: her haftanın son iş günü (Cuma etiketi)
@@ -187,10 +187,12 @@ const mLab=m=>new Date(m).toLocaleDateString('tr-TR',{month:'long',year:'numeric
 //   Aylık ve haftalık tablolardan tarihi en yeni olan (≤ gün) kullanılır.
 const URW=new Map();function loadURW(j){if(!j||!j.w)return;for(const d in j.w){const k=j.w[d].k;if(k!=null)URW.set(Date.parse(d+'T00:00:00Z'),k)}}
 function swAat(d){for(let i=0;i<7;i++){const v=data.swA.get(d-i*864e5);if(v!=null)return v}return null}
+// Altın swapları (ay sonu stok) YMB hesabında düşülmez: K15 yalnızca TL karşılığı döviz işlemleri (kullanıcı onayı 25.12.2026; 29.03.2024 swap hariç −65,7, basın −65,5)
+function agm(t){const q=new Date(t),m=Date.UTC(q.getUTCFullYear(),q.getUTCMonth(),1);return (data.g6m.get(m)||0)+(data.g14m.get(m)||0)}
 function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;
-  let r=null;if(best!=null){const k=data.rk.get(best),a=data.swAm.get(best);if(a!=null)r={v:-k-a,m:best,t:mEnd(best),lab:mLab(best)+' tablosu'}}
+  let r=null;if(best!=null){const k=data.rk.get(best),a=data.swAm.get(best);if(a!=null)r={v:-k-a+agm(best),m:best,t:mEnd(best),lab:mLab(best)+' tablosu'}}
   let w=null;for(const t of URW.keys())if(t<=d&&(w==null||t>w))w=t;
-  if(w!=null&&(r==null||w>r.t)){const a=swAat(w);if(a!=null)r={v:-URW.get(w)-a,m:w,t:w,lab:df.format(new Date(w))+' haftalık tablosu'}}
+  if(w!=null&&(r==null||w>r.t)){const a=swAat(w);if(a!=null)r={v:-URW.get(w)-a+agm(w),m:w,t:w,lab:df.format(new Date(w))+' haftalık tablosu'}}
   return r}
 const NM=()=>(tan==='t'?'Net rezerv':'Net döviz pozisyonu')+(swx?' (swap hariç)':'');
 function rows(fq=freq){let out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);

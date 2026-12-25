@@ -13,7 +13,7 @@ function watch(k,s,e,extra){const tag=k+s;pending.add(tag);
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
       if(first&&!pending.size){first=false;if(usr)render();else rStart()}else if(!first)render()}
     else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}
-function chunk(s,e){for(const k in NS){if(k==='rk'||k==='swAm'||k==='N06')continue;if((k==='swA'||k==='swS')&&e<SWAP0)continue;watch(k,Math.max(s,k[0]==='s'?SWAP0:s),e)}}
+function chunk(s,e){for(const k in NS){if(k==='rk'||k==='swAm'||k==='g6m'||k==='g14m'||k==='N06')continue;if((k==='swA'||k==='swS')&&e<SWAP0)continue;watch(k,Math.max(s,k[0]==='s'?SWAP0:s),e)}}
 function ensure(from){if(!mcp||loadedFrom==null)return;while(loadedFrom>from&&loadedFrom>MIN){const e=loadedFrom-864e5;const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-2);const st=Math.max(s.getTime(),MIN);chunk(st,e);loadedFrom=st}}
 loadURW(/*URDL-JSON*/null);
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
@@ -21,4 +21,4 @@ loadURW(/*URDL-JSON*/null);
   const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-2);chunk(s.getTime(),today.getTime());loadedFrom=s.getTime();
   // Uluslararası rezervler tablosu (aylık) ve ay sonu alım yönlü swap stoku: 2021'den tek istekte
   // Net uluslararası rezerv, TCMB tanımı (haftalık, Cuma): 2015'ten tek istekte
-  watch('N06',MIN,today.getTime());watch('rk',SWAP0,today.getTime());watch('swAm',SWAP0,today.getTime(),{frequency:'5',aggregation:'last'})})();
+  watch('N06',MIN,today.getTime());watch('rk',SWAP0,today.getTime());for(const k of ['swAm','g6m','g14m'])watch(k,SWAP0,today.getTime(),{frequency:'5',aggregation:'last'})})();

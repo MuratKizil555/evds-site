@@ -249,8 +249,12 @@ def main():
     for d in sorted(kay["swA"]):
         swam[dt.date(d.year, d.month, 1)] = kay["swA"][d]
     kay["swAm"] = swam
+    # Altın swapları ay sonu stoku: yabancı MB hesabında düşülmez (25.12.2026)
+    for k, code in (("g6m", "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR"), ("g14m", "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR")):
+        g = series(code, SWAP_START, today)
+        kay[k] = {dt.date(d.year, d.month, 1): g[d] for d in sorted(g)}
     lm = max(kay["rk"])
-    print(f"yabancı MB swapları {lm:%Y-%m}: {-kay['rk'][lm] - swam.get(lm, 0.0):.1f} milyon $")
+    print(f"yabancı MB swapları {lm:%Y-%m}: {-kay['rk'][lm] - swam.get(lm, 0.0) + kay['g6m'].get(lm, 0.0) + kay['g14m'].get(lm, 0.0):.1f} milyon $")
     for k, v in kay.items():
         if not v:
             raise RuntimeError(f"kaynak {k} boş geldi")
@@ -611,7 +615,10 @@ def main():
             raise RuntimeError(f"carry {c} boş geldi")
     cr["usd"] = {d: v for d, v in raw_daily["usd"].items() if d >= dt.date(2020, 1, 1)}
     # 19.12.2026 model: TCMB'nin döviz karşılığı altın swap stokları (TL bacağı yok) → TL karşılığı swap = toplam − bunlar
-    for k, c in (("g14", "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR"), ("g16", "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR"), ("g18", "TP.SWAPTEKTAR.SWAPDSTOKUSDTUTAR")):
+    for k, c in (("g14", "TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR"), ("g16", "TP.SWAPTEKTAR.SWAPXSATIMSTOKUSDTUTAR"),
+                 # 25.12.2026: döviz swapları sekmesi (altın hariç stok, günlük yeni işlemler)
+                 ("g6", "TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR"), ("f1", "TP.SWAPTEKTAR.SWAPKUSDTUTAR"), ("f3", "TP.SWAPTEKTAR.BISWAPUSDTUTAR"),
+                 ("f7", "TP.SWAPTEKTAR.SWAPPALIMUSDTUTAR"), ("f9", "TP.SWAPTEKTAR.SWAPPSATIMUSDTUTAR"), ("f11", "TP.SWAPTEKTAR.SWAPMUSDTUTAR")):
         cr[k] = series(c, dt.date(2021, 1, 1), today)
         if not cr[k]:
             raise RuntimeError(f"carry {c} boş geldi")

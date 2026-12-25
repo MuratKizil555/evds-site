@@ -366,7 +366,7 @@ window.wkSnap = function (from, to) {
 <script>
 {
 const $=id=>document.getElementById(id);
-const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',rk:'TP.DOVVARNC.K15',swAm:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',N06:'TP.AB.N06'};
+const NS={A02:'TP.AB.A02',A10:'TP.AB.A10',A11:'TP.AB.A11',A13:'TP.AB.A13',A14:'TP.AB.A14',usd:'TP.DK.USD.A.YTL',swA:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',swS:'TP.SWAPTEKTAR.TOTALSTOKSATIMYONLU',rk:'TP.DOVVARNC.K15',swAm:'TP.SWAPTEKTAR.TOTALSTOKALIMYONLU',g6m:'TP.SWAPTEKTAR.SWAPASTOKUSDTUTAR',g14m:'TP.SWAPTEKTAR.SWAPXALIMSTOKUSDTUTAR',N06:'TP.AB.N06'};
 const data={};for(const k in NS)data[k]=new Map();
 const MIN=Date.UTC(2015,0,1);
 const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -391,7 +391,7 @@ function arc(cx,cy,R,ri,a0,a1){const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)
 // Kalemler aynı günün TCMB USD alış kuruyla dolara çevrilir; değişim = son − başlangıç
 // Swap hariç = net rezerv − (alım yönlü swap stoku − satım yönlü swap stoku); swap stokları milyon $, 04.01.2021'den
 // Yabancı merkez bankalarıyla swaplar (milyon $, aylık; Uluslararası Rezervler ve Döviz Likiditesi tablosu):
-//   YMB_m = −TP.DOVVARNC.K15_m (2.2.1 TL karşılığı döviz forward kısa pozisyonları, swapların vadeli bacağı dahil) − yurt içi alım yönlü swap stoku (ay sonu)
+//   YMB_m = −TP.DOVVARNC.K15_m (2.2.1 TL karşılığı döviz forward kısa pozisyonları, swapların vadeli bacağı dahil) − yurt içi alım yönlü döviz swapı stoku (ay sonu, altın hariç)
 //   Günlük/haftalık satırlarda o güne kadar yayımlanmış son ay sonu değeri kullanılır (taşınan değer; tablo aylık, ~6 hafta gecikmeli)
 // Swap hariç = net rezerv − (alım yönlü − satım yönlü yurt içi swap stoku) − YMB
 // Haftalık görünüm: her haftanın son iş günü (Cuma etiketi)
@@ -402,10 +402,12 @@ const mLab=m=>new Date(m).toLocaleDateString('tr-TR',{month:'long',year:'numeric
 //   Aylık ve haftalık tablolardan tarihi en yeni olan (≤ gün) kullanılır.
 const URW=new Map();function loadURW(j){if(!j||!j.w)return;for(const d in j.w){const k=j.w[d].k;if(k!=null)URW.set(Date.parse(d+'T00:00:00Z'),k)}}
 function swAat(d){for(let i=0;i<7;i++){const v=data.swA.get(d-i*864e5);if(v!=null)return v}return null}
+// Altın swapları (ay sonu stok) YMB hesabında düşülmez: K15 yalnızca TL karşılığı döviz işlemleri (kullanıcı onayı 25.12.2026; 29.03.2024 swap hariç −65,7, basın −65,5)
+function agm(t){const q=new Date(t),m=Date.UTC(q.getUTCFullYear(),q.getUTCMonth(),1);return (data.g6m.get(m)||0)+(data.g14m.get(m)||0)}
 function ymb(d){let best=null;for(const m of data.rk.keys())if(mEnd(m)<=d&&(best==null||m>best))best=m;
-  let r=null;if(best!=null){const k=data.rk.get(best),a=data.swAm.get(best);if(a!=null)r={v:-k-a,m:best,t:mEnd(best),lab:mLab(best)+' tablosu'}}
+  let r=null;if(best!=null){const k=data.rk.get(best),a=data.swAm.get(best);if(a!=null)r={v:-k-a+agm(best),m:best,t:mEnd(best),lab:mLab(best)+' tablosu'}}
   let w=null;for(const t of URW.keys())if(t<=d&&(w==null||t>w))w=t;
-  if(w!=null&&(r==null||w>r.t)){const a=swAat(w);if(a!=null)r={v:-URW.get(w)-a,m:w,t:w,lab:df.format(new Date(w))+' haftalık tablosu'}}
+  if(w!=null&&(r==null||w>r.t)){const a=swAat(w);if(a!=null)r={v:-URW.get(w)-a+agm(w),m:w,t:w,lab:df.format(new Date(w))+' haftalık tablosu'}}
   return r}
 const NM=()=>(tan==='t'?'Net rezerv':'Net döviz pozisyonu')+(swx?' (swap hariç)':'');
 function rows(fq=freq){let out=[];const ds=[...data.A02.keys()].sort((a,b)=>a-b);
@@ -516,7 +518,7 @@ function watch(k,s,e,extra){const tag=k+s;pending.add(tag);
       status(pending.size?'EVDS\'ten yükleniyor…':'Canlı EVDS verisi · güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
       if(first&&!pending.size){first=false;if(usr)render();else rStart()}else if(!first)render()}
     else if(ev.type==='error'){pending.delete(tag);status('EVDS bağlantısında hata: '+String((ev.error&&(ev.error.code||ev.error.message))||'bilinmiyor'),true)}})}
-function chunk(s,e){for(const k in NS){if(k==='rk'||k==='swAm'||k==='N06')continue;if((k==='swA'||k==='swS')&&e<SWAP0)continue;watch(k,Math.max(s,k[0]==='s'?SWAP0:s),e)}}
+function chunk(s,e){for(const k in NS){if(k==='rk'||k==='swAm'||k==='g6m'||k==='g14m'||k==='N06')continue;if((k==='swA'||k==='swS')&&e<SWAP0)continue;watch(k,Math.max(s,k[0]==='s'?SWAP0:s),e)}}
 function ensure(from){if(!mcp||loadedFrom==null)return;while(loadedFrom>from&&loadedFrom>MIN){const e=loadedFrom-864e5;const s=new Date(loadedFrom);s.setUTCFullYear(s.getUTCFullYear()-2);const st=Math.max(s.getTime(),MIN);chunk(st,e);loadedFrom=st}}
 loadURW({"kaynak":"TCMB Uluslararası Rezervler ve Döviz Likiditesi haftalık tablosu (CI çıktısı urdl.json, 13.12.2026)","w":{"2026-03-13":{"e":-950.0,"x":1},"2026-03-20":{"e":-5184.0,"e1":-5019.0,"e2":-165.0,"e3":0.0,"f":7136.0,"f1":6986.0,"f2":150.0,"f3":0.0},"2026-04-03":{"n":1300.0},"2026-04-17":{"n":2042.0},"2026-04-24":{"n":2242.0},"2026-06-05":{"n":1800.0},"2026-06-12":{"n":2300.0},"2026-06-19":{"n":900.0},"2026-06-26":{"n":3000.0},"2026-07-17":{"e":-5571.0,"e1":-3748.0,"e2":-1823.0,"e3":0.0,"f":8694.0,"f1":6937.0,"f2":1757.0,"f3":0.0},"2026-07-24":{"n":3700.0},"2026-08-14":{"e":-1823.0},"2026-08-21":{"n":5500.0},"2026-08-28":{"n":5800.0},"2026-11-06":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3678.0,"f1":3678.0,"f2":0.0,"f3":0.0,"au":104041.0,"oz":25.560613853746364},"2026-11-13":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3748.0,"f1":3748.0,"f2":0.0,"f3":0.0,"au":99700.0,"oz":25.576224958605945},"2026-11-20":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":3934.0,"f1":3934.0,"f2":0.0,"f3":0.0,"au":91596.0,"oz":25.557996945681353},"2026-11-27":{"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8940.0,"f1":1716.0,"f2":7224.0,"f3":0.0,"au":86332.0,"oz":23.51016300416352},"2026-12-04":{"au":85796.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8666.0,"f1":1496.0,"f2":7170.0,"f3":0.0,"k":-34571.0,"k1":-18262.0,"k2":0.0,"k3":-16309.0},"2026-12-11":{"au":87605.0,"oz":23.538635266127603,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":9814.0,"f1":2492.0,"f2":7322.0,"f3":0.0,"k":-34806.0,"k1":-18498.0,"k2":0.0,"k3":-16308.0},"2026-12-18":{"au":86182.0,"oz":23.630214381018213,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":10823.0,"f1":3648.0,"f2":7175.0,"f3":0.0,"k":-34125.0,"k1":-17706.0,"k2":0.0,"k3":-16419.0}},"m":{"2026-10-31":{"e":0.0,"e1":0.0,"e2":0.0,"e3":0.0,"f":2821.0,"f1":2821.0,"f2":0.0,"f3":0.0,"au":102017.0,"oz":25.625},"2026-11-30":{"au":85907.0,"oz":23.487,"e":-7094.0,"e1":0.0,"e2":-7094.0,"e3":0.0,"f":8490.0,"f1":1295.0,"f2":7195.0,"f3":0.0,"k":-30576.0,"k1":-14259.0,"k2":0.0,"k3":-16317.0}},"not":"n = haftalık bültendeki 'altın swapları kaynaklı net alacak' (II.3.f + II.3.e, mn $; 0,1 mr $'a yuvarlı yayımlanır; 17.04 ve 24.04 bültendeki haftalık % değişimle 30.04 tablosundan geriye hesaplandı). x = 1: resmî tablo değil, Bloomberg HT hesabı (24.03.2026)."});
 (async()=>{status('EVDS bağlantısı kuruluyor…');try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
@@ -524,7 +526,7 @@ loadURW({"kaynak":"TCMB Uluslararası Rezervler ve Döviz Likiditesi haftalık t
   const s=new Date(today);s.setUTCFullYear(s.getUTCFullYear()-2);chunk(s.getTime(),today.getTime());loadedFrom=s.getTime();
   // Uluslararası rezervler tablosu (aylık) ve ay sonu alım yönlü swap stoku: 2021'den tek istekte
   // Net uluslararası rezerv, TCMB tanımı (haftalık, Cuma): 2015'ten tek istekte
-  watch('N06',MIN,today.getTime());watch('rk',SWAP0,today.getTime());watch('swAm',SWAP0,today.getTime(),{frequency:'5',aggregation:'last'})})();
+  watch('N06',MIN,today.getTime());watch('rk',SWAP0,today.getTime());for(const k of ['swAm','g6m','g14m'])watch(k,SWAP0,today.getTime(),{frequency:'5',aggregation:'last'})})();
 }
 </script>
 </body>
