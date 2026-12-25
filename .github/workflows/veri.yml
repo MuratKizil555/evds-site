@@ -38,6 +38,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: HMB Hazine nakit gerçekleşmelerini ve altın tahvili listesini çek (ulaşılamazsa seed)
+        run: |
+          pip install --quiet xlrd openpyxl
+          python scripts/fetch_hmb.py
       - name: EVDS verisini çek
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
@@ -48,10 +52,6 @@ jobs:
           python scripts/fetch_bddk.py
       - name: TCMB haftalık uluslararası rezervler tablosunu çek (yurt dışı altın swapları)
         run: python scripts/fetch_urdl.py
-      - name: HMB Hazine nakit gerçekleşmelerini çek (ulaşılamazsa seed)
-        run: |
-          pip install --quiet xlrd openpyxl
-          python scripts/fetch_hmb.py
       - name: LBMA altın fiyatlarını çek (TCMB altını LBMA AM ile değerler; ulaşılamazsa seed)
         continue-on-error: true
         run: python scripts/fetch_lbma.py

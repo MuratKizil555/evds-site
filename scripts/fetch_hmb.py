@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import time
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -27,9 +28,21 @@ MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağ
 KEYS = ["gel", "gid", "fdg", "fo", "fdd", "oz", "nd", "fin", "bn", "dn", "dk", "do", "in", "ik", "io"]
 
 
+def al(url):
+    """(içerik, Last-Modified); geçici ağ/DNS hatasında 4 kez yeniden dener (25.12.2026'da alan adı çözümlenemedi)"""
+    for i in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read(), r.headers["Last-Modified"]
+        except OSError as e:
+            if i == 4:
+                raise
+            print("HMB yeniden deneniyor:", e)
+            time.sleep(10 * 2 ** i)
+
+
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+    return al(url)[0]
 
 
 def up(s):
@@ -138,13 +151,13 @@ def tahvil(page):
             links = sorted(set(re.findall(r"https://ms\.hmb\.gov\.tr/uploads/\d{4}/\d{2}/" + ad + r"-[^\"'\s<>\\]*\.xlsx", txt)))
             if not links:
                 raise RuntimeError(ad + " bağlantısı bulunamadı")
-            with urllib.request.urlopen(urllib.request.Request(links[-1], headers=UA), timeout=60) as r:
-                gun.append(datetime.datetime.strptime(r.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S GMT").date())
-                for a, b, g, k in tahvil_oku(r.read()):
-                    if b >= datetime.date(2020, 12, 30):
-                        x = top.setdefault((a.isoformat(), b.isoformat()), [0, k])
-                        x[0] += g
-                        x[1] = x[1] and k
+            xlsx, lm = al(links[-1])
+            gun.append(datetime.datetime.strptime(lm, "%a, %d %b %Y %H:%M:%S GMT").date())
+            for a, b, g, k in tahvil_oku(xlsx):
+                if b >= datetime.date(2020, 12, 30):
+                    x = top.setdefault((a.isoformat(), b.isoformat()), [0, k])
+                    x[0] += g
+                    x[1] = x[1] and k
         yeni = [[a, b, round(g / 1e6, 6)] + ([1] if k else []) for (a, b), (g, k) in sorted(top.items())]
         eski = json.load(open(seed, encoding="utf-8"))
         for e in eski["ihrac"]:
