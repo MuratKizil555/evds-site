@@ -312,7 +312,7 @@ const lgW=v=>{const h=(c,t)=>`<span><i style="background:var(${c})"></i>${t}</sp
   if(wv==='c')return h('--up','Artış')+h('--red','Azalış');
   return (v.some(r=>r.tc!=null)?h('--ot','Yabancılar ve diğerleri')+h('--st','TCMB swapı')+h('--ss','TCMB TL uzlaşmalı vadeli satışı'):'')+(v.some(r=>r.tc==null)?h('--sa2','Toplam (kırılım 2021’den itibaren)'):'')+(v.some(r=>r.seg.some(x=>x[0]<-.05))?h('--ink','Toplam (çizgi)'):'')};
 function render(){const all=rows(),T=texts();$('t1').textContent=T.t1+(kw()?' · milyon $':' · milyar $');$('t2').textContent=T.t2;$('lg').innerHTML=T.lg;$('src').textContent=T.src;
-  $('net2').style.display=two()&&all.length?'':'none';$('tl3').style.display=(tab==='d'||tab==='y'||w3()||hw()||kw())&&all.length?'':'none';$('k1').closest('.tiles').classList.toggle('ht',tab==='d'||tab==='y'||wq()||hw()||kw());$('k1').closest('.tiles').classList.toggle('kc',tab==='w');
+  $('net2').style.display=two()&&all.length?'':'none';$('tl3').style.display=(tab==='d'||tab==='y'||w3()||hw()||kw())&&all.length?'':'none';$('k1').closest('.tiles').classList.toggle('ht',tab==='d'||tab==='y'||wq()||hw()||kw());$('k1').closest('.tiles').classList.toggle('kc',tab==='w'||tab==='d');
   if(!all.length){$('k1').textContent='—';$('svg2').innerHTML='';$('k2').textContent='—';$('svg').innerHTML='';$('rng').textContent='';renderPanel();return}
   const L=all[all.length-1],P=all[all.length-2];$('k1').textContent=F(L.net);$('d1').textContent=tab==='c'&&cv==='a'?`${DL(L.d)} · swapların TL bacağı ${F(L.sw)} − TCMB ${F(L.a-L.s)}`:'Son veri: '+DL(L.d);
   $('k2').textContent=FS(L.c);$('k2').className='big '+(L.c>0?'up':L.c<0?'dn':'');$('d2').textContent=P?DL(P.d)+' → '+DL(L.d):'';
